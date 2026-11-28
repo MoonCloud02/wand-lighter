@@ -18,6 +18,12 @@
             android:textStyle="bold"
             android:paddingBottom="12dp" />
 
+        <CheckBox
+            android:id="@+id/diagMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Modo diagnóstico (solo lee, no escribe)" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -61,7 +67,7 @@
             android:layout_height="wrap_content"
             android:paddingTop="6dp"
             android:textSize="12sp"
-            android:text="HI y LO son los dos bytes del comando, no un RGB. Experimenta para descubrir qué color da cada combinación." />
+            android:text="HI y LO son los dos bytes del comando, no un RGB. Experimenta para ver qué color da cada combinación." />
 
         <View
             android:layout_width="match_parent"
@@ -117,9 +123,49 @@
             android:layout_height="wrap_content"
             android:text="Listo."
             android:textSize="16sp"
-            android:minHeight="80dp"
+            android:minHeight="70dp"
             android:background="#F0F0F0"
             android:padding="14dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingTop="12dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Log de la varita"
+                android:textStyle="bold"
+                android:gravity="center_vertical" />
+
+            <Button
+                android:id="@+id/copyLog"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Copiar" />
+
+            <Button
+                android:id="@+id/clearLog"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Limpiar" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/logView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:fontFamily="monospace"
+            android:textIsSelectable="true"
+            android:minHeight="140dp"
+            android:background="#101418"
+            android:textColor="#9CDCFE"
+            android:padding="12dp"
+            android:text="" />
 
     </LinearLayout>
 </ScrollView>
