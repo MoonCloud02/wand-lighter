@@ -23,10 +23,13 @@ sealed class AuthResult {
     /** PWD_AUTH aceptado. Es la unica llave para [WandProtocol.writeEffect]. */
     class Ok(val pwd: ByteArray, val pack: ByteArray, val config: TagConfig) : AuthResult()
     /** No se envio PWD_AUTH: una comprobacion de seguridad lo impidio. */
-    class Blocked(val reason: String) : AuthResult()
+    class Blocked(val reason: BlockReason, val detail: String = "") : AuthResult()
     /** Se envio PWD_AUTH y la varita no lo acepto. */
     class Rejected(val pwd: ByteArray, val config: TagConfig) : AuthResult()
 }
+
+/** Motivo estable y tipado por el que se impidió autenticar. */
+enum class BlockReason { UID_LENGTH, NO_VERSION, UNKNOWN_CHIP, NO_CONFIG, AUTH_LIMITED }
 
 /**
  * Protocolo de la varita Gen 2 en modo seguro:
@@ -52,7 +55,7 @@ object WandProtocol {
             is PasswordSource.Fixed -> source.pwd
             is PasswordSource.FromUid -> {
                 if (uid.size != 7) {
-                    return AuthResult.Blocked("El UID tiene ${uid.size} bytes y se esperaban 7: no es una varita Gen 2.")
+                    return AuthResult.Blocked(BlockReason.UID_LENGTH, uid.size.toString())
                 }
                 WandPassword.derive(uid, source.key)
             }
@@ -60,24 +63,18 @@ object WandProtocol {
         require(pwd.size == 4) { "La contraseña debe tener 4 bytes" }
 
         val version = t.send(byteArrayOf(0x60), "GET_VERSION")
-            ?: return AuthResult.Blocked("El tag no respondio a GET_VERSION. No se intento la contraseña.")
+            ?: return AuthResult.Blocked(BlockReason.NO_VERSION)
         if (KNOWN_VERSIONS.none { it.contentEquals(version) }) {
-            return AuthResult.Blocked(
-                "Chip no reconocido (GET_VERSION = ${Hex.format(version)}): no parece una varita Gen 2. " +
-                    "No se intento la contraseña."
-            )
+            return AuthResult.Blocked(BlockReason.UNKNOWN_CHIP, Hex.format(version))
         }
 
         val cfg = t.send(byteArrayOf(0x30, CONFIG_PAGE.toByte()), "READ pE3 (config)")
         if (cfg == null || cfg.size < 5) {
-            return AuthResult.Blocked("No se pudo leer la configuracion (pagina E3). No se intento la contraseña.")
+            return AuthResult.Blocked(BlockReason.NO_CONFIG)
         }
         val config = TagConfig(auth0 = cfg[3].toInt() and 0xFF, access = cfg[4].toInt() and 0xFF)
         if (config.authLim != 0) {
-            return AuthResult.Blocked(
-                "Esta varita limita los intentos de contraseña (AUTHLIM=${config.authLim}): " +
-                    "una contraseña equivocada podria bloquearla para siempre. No se intento."
-            )
+            return AuthResult.Blocked(BlockReason.AUTH_LIMITED, Hex.byte(config.authLim))
         }
 
         val pack = t.send(byteArrayOf(0x1B, pwd[0], pwd[1], pwd[2], pwd[3]), "PWD_AUTH")

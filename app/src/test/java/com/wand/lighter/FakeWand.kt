@@ -24,6 +24,8 @@ class FakeWand(
     private val nakAsByte: Boolean = false,
     /** Si no es null, el write numero n (desde 1) da NAK aunque haya auth. */
     private val nakWriteNumber: Int? = null,
+    /** Permite responder lecturas de cualquier página para los diagnósticos. */
+    private val readAnyPage: Boolean = false,
 ) : Transceiver {
 
     val sent = mutableListOf<String>()
@@ -38,6 +40,7 @@ class FakeWand(
         val resp: ByteArray? = when {
             op == 0x60 && cmd.size == 1 -> version
             op == 0x30 && cmd.size == 2 && (cmd[1].toInt() and 0xFF) == 0xE3 -> config
+            op == 0x30 && cmd.size == 2 && readAnyPage -> ByteArray(16)
             op == 0x1B && cmd.size == 5 && cmd.copyOfRange(1, 5).contentEquals(password) -> {
                 authenticated = true; pack
             }
