@@ -19,5 +19,5 @@ Permitir que el usuario habilite explícitamente exportaciones, copias y compart
 - [x] Añadir interruptor avanzado localizado y conectarlo a copiar, guardar y compartir.
 - [x] Actualizar PRODUCT.md y el plan de Explorar con la nueva decisión de privacidad.
 - [x] Ejecutar suite/assembleDebug con JDK 17: 64 tests, 0 fallos; captura normal y font_scale 1.3.
-- [ ] Ejecutar impeccable-finish-reviewer.
-- [ ] Crear un commit en rama nueva; no hacer merge a principal sin pedirlo.
+- [x] Ejecutar impeccable-finish-reviewer; veredicto `fix` por la semilla inválida preexistente `SEED UNKNOWN` del contrato de dirección. No se cambió el contrato ajeno a esta tarea.
+- [x] Crear commit `b9a85dc` en rama nueva; no hacer merge a principal sin pedirlo.

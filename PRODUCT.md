@@ -56,7 +56,7 @@ Hasta noviembre de 2026 no se encontró ningún proyecto público que controle e
 
 ## Evidence on Hand
 
-- Reales: UID `04:B0:6E:7A:0E:14:90`, PWD `F2 7E B9 BB`, PACK `3F A5`, efecto HI `10` LO `10` = patrón + vibración, volcados del chip (`../evidence/`), registro de efectos en curso (`../color-map.md`), `../FINDINGS.md`.
+- Reales: UID `04:B0:6E:7A:0E:14:90`, PWD `F2 7E B9 BB`, PACK `3F A5`, efecto HI `10` LO `10` = patrón + vibración; efecto `DE/10` = pulsos naranjas/rosados sin vibración (confirmado por el usuario el 2026-11-29); volcados del chip (`../evidence/`), registro de efectos en curso (`../color-map.md`), `../FINDINGS.md`.
 - No hay todavía datos de la comunidad (reportes, conteos, efectos ajenos): la app publicada no debe inventarlos.
 
 ## Product Principles
