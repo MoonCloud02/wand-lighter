@@ -63,7 +63,12 @@ fun LanzarScreen(
                 Button(onClick = onSurprise, modifier = Modifier.weight(1f).heightIn(min = 52.dp), colors = ButtonDefaults.buttonColors(containerColor = WandColors.Oxblood)) {
                     Text(stringResource(R.string.surprise))
                 }
-                OutlinedButton(onClick = { choose = true }, modifier = Modifier.weight(1f).heightIn(min = 52.dp), border = BorderStroke(1.dp, WandColors.Gilt)) {
+                OutlinedButton(
+                    onClick = { choose = true },
+                    modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                    border = BorderStroke(1.dp, WandColors.Gilt),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = WandColors.Gilt),
+                ) {
                     Text(stringResource(R.string.change))
                 }
             }
@@ -74,7 +79,11 @@ fun LanzarScreen(
                 Card(colors = CardDefaults.cardColors(containerColor = WandColors.Surface)) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.spell_number, Hex.byte(spell.code)), modifier = Modifier.weight(1f), color = WandColors.Ivory)
-                        TextButton(onClick = { describe = spell }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.describe)) }
+                        TextButton(
+                            onClick = { describe = spell },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
+                        ) { Text(stringResource(R.string.describe)) }
                     }
                 }
             }
@@ -88,14 +97,14 @@ fun LanzarScreen(
 @Composable
 private fun Fascia(onSettings: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
-        Surface(color = WandColors.Gilt, shape = RoundedCornerShape(3.dp)) {
+        Surface(color = WandColors.Fascia, shape = RoundedCornerShape(3.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 6.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.app_title), style = WandType.fascia, color = WandColors.Ink)
-                    Text(stringResource(R.string.app_subtitle), style = WandType.efecto, color = WandColors.Ink)
+                    Text(stringResource(R.string.app_title), style = WandType.fascia, color = WandColors.Gilt)
+                    Text(stringResource(R.string.app_subtitle), style = WandType.efecto, color = WandColors.Gilt)
                 }
                 IconButton(onClick = onSettings, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                    Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings), tint = WandColors.Ink)
+                    Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings), tint = WandColors.Gilt)
                 }
             }
         }
@@ -194,8 +203,8 @@ private fun RegistroCard(log: List<com.wand.lighter.cast.LogEntry>, onClear: () 
                         context.getString(R.string.log_entry_format, entry.label, entry.cmd, entry.resp ?: nak)
                     }
                     clipboard.setText(AnnotatedString(lines))
-                }, enabled = log.isNotEmpty(), modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.copy)) }
-                TextButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.clear)) }
+                }, enabled = log.isNotEmpty(), modifier = Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt)) { Text(stringResource(R.string.copy)) }
+                TextButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt)) { Text(stringResource(R.string.clear)) }
             }
             if (log.isEmpty()) Text(stringResource(R.string.log_empty))
             else Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {

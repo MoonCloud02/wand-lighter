@@ -28,6 +28,11 @@ fun WandApp(vm: WandViewModel) {
         if (showRisk) showRisk = false else settingsOpen = false
     }
     WandTheme {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+        ) {
         when {
             !state.riskAccepted -> AvisoScreen(onAccept = vm::acceptRisk)
             showRisk -> AvisoScreen(onAccept = { showRisk = false }, canDismiss = true)
@@ -80,6 +85,7 @@ fun WandApp(vm: WandViewModel) {
                     Destination.FAVORITES -> ProximamenteScreen(stringResource(R.string.favorites_title), Modifier.padding(padding))
                 }
             }
+        }
         }
     }
 }

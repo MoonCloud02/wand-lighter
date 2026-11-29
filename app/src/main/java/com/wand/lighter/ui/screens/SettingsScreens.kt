@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.wand.lighter.R
 import com.wand.lighter.ui.WandUiState
+import com.wand.lighter.ui.theme.WandColors
 
 @Composable
 fun AjustesScreen(
@@ -45,7 +46,11 @@ fun AjustesScreen(
                 ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RadioButton(selected = state.passwordAuto, onClick = null)
+                RadioButton(
+                    selected = state.passwordAuto,
+                    onClick = null,
+                    colors = RadioButtonDefaults.colors(selectedColor = WandColors.Gilt, unselectedColor = WandColors.Muted),
+                )
                 Text(stringResource(R.string.password_auto))
             }
             Row(
@@ -56,13 +61,21 @@ fun AjustesScreen(
                 ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RadioButton(selected = !state.passwordAuto, onClick = null)
+                RadioButton(
+                    selected = !state.passwordAuto,
+                    onClick = null,
+                    colors = RadioButtonDefaults.colors(selectedColor = WandColors.Gilt, unselectedColor = WandColors.Muted),
+                )
                 Text(stringResource(R.string.password_manual))
             }
         }
         if (state.passwordAuto) {
             OutlinedTextField(state.keyText, onKey, label = { Text(stringResource(R.string.key_hex)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-            OutlinedButton(onClick = onResetKey, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.default_key)) }
+            OutlinedButton(
+                onClick = onResetKey,
+                modifier = Modifier.heightIn(min = 48.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = WandColors.Gilt),
+            ) { Text(stringResource(R.string.default_key)) }
         } else {
             OutlinedTextField(state.pwdText, onPwd, label = { Text(stringResource(R.string.password_hex)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         }
@@ -75,7 +88,11 @@ fun AjustesScreen(
             Switch(checked = state.advanced, onCheckedChange = onAdvanced)
         }
         if (state.advanced) {
-            OutlinedButton(onClick = onDiagnose, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.diagnose_next)) }
+            OutlinedButton(
+                onClick = onDiagnose,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = WandColors.Gilt),
+            ) { Text(stringResource(R.string.diagnose_next)) }
             if (state.diagnoseNext) Text(stringResource(R.string.diagnose_armed), color = MaterialTheme.colorScheme.secondary)
         }
         HorizontalDivider()
@@ -87,7 +104,7 @@ fun AjustesScreen(
         Text(stringResource(R.string.safe_rule_two))
         Text(stringResource(R.string.safe_rule_three))
         Text(stringResource(R.string.safe_rule_four))
-        TextButton(onClick = onShowRisk, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.view_risk)) }
+        TextButton(onClick = onShowRisk, modifier = Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt)) { Text(stringResource(R.string.view_risk)) }
     }
 }
 
@@ -111,7 +128,11 @@ fun AvisoScreen(onAccept: () -> Unit, canDismiss: Boolean = false) {
             ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Checkbox(checked = checked, onCheckedChange = null)
+            Checkbox(
+                checked = checked,
+                onCheckedChange = null,
+                colors = CheckboxDefaults.colors(checkedColor = WandColors.Gilt, checkmarkColor = WandColors.Ink, uncheckedColor = WandColors.Muted),
+            )
             Text(stringResource(R.string.risk_accept_label), modifier = Modifier.weight(1f))
         }
         Button(onClick = onAccept, enabled = checked, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {

@@ -27,7 +27,7 @@ fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int)
             Text(stringResource(R.string.change_spell), style = MaterialTheme.typography.titleLarge)
             LazyColumn(Modifier.heightIn(max = 360.dp)) {
                 items(options, key = { it.code }) { spell ->
-                    TextButton(onClick = { onSelect(spell.code, spell.lo) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                    TextButton(onClick = { onSelect(spell.code, spell.lo) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), colors = ButtonDefaults.textButtonColors(contentColor = com.wand.lighter.ui.theme.WandColors.Gilt)) {
                         Text("${spell.name ?: stringResource(R.string.unnamed_spell)}  ·  ${stringResource(R.string.spell_number, Hex.byte(spell.code))}", modifier = Modifier.fillMaxWidth())
                     }
                 }
@@ -66,7 +66,7 @@ fun DescribirDialog(spell: Spell, onDismiss: () -> Unit, onSave: (String, String
                 OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.what_did_it_do)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(name.trim(), note.trim().ifEmpty { null }) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { TextButton(onClick = { onSave(name.trim(), note.trim().ifEmpty { null }) }, enabled = name.isNotBlank(), colors = ButtonDefaults.textButtonColors(contentColor = com.wand.lighter.ui.theme.WandColors.Gilt)) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = com.wand.lighter.ui.theme.WandColors.Gilt)) { Text(stringResource(R.string.cancel)) } },
     )
 }

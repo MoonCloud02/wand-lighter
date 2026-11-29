@@ -45,14 +45,28 @@
       "refersTo": "button-change",
       "description": "Outlined secondary action paired with Surprise Cast.",
       "html": "<button class=\"ds-btn-change\">Cambiar</button>",
-      "css": ".ds-btn-change { background: #0F2A22; color: #F1EADA; min-height: 52px; padding: 0 20px; border: 1px solid #C9A54A; border-radius: 12px; font: 500 14px Roboto, Arial, sans-serif; } .ds-btn-change:hover { background: #163A2F; } .ds-btn-change:focus-visible { outline: 2px solid #C9A54A; outline-offset: 2px; } .ds-btn-change:active { background: #2E4A3E; }"
+      "css": ".ds-btn-change { background: #0F2A22; color: #C9A54A; min-height: 52px; padding: 0 20px; border: 1px solid #C9A54A; border-radius: 12px; font: 500 14px Roboto, Arial, sans-serif; } .ds-btn-change:hover { background: #163A2F; } .ds-btn-change:focus-visible { outline: 2px solid #C9A54A; outline-offset: 2px; } .ds-btn-change:active { background: #2E4A3E; }"
     },
     {
       "name": "Gilt Fascia",
       "kind": "custom",
       "description": "Bottle-green app sign with localized subtitle and two fine gilt horizontal rules beneath it.",
-      "html": "<header class=\"ds-fascia\"><div class=\"ds-fascia-sign\"><strong>WAND LIGHTER</strong><em>Catalog of spells · community edition</em></div><span class=\"ds-fascia-rule\"></span><span class=\"ds-fascia-rule ds-fascia-rule-thin\"></span></header>",
-      "css": ".ds-fascia { display: grid; gap: 3px; background: #0F2A22; } .ds-fascia-sign { display: grid; gap: 2px; background: #C9A54A; color: #1B1A17; border-radius: 3px; padding: 7px 12px; } .ds-fascia strong { font: 700 24px 'Bodoni Moda', Georgia, serif; letter-spacing: .08em; } .ds-fascia em { font: italic 17px 'Old Standard TT', Georgia, serif; } .ds-fascia-rule { display: block; height: 2px; background: #C9A54A; } .ds-fascia-rule-thin { height: 1px; }"
+      "html": "<header class=\"ds-fascia\"><strong>WAND LIGHTER</strong><em>Catalog of spells · community edition</em><span class=\"ds-fascia-rule\"></span><span class=\"ds-fascia-rule ds-fascia-rule-thin\"></span></header>",
+      "css": ".ds-fascia { display: grid; gap: 3px; background: #0F2A22; color: #C9A54A; border-radius: 3px; padding: 7px 12px; } .ds-fascia strong { font: 700 24px 'Bodoni Moda', Georgia, serif; letter-spacing: .08em; } .ds-fascia em { font: italic 17px 'Old Standard TT', Georgia, serif; } .ds-fascia-rule { display: block; height: 2px; background: #C9A54A; } .ds-fascia-rule-thin { height: 1px; }"
+    },
+    {
+      "name": "Gilt Text Action",
+      "kind": "button",
+      "description": "Material text-action treatment on a dark surface, such as Describe, Copy, Clear, Save, and Cancel.",
+      "html": "<button class=\"ds-text-action\">Describe</button>",
+      "css": ".ds-text-action { min-height: 48px; padding: 0 12px; border: 0; background: transparent; color: #C9A54A; font: 500 14px Roboto, Arial, sans-serif; } .ds-text-action:hover { background: #163A2F; } .ds-text-action:focus-visible { outline: 2px solid #C9A54A; outline-offset: 2px; } .ds-text-action:disabled { opacity: .38; }"
+    },
+    {
+      "name": "Selected Radio Indicator",
+      "kind": "custom",
+      "description": "Material RadioButton state colors on dark backgrounds: gilt selected, muted sage unselected.",
+      "html": "<span class=\"ds-radio ds-radio-selected\" aria-checked=\"true\"></span>",
+      "css": ".ds-radio { display: inline-grid; width: 20px; height: 20px; place-items: center; border: 2px solid #B8C2B4; border-radius: 50%; } .ds-radio-selected { border-color: #C9A54A; } .ds-radio-selected::after { width: 10px; height: 10px; border-radius: 50%; background: #C9A54A; content: ''; }"
     },
     {
       "name": "Spell Ticket",
@@ -87,15 +101,15 @@
   ],
   "narrative": {
     "northStar": "Escaparate de noche (The Night Shop Window)",
-    "overview": "Wand Lighter reads as a small, lit magic-shop catalog after dark. Bottle-green surfaces form the shop interior; flat gilt signwriting and a double horizontal gilt rule finish the fascia. The central ivory ticket is outlined by two thin bottle-green rules. The seeded effect is Pattern with vibration / Patrón con vibración, with a light-pattern-and-vibration note. After a confirmed cast, a gilt time stamp appears on that same ticket.\n\nThe interface is an Operate surface. Keep Material 3 navigation, buttons, fields, dialogs, and settings familiar and legible, while the custom palette and restrained bookish typography give the shop its identity. Casual use stays focused on casting; advanced controls and raw protocol details appear only when requested. Catalog and Favorites currently show Coming soon placeholders; advanced log actions include Copy and Clear. This is an independent community tool: do not borrow franchise names, marks, signature colors, or spell names.",
+    "overview": "Wand Lighter reads as a small, lit magic-shop catalog after dark. The fascia is bottle-green with gilt title and subtitle lettering, followed by a double horizontal gilt rule. The central ivory ticket is outlined by two thin bottle-green rules. The seeded effect is Pattern with vibration / Patrón con vibración, with a light-pattern-and-vibration note. After a confirmed cast, a gilt time stamp appears on that same ticket.\n\nThe interface is an Operate surface. Keep Material 3 navigation, buttons, fields, dialogs, and settings familiar and legible, while the custom palette and restrained bookish typography give the shop its identity. On dark backgrounds, custom text/outlined action labels and selected radio indicators use gilt for contrast. Casual use stays focused on casting; advanced controls and raw protocol details appear only when requested. Catalog and Favorites currently show Coming soon placeholders; advanced log actions include Copy and Clear. This is an independent community tool: do not borrow franchise names, marks, signature colors, or spell names.",
     "keyCharacteristics": [
-      "Bottle-green night ground with restrained, flat gilt accents.",
+      "Bottle-green fascia with gilt type and a double horizontal gilt rule.",
       "Ivory ticket inset with two bottle-green outline rules as the signature component.",
       "Bodoni Moda signage and spell names; Old Standard TT italic for the effect label; Roboto for utility UI.",
       "Native Material 3 patterns preserve clear states and touch behavior."
     ],
     "rules": [
-      { "name": "The Flat Gilt Rule", "body": "Gilt stays opaque and unglowing. Its role is fascia signwriting and restrained accents, not ticket outlining or ambient decoration.", "section": "colors" },
+      { "name": "The Flat Gilt Rule", "body": "Gilt stays opaque and unglowing. Its role is fascia lettering and double rule, high-contrast custom actions on dark backgrounds, and restrained accents—not ticket outlining or ambient decoration.", "section": "colors" },
       { "name": "The Ticket Truth Rule", "body": "A ticket may show a launched stamp only after chip confirmation; never use success styling to imply an unconfirmed cast.", "section": "components" },
       { "name": "The Two-Voice Rule", "body": "Reserve the bundled serif faces for catalog identity and named effects; keep utility copy in the Material 3 sans-serif system.", "section": "typography" }
     ],

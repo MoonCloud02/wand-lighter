@@ -63,7 +63,7 @@ components:
     height: "52dp minimum"
   button-change:
     backgroundColor: "{colors.fascia}"
-    textColor: "{colors.ivory}"
+    textColor: "{colors.gilt}"
     rounded: "Material 3 OutlinedButton default"
     height: "52dp minimum"
   ticket:
@@ -83,12 +83,12 @@ components:
 
 **Creative North Star: “Escaparate de noche” (The Night Shop Window)**
 
-Wand Lighter reads as a small, lit magic-shop catalog after dark. Bottle-green surfaces form the shop interior; a gilt sign carries the subtitle “Catalog of spells · community edition” (localized to Spanish), followed by a double horizontal gilt rule. The central ivory ticket is outlined by two thin bottle-green rules. The seeded effect is “Pattern with vibration” / “Patrón con vibración,” with a light-pattern-and-vibration note. After a confirmed cast, a gilt time stamp appears on that same ticket.
+Wand Lighter reads as a small, lit magic-shop catalog after dark. The fascia is bottle-green with gilt title and subtitle lettering: “Catalog of spells · community edition” (localized to Spanish), followed by a double horizontal gilt rule. The central ivory ticket is outlined by two thin bottle-green rules. The seeded effect is “Pattern with vibration” / “Patrón con vibración,” with a light-pattern-and-vibration note. After a confirmed cast, a gilt time stamp appears on that same ticket.
 
 The interface is an Operate surface. Keep Material 3 navigation, buttons, fields, dialogs, and settings familiar and legible, while the custom palette and restrained bookish typography give the shop its identity. Casual use stays focused on casting; advanced controls and raw protocol details appear only when requested. This is an independent community tool: do not borrow franchise names, marks, signature colors, or spell names.
 
 **Key Characteristics:**
-- Bottle-green night ground with restrained, flat gilt accents.
+- Bottle-green fascia with gilt type and a double horizontal gilt rule.
 - Ivory ticket inset with two bottle-green outline rules as the signature component.
 - Bodoni Moda signage and spell names; Old Standard TT italic for the effect label; Roboto for utility UI.
 - Native Material 3 patterns preserve clear states and touch behavior.
@@ -101,7 +101,7 @@ The palette pairs dark green shop surfaces and warm ivory paper with small, purp
 - **Oxblood action**: the primary action color for the surprise-cast button; keep it distinct from the physical NFC cast action.
 
 ### Secondary
-- **Flat gilt**: fascia, its double horizontal rule, selected accents, and the confirmed-cast stamp. It is a solid signwriting color; never add a gradient or glow.
+- **Flat gilt**: fascia lettering, its double horizontal rule, selected accents, custom text/outlined action labels, selected radio indicators, and the confirmed-cast stamp. It is a solid signwriting color; never add a gradient or glow.
 - **Bottle-green ticket rules**: the two fine inner outlines on the ivory ticket use the same bottle-green as the screen ground.
 
 ### Neutral
@@ -155,13 +155,17 @@ The overall language is rectilinear and printed, with only small corner softenin
 
 ### Buttons
 - **Surprise cast:** Material 3 filled button in oxblood, minimum 52dp high; ivory label. It is the most prominent on-screen action.
-- **Change effect:** Material 3 outlined button, minimum 52dp high, with a 1dp gilt border; sits beside Surprise cast.
+- **Change effect:** Material 3 outlined button, minimum 52dp high, with gilt text and a 1dp gilt border on the fascia background; sits beside Surprise cast.
 - **Text actions:** Material 3 text buttons for describe, copy, clear, and dialog actions; maintain at least a 48dp target.
 - **Focus and disabled states:** preserve Material 3 state handling and disabled contrast; do not replace state feedback with decorative effects.
 
 ### Fascia
-- The top sign is gilt with ink lettering: the app title uses Bodoni Moda and the subtitle uses Old Standard TT italic. Keep the subtitle “Catalog of spells · community edition” in English and its Spanish localization.
+- The top sign uses the fascia green ground with gilt lettering: the app title uses Bodoni Moda and the subtitle uses Old Standard TT italic. Keep the subtitle “Catalog of spells · community edition” in English and its Spanish localization.
 - Below the sign, use two flat gilt horizontal rules against the bottle-green ground: 2dp then 1dp with a narrow gap.
+
+### Custom Material actions
+- On dark fascia/surface backgrounds, set text and outlined action content to gilt for contrast. Keep the outlined control border gilt as well; the Change action uses gilt text on the fascia background.
+- Selected RadioButton indicators use gilt; unselected indicators use muted sage. Preserve Material 3 touch and state behavior.
 
 ### Ticket
 - **Silhouette:** full-width ivory stock with 5dp corners and two nested bottle-green outline rules, 2dp then 1dp, inset within the paper.
