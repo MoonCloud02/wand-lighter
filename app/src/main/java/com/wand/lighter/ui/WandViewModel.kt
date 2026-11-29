@@ -81,7 +81,21 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectCode(code: Int, lo: Int) { update { it.copy(selectedCode = code.coerceIn(0, 255), selectedLo = lo.coerceIn(0, 255), surprise = false) } }
     fun armSurprise() { update { it.copy(selectedCode = kotlin.random.Random.nextInt(256), selectedLo = 0x10, surprise = true, status = CastStatus.Ready) } }
-    fun describe(code: Int, name: String, note: String?) { update { it.copy(book = it.book.describe(code, name.trim(), note?.trim()?.ifEmpty { null }), selectedCode = code) } }
+    fun describe(code: Int, name: String, note: String?, observedColor: String?, observedPattern: String?, vibrates: Boolean?) {
+        update {
+            it.copy(
+                book = it.book.describe(
+                    code = code,
+                    name = name.trim(),
+                    note = note?.trim()?.ifEmpty { null },
+                    observedColor = observedColor,
+                    observedPattern = observedPattern,
+                    vibrates = vibrates,
+                ),
+                selectedCode = code,
+            )
+        }
+    }
     fun setPasswordAuto(value: Boolean) { update { it.copy(passwordAuto = value) } }
     fun setKey(value: String) { update { it.copy(keyText = value) } }
     fun resetKey() { setKey(Hex.format(WandPassword.DEFAULT_KEY)) }

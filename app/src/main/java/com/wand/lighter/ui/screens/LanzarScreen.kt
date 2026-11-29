@@ -23,14 +23,25 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.rememberCoroutineScope
 import com.wand.lighter.BlockReason
 import com.wand.lighter.Hex
 import com.wand.lighter.R
+import com.wand.lighter.spells.SpellExport
 import com.wand.lighter.spells.Spell
+import com.wand.lighter.spells.SpellBook
 import com.wand.lighter.ui.CastStatus
 import com.wand.lighter.ui.WandUiState
 import com.wand.lighter.ui.theme.WandColors
 import com.wand.lighter.ui.theme.WandType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.nio.charset.StandardCharsets
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -41,7 +52,7 @@ fun LanzarScreen(
     onSettings: () -> Unit,
     onSurprise: () -> Unit,
     onSelect: (Int, Int) -> Unit,
-    onDescribe: (Int, String, String?) -> Unit,
+    onDescribe: (Int, String, String?, String?, String?, Boolean?) -> Unit,
     onClearLog: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -88,10 +99,19 @@ fun LanzarScreen(
                 }
             }
         }
-        if (state.advanced) item { RegistroCard(state.log, onClearLog) }
+        if (state.advanced) item { RegistroCard(state.log, state.book, onClearLog) }
     }
     if (choose) CambiarSheet(state, onDismiss = { choose = false }, onSelect = { code, lo -> onSelect(code, lo); choose = false })
-    describe?.let { spell -> DescribirDialog(spell, onDismiss = { describe = null }, onSave = { name, note -> onDescribe(spell.code, name, note); describe = null }) }
+    describe?.let { spell ->
+        DescribirSheet(
+            spell,
+            onDismiss = { describe = null },
+            onSave = { name, note, color, pattern, vibrates ->
+                onDescribe(spell.code, name, note, color, pattern, vibrates)
+                describe = null
+            },
+        )
+    }
 }
 
 @Composable
@@ -190,21 +210,75 @@ private fun SpellTicket(state: WandUiState) {
 }
 
 @Composable
-private fun RegistroCard(log: List<com.wand.lighter.cast.LogEntry>, onClear: () -> Unit) {
+private fun RegistroCard(log: List<com.wand.lighter.cast.LogEntry>, book: SpellBook, onClear: () -> Unit) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
+    val coroutineScope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var pendingCsv by remember { mutableStateOf("") }
+    var pendingJson by remember { mutableStateOf("") }
     val nak = stringResource(R.string.nak)
+    val exportSaved = stringResource(R.string.export_saved)
+    val exportFailed = stringResource(R.string.export_failed)
+    val csvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) writeExport(uri, pendingCsv, context, coroutineScope, snackbarHostState, exportSaved, exportFailed)
+    }
+    val jsonLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) writeExport(uri, pendingJson, context, coroutineScope, snackbarHostState, exportSaved, exportFailed)
+    }
     Card(colors = CardDefaults.cardColors(containerColor = WandColors.Surface)) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.log_title), style = WandType.sectionLabel, modifier = Modifier.weight(1f))
                 TextButton(onClick = {
-                    val lines = log.joinToString("\n") { entry ->
+                    val lines = SpellExport.redactLogEntries(log).joinToString("\n") { entry ->
                         context.getString(R.string.log_entry_format, entry.label, entry.cmd, entry.resp ?: nak)
                     }
                     clipboard.setText(AnnotatedString(lines))
                 }, enabled = log.isNotEmpty(), modifier = Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt)) { Text(stringResource(R.string.copy)) }
                 TextButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt)) { Text(stringResource(R.string.clear)) }
+            }
+            Text(stringResource(R.string.export_log_section), style = MaterialTheme.typography.labelLarge, color = WandColors.Muted)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(
+                    onClick = {
+                        pendingCsv = SpellExport.logCsv(log)
+                        csvLauncher.launch("wand-lighter-log-${System.currentTimeMillis()}.csv")
+                    },
+                    enabled = log.isNotEmpty(),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
+                ) { Text(stringResource(R.string.export_log_csv)) }
+                TextButton(
+                    onClick = {
+                        pendingJson = SpellExport.logJson(log)
+                        jsonLauncher.launch("wand-lighter-log-${System.currentTimeMillis()}.json")
+                    },
+                    enabled = log.isNotEmpty(),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
+                ) { Text(stringResource(R.string.export_log_json)) }
+            }
+            Text(stringResource(R.string.export_effects_section), style = MaterialTheme.typography.labelLarge, color = WandColors.Muted)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(
+                    onClick = {
+                        pendingCsv = SpellExport.spellBookCsv(book)
+                        csvLauncher.launch("wand-lighter-effects-${System.currentTimeMillis()}.csv")
+                    },
+                    enabled = book.spells.isNotEmpty(),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
+                ) { Text(stringResource(R.string.export_effects_csv)) }
+                TextButton(
+                    onClick = {
+                        pendingJson = SpellExport.spellBookJson(book)
+                        jsonLauncher.launch("wand-lighter-effects-${System.currentTimeMillis()}.json")
+                    },
+                    enabled = book.spells.isNotEmpty(),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
+                ) { Text(stringResource(R.string.export_effects_json)) }
             }
             if (log.isEmpty()) Text(stringResource(R.string.log_empty))
             else Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -212,6 +286,28 @@ private fun RegistroCard(log: List<com.wand.lighter.cast.LogEntry>, onClear: () 
                     Text(stringResource(R.string.log_entry_format, entry.label, entry.cmd, entry.resp ?: nak), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
                 }
             }
+            SnackbarHost(snackbarHostState, modifier = Modifier.padding(top = 8.dp))
         }
+    }
+}
+
+private fun writeExport(
+    uri: android.net.Uri,
+    content: String,
+    context: android.content.Context,
+    scope: kotlinx.coroutines.CoroutineScope,
+    snackbar: SnackbarHostState,
+    savedMessage: String,
+    failedMessage: String,
+) {
+    scope.launch {
+        val result = withContext(Dispatchers.IO) {
+            runCatching {
+                val output = context.contentResolver.openOutputStream(uri)
+                    ?: error("Could not open selected document")
+                output.use { it.write(content.toByteArray(StandardCharsets.UTF_8)) }
+            }
+        }
+        snackbar.showSnackbar(if (result.isSuccess) savedMessage else failedMessage)
     }
 }

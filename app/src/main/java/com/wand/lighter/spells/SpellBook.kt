@@ -8,8 +8,21 @@ data class Spell(
     val name: String? = null,
     val note: String? = null,
     val lastCastMillis: Long? = null,
+    val observedColor: String? = null,
+    val observedPattern: String? = null,
+    val vibrates: Boolean? = null,
 ) {
+    init {
+        require(observedColor == null || observedColor in SpellMetadata.colorIds) { "Unknown observed color ID" }
+        require(observedPattern == null || observedPattern in SpellMetadata.patternIds) { "Unknown observed pattern ID" }
+    }
+
     val isNamed: Boolean get() = !name.isNullOrBlank()
+}
+
+object SpellMetadata {
+    val colorIds: Set<String> = setOf("none", "red", "orange", "yellow", "green", "cyan", "blue", "purple", "white", "multicolor")
+    val patternIds: Set<String> = setOf("steady", "pulse", "blink", "sequence", "other")
 }
 
 data class SpellBook(val spells: Map<Int, Spell>) {
@@ -23,10 +36,20 @@ data class SpellBook(val spells: Map<Int, Spell>) {
             name = old?.name,
             note = old?.note,
             lastCastMillis = atMillis,
+            observedColor = old?.observedColor,
+            observedPattern = old?.observedPattern,
+            vibrates = old?.vibrates,
         )))
     }
 
-    fun describe(code: Int, name: String, note: String?): SpellBook {
+    fun describe(
+        code: Int,
+        name: String,
+        note: String?,
+        observedColor: String? = spells[code]?.observedColor,
+        observedPattern: String? = spells[code]?.observedPattern,
+        vibrates: Boolean? = spells[code]?.vibrates,
+    ): SpellBook {
         require(code in 0..0xFF) { "Spell code must be a byte" }
         val old = spells[code]
         return copy(spells = spells + (code to Spell(
@@ -35,6 +58,9 @@ data class SpellBook(val spells: Map<Int, Spell>) {
             name = name,
             note = note,
             lastCastMillis = old?.lastCastMillis,
+            observedColor = observedColor,
+            observedPattern = observedPattern,
+            vibrates = vibrates,
         )))
     }
 

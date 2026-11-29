@@ -35,8 +35,55 @@ class SpellBookTest {
     @Test fun jsonRoundTripPreservesEverything() {
         val book = seed().recordCast(0x10, 0x2A, 1234)
             .recordCast(0x3D, 0x11, 5678)
-            .describe(0x3D, "Destello", "Una chispa")
+            .describe(0x3D, "Destello", "Una chispa", "multicolor", "sequence", true)
         assertEquals(book, SpellBookJson.decode(SpellBookJson.encode(book), seed()))
+    }
+
+    @Test fun effectMetadataCanBeRecordedAndCleared() {
+        val described = seed().recordCast(0x3D, 0x10, 1000)
+            .describe(0x3D, "Destello", "Una chispa", "blue", "pulse", true)
+        val spell = described.spells.getValue(0x3D)
+        assertEquals("blue", spell.observedColor)
+        assertEquals("pulse", spell.observedPattern)
+        assertEquals(true, spell.vibrates)
+
+        val cleared = described.describe(0x3D, "Destello", "Una chispa", null, null, null)
+            .spells.getValue(0x3D)
+        assertEquals(null, cleared.observedColor)
+        assertEquals(null, cleared.observedPattern)
+        assertEquals(null, cleared.vibrates)
+    }
+
+    @Test fun effectMetadataSurvivesAnotherCast() {
+        val book = seed().recordCast(0x3D, 0x10, 1000)
+            .describe(0x3D, "Destello", "Una chispa", "blue", "pulse", true)
+            .recordCast(0x3D, 0x22, 2000)
+        val spell = book.spells.getValue(0x3D)
+        assertEquals("blue", spell.observedColor)
+        assertEquals("pulse", spell.observedPattern)
+        assertEquals(true, spell.vibrates)
+    }
+
+    @Test fun falseVibrationIsDistinctFromUnspecifiedInJson() {
+        val book = seed().describe(0x10, "Luz", "Ilumina", "none", "steady", false)
+        assertEquals(book, SpellBookJson.decode(SpellBookJson.encode(book), seed()))
+    }
+
+    @Test fun oldJsonLoadsWithUnspecifiedEffectMetadata() {
+        val oldJson = """{"spells":[{"code":16,"lo":16,"name":"Luz","note":"Ilumina","lastCastMillis":null}]}"""
+        val loaded = SpellBookJson.decode(oldJson, seed())
+        val spell = loaded.spells.getValue(0x10)
+        assertEquals(null, spell.observedColor)
+        assertEquals(null, spell.observedPattern)
+        assertEquals(null, spell.vibrates)
+    }
+
+    @Test fun invalidEffectMetadataFallsBackToSeed() {
+        val fallback = seed()
+        val invalidColor = """{"spells":[{"code":1,"lo":16,"name":null,"note":null,"lastCastMillis":1,"observedColor":"ultraviolet","observedPattern":null,"vibrates":null}]}"""
+        val invalidPattern = """{"spells":[{"code":1,"lo":16,"name":null,"note":null,"lastCastMillis":1,"observedColor":null,"observedPattern":"strobe","vibrates":null}]}"""
+        assertEquals(fallback, SpellBookJson.decode(invalidColor, fallback))
+        assertEquals(fallback, SpellBookJson.decode(invalidPattern, fallback))
     }
 
     @Test fun decodeGarbageFallsBackToSeed() {

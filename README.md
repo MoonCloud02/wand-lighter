@@ -38,6 +38,8 @@ el log: hay que agregar su GET_VERSION a `KNOWN_VERSIONS` en `WandProtocol.kt` t
 ## Características
 - Interfaz Jetpack Compose + Material 3 en español e inglés.
 - Pantalla Lanzar con hechizo sorpresa, selección de código y registro local de efectos por describir.
+- Hoja Describir con color, patrón, vibración, nombre y nota; exportación del registro NFC y las notas de efectos a CSV/JSON mediante el selector del sistema.
+- La exportación del registro NFC redacta PWD_AUTH/PACK y todas las respuestas READ para que el UID y el volcado NDEF no salgan del teléfono.
 - Ajustes de contraseña automática o manual, modo avanzado y aviso de riesgo.
 - Diagnóstico NFC de solo lectura y registro de comandos en modo avanzado.
 - Catálogo y Favoritos aparecen como secciones en preparación en esta versión alfa.

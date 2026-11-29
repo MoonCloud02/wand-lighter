@@ -15,6 +15,9 @@ object SpellBookJson {
                 putNullable("name", spell.name)
                 putNullable("note", spell.note)
                 putNullable("lastCastMillis", spell.lastCastMillis)
+                putNullable("observedColor", spell.observedColor)
+                putNullable("observedPattern", spell.observedPattern)
+                putNullable("vibrates", spell.vibrates)
             })
         }
         root.put("spells", rows)
@@ -34,7 +37,10 @@ object SpellBookJson {
                 val name = row.nullableString("name")
                 val note = row.nullableString("note")
                 val lastCast = row.nullableLong("lastCastMillis")
-                require(decoded.put(code, Spell(code, lo, name, note, lastCast)) == null)
+                val observedColor = if (row.has("observedColor")) row.nullableString("observedColor") else null
+                val observedPattern = if (row.has("observedPattern")) row.nullableString("observedPattern") else null
+                val vibrates = if (row.has("vibrates")) row.nullableBoolean("vibrates") else null
+                require(decoded.put(code, Spell(code, lo, name, note, lastCast, observedColor, observedPattern, vibrates)) == null)
             }
             SpellBook(decoded)
         } catch (_: Exception) {
@@ -56,5 +62,11 @@ object SpellBookJson {
         val value = get(key)
         require(value === JSONObject.NULL || value is Number)
         return if (value === JSONObject.NULL) null else (value as Number).toLong()
+    }
+
+    private fun JSONObject.nullableBoolean(key: String): Boolean? {
+        val value = get(key)
+        require(value === JSONObject.NULL || value is Boolean)
+        return if (value === JSONObject.NULL) null else value as Boolean
     }
 }

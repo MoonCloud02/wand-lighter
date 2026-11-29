@@ -1,0 +1,106 @@
+package com.wand.lighter.spells
+
+import com.wand.lighter.cast.LogEntry
+import java.util.Locale
+
+/** Export formats for locally collected effects and protocol logs. */
+object SpellExport {
+    /** Encodes the effect book using the same stable fields as local persistence. */
+    fun spellBookJson(book: SpellBook): String = SpellBookJson.encode(book)
+
+    fun spellBookCsv(book: SpellBook): String = buildString {
+        appendCsvRow(listOf("code", "lo", "name", "note", "lastCastMillis", "observedColor", "observedPattern", "vibrates"))
+        book.spells.toSortedMap().values.forEach { spell ->
+            appendCsvRow(
+                listOf(
+                    hexByte(spell.code),
+                    hexByte(spell.lo),
+                    spell.name,
+                    spell.note,
+                    spell.lastCastMillis?.toString(),
+                    spell.observedColor,
+                    spell.observedPattern,
+                    spell.vibrates?.toString(),
+                )
+            )
+        }
+    }
+
+    /** Applies the same identity redaction to clipboard and file exports. */
+    fun redactLogEntries(entries: List<LogEntry>): List<LogEntry> = entries.map { it.redactedForExport() }
+
+    fun logJson(entries: List<LogEntry>): String = buildString {
+        append("{\"entries\":[")
+        redactLogEntries(entries).forEachIndexed { index, entry ->
+            if (index > 0) append(',')
+            append('{')
+            append("\"atMillis\":${entry.atMillis},")
+            append("\"label\":")
+            appendJsonString(entry.label)
+            append(',')
+            append("\"cmd\":")
+            appendJsonString(entry.cmd)
+            append(',')
+            append("\"resp\":")
+            if (entry.resp == null) append("null") else appendJsonString(entry.resp)
+            append('}')
+        }
+        append("]}")
+    }
+
+    fun logCsv(entries: List<LogEntry>): String = buildString {
+        appendCsvRow(listOf("atMillis", "label", "cmd", "resp"))
+        redactLogEntries(entries).forEach { entry ->
+            appendCsvRow(listOf(entry.atMillis.toString(), entry.label, entry.cmd, entry.resp))
+        }
+    }
+
+    private fun LogEntry.redactedForExport(): LogEntry {
+        val opcode = cmd.trimStart().substringBefore(' ').uppercase(Locale.ROOT)
+        return when (opcode) {
+            "1B" -> copy(cmd = REDACTED, resp = REDACTED)
+            // READ data can include the UID in page 00 and its text/binary copies in NDEF.
+            "30" -> copy(resp = resp?.let { REDACTED })
+            else -> this
+        }
+    }
+
+    private fun StringBuilder.appendCsvRow(fields: List<String?>) {
+        fields.forEachIndexed { index, value ->
+            if (index > 0) append(',')
+            appendCsvField(value.orEmpty())
+        }
+        append("\r\n")
+    }
+
+    private fun StringBuilder.appendCsvField(value: String) {
+        if (value.any { it == ',' || it == '"' || it == '\r' || it == '\n' }) {
+            append('"')
+            value.forEach { char ->
+                if (char == '"') append("\"\"") else append(char)
+            }
+            append('"')
+        } else append(value)
+    }
+
+    private fun StringBuilder.appendJsonString(value: String) {
+        append('"')
+        value.forEach { char ->
+            when (char) {
+                '"' -> append("\\\"")
+                '\\' -> append("\\\\")
+                '\b' -> append("\\b")
+                '\u000C' -> append("\\f")
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                '\t' -> append("\\t")
+                else -> if (char.code < 0x20) append("\\u%04X".format(Locale.ROOT, char.code)) else append(char)
+            }
+        }
+        append('"')
+    }
+
+    private fun hexByte(value: Int): String = "%02X".format(Locale.ROOT, value)
+
+    private const val REDACTED = "[REDACTED]"
+}
