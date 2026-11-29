@@ -50,6 +50,8 @@
     <string name="other_code">Otro código</string>
     <string name="code_hex">Código (2 hex)</string>
     <string name="lo_hex">LO (2 hex)</string>
+    <string name="hi_value">HI · %1$s</string>
+    <string name="lo_value">LO · %1$s</string>
     <string name="use_code">Usar código</string>
     <string name="describe_spell">Describir hechizo</string>
     <string name="spell_name">Nombre</string>

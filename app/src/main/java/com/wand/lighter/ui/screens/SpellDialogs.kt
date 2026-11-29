@@ -24,7 +24,8 @@ import com.wand.lighter.ui.WandUiState
 @Composable
 fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int) -> Unit) {
     var codeText by remember { mutableStateOf("") }
-    var loText by remember { mutableStateOf("10") }
+    var hi by remember(state.selectedCode) { mutableIntStateOf(state.selectedCode) }
+    var lo by remember(state.selectedLo) { mutableIntStateOf(state.selectedLo) }
     val options = (state.book.named() + state.book.porDescribir()).distinctBy { it.code }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -41,21 +42,30 @@ fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int)
                 }
             }
             Text(stringResource(R.string.other_code), style = MaterialTheme.typography.titleMedium)
-            OutlinedTextField(
-                value = codeText, onValueChange = { codeText = it.filter(Char::isLetterOrDigit).take(2).uppercase() },
-                label = { Text(stringResource(R.string.code_hex)) }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, capitalization = KeyboardCapitalization.Characters),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (state.advanced) OutlinedTextField(
-                value = loText, onValueChange = { loText = it.filter(Char::isLetterOrDigit).take(2).uppercase() },
-                label = { Text(stringResource(R.string.lo_hex)) }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, capitalization = KeyboardCapitalization.Characters),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            val code = Hex.parse(codeText, 1)?.firstOrNull()?.toInt()?.and(0xFF)
-            val lo = Hex.parse(loText, 1)?.firstOrNull()?.toInt()?.and(0xFF) ?: 0x10
-            Button(onClick = { if (code != null) onSelect(code, lo) }, enabled = code != null, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.use_code)) }
+            if (state.advanced) {
+                Text(stringResource(R.string.hi_value, Hex.byte(hi)), style = MaterialTheme.typography.labelLarge)
+                Slider(
+                    value = hi.toFloat(), onValueChange = { hi = com.wand.lighter.ui.sliderByte(it) },
+                    valueRange = 0f..255f, steps = 254,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(stringResource(R.string.lo_value, Hex.byte(lo)), style = MaterialTheme.typography.labelLarge)
+                Slider(
+                    value = lo.toFloat(), onValueChange = { lo = com.wand.lighter.ui.sliderByte(it) },
+                    valueRange = 0f..255f, steps = 254,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Button(onClick = { onSelect(hi, lo) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.use_code)) }
+            } else {
+                OutlinedTextField(
+                    value = codeText, onValueChange = { codeText = it.filter(Char::isLetterOrDigit).take(2).uppercase() },
+                    label = { Text(stringResource(R.string.code_hex)) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, capitalization = KeyboardCapitalization.Characters),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                val code = Hex.parse(codeText, 1)?.firstOrNull()?.toInt()?.and(0xFF)
+                Button(onClick = { if (code != null) onSelect(code, state.selectedLo) }, enabled = code != null, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.use_code)) }
+            }
             Spacer(Modifier.height(16.dp))
         }
     }
