@@ -5,6 +5,16 @@ import java.util.Locale
 
 /** Export formats for locally collected effects and protocol logs. */
 object SpellExport {
+    fun log(entries: List<LogEntry>, format: ExportFormat): String = when (format) {
+        ExportFormat.CSV -> logCsv(entries)
+        ExportFormat.JSON -> logJson(entries)
+    }
+
+    fun effects(book: SpellBook, format: ExportFormat): String = when (format) {
+        ExportFormat.CSV -> spellBookCsv(book)
+        ExportFormat.JSON -> spellBookJson(book)
+    }
+
     /** Encodes the effect book using the same stable fields as local persistence. */
     fun spellBookJson(book: SpellBook): String = SpellBookJson.encode(book)
 
@@ -104,3 +114,5 @@ object SpellExport {
 
     private const val REDACTED = "[REDACTED]"
 }
+
+enum class ExportFormat { CSV, JSON }

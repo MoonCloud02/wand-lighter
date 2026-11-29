@@ -8,6 +8,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SpellExportTest {
+    @Test fun selectedFormatReturnsTestedProtocolAndEffectsPayloads() {
+        val book = SpellBook.seed("Name", "Note")
+        val entries = listOf(LogEntry(1, "WRITE", "A2 06 6E 10 10 11", "0A"))
+
+        assertEquals(SpellExport.logCsv(entries), SpellExport.log(entries, ExportFormat.CSV))
+        assertEquals(SpellExport.logJson(entries), SpellExport.log(entries, ExportFormat.JSON))
+        assertEquals(SpellExport.spellBookCsv(book), SpellExport.effects(book, ExportFormat.CSV))
+        assertEquals(SpellExport.spellBookJson(book), SpellExport.effects(book, ExportFormat.JSON))
+    }
+
     @Test fun spellBookJsonPreservesSpellFields() {
         val book = SpellBook.seed("Pattern", "Light and vibration")
             .recordCast(0x3D, 0x22, 1234)

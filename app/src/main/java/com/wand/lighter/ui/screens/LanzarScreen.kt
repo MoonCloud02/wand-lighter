@@ -1,5 +1,6 @@
 package com.wand.lighter.ui.screens
 
+import android.content.Intent
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -32,6 +33,7 @@ import com.wand.lighter.BlockReason
 import com.wand.lighter.Hex
 import com.wand.lighter.R
 import com.wand.lighter.spells.SpellExport
+import com.wand.lighter.spells.ExportFormat
 import com.wand.lighter.spells.Spell
 import com.wand.lighter.spells.SpellBook
 import com.wand.lighter.ui.CastStatus
@@ -220,11 +222,37 @@ private fun RegistroCard(log: List<com.wand.lighter.cast.LogEntry>, book: SpellB
     val nak = stringResource(R.string.nak)
     val exportSaved = stringResource(R.string.export_saved)
     val exportFailed = stringResource(R.string.export_failed)
+    val exportCopied = stringResource(R.string.export_copied)
+    val shareFailed = stringResource(R.string.share_failed)
     val csvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) writeExport(uri, pendingCsv, context, coroutineScope, snackbarHostState, exportSaved, exportFailed)
     }
     val jsonLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) writeExport(uri, pendingJson, context, coroutineScope, snackbarHostState, exportSaved, exportFailed)
+    }
+    fun copyExport(content: String) {
+        clipboard.setText(AnnotatedString(content))
+        coroutineScope.launch { snackbarHostState.showSnackbar(exportCopied) }
+    }
+    fun shareExport(content: String, subject: String) {
+        runCatching {
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, subject)
+                putExtra(Intent.EXTRA_TEXT, content)
+            }
+            context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.share_export_title, subject)))
+        }.onFailure {
+            coroutineScope.launch { snackbarHostState.showSnackbar(shareFailed) }
+        }
+    }
+    fun saveCsv(content: String, prefix: String) {
+        pendingCsv = content
+        csvLauncher.launch("$prefix-${System.currentTimeMillis()}.csv")
+    }
+    fun saveJson(content: String, prefix: String) {
+        pendingJson = content
+        jsonLauncher.launch("$prefix-${System.currentTimeMillis()}.json")
     }
     Card(colors = CardDefaults.cardColors(containerColor = WandColors.Surface)) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
@@ -240,45 +268,41 @@ private fun RegistroCard(log: List<com.wand.lighter.cast.LogEntry>, book: SpellB
             }
             Text(stringResource(R.string.export_log_section), style = MaterialTheme.typography.labelLarge, color = WandColors.Muted)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(
-                    onClick = {
-                        pendingCsv = SpellExport.logCsv(log)
-                        csvLauncher.launch("wand-lighter-log-${System.currentTimeMillis()}.csv")
-                    },
+                ExportActionMenu(
+                    label = stringResource(R.string.export_log_csv), format = ExportFormat.CSV,
                     enabled = log.isNotEmpty(),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
-                ) { Text(stringResource(R.string.export_log_csv)) }
-                TextButton(
-                    onClick = {
-                        pendingJson = SpellExport.logJson(log)
-                        jsonLauncher.launch("wand-lighter-log-${System.currentTimeMillis()}.json")
-                    },
+                    modifier = Modifier.weight(1f),
+                    onSave = { saveCsv(SpellExport.log(log, ExportFormat.CSV), "wand-lighter-log") },
+                    onCopy = { copyExport(SpellExport.log(log, ExportFormat.CSV)) },
+                    onShare = { shareExport(SpellExport.log(log, ExportFormat.CSV), context.getString(R.string.share_protocol_subject, "CSV")) },
+                )
+                ExportActionMenu(
+                    label = stringResource(R.string.export_log_json), format = ExportFormat.JSON,
                     enabled = log.isNotEmpty(),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
-                ) { Text(stringResource(R.string.export_log_json)) }
+                    modifier = Modifier.weight(1f),
+                    onSave = { saveJson(SpellExport.log(log, ExportFormat.JSON), "wand-lighter-log") },
+                    onCopy = { copyExport(SpellExport.log(log, ExportFormat.JSON)) },
+                    onShare = { shareExport(SpellExport.log(log, ExportFormat.JSON), context.getString(R.string.share_protocol_subject, "JSON")) },
+                )
             }
             Text(stringResource(R.string.export_effects_section), style = MaterialTheme.typography.labelLarge, color = WandColors.Muted)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(
-                    onClick = {
-                        pendingCsv = SpellExport.spellBookCsv(book)
-                        csvLauncher.launch("wand-lighter-effects-${System.currentTimeMillis()}.csv")
-                    },
+                ExportActionMenu(
+                    label = stringResource(R.string.export_effects_csv), format = ExportFormat.CSV,
                     enabled = book.spells.isNotEmpty(),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
-                ) { Text(stringResource(R.string.export_effects_csv)) }
-                TextButton(
-                    onClick = {
-                        pendingJson = SpellExport.spellBookJson(book)
-                        jsonLauncher.launch("wand-lighter-effects-${System.currentTimeMillis()}.json")
-                    },
+                    modifier = Modifier.weight(1f),
+                    onSave = { saveCsv(SpellExport.effects(book, ExportFormat.CSV), "wand-lighter-effects") },
+                    onCopy = { copyExport(SpellExport.effects(book, ExportFormat.CSV)) },
+                    onShare = { shareExport(SpellExport.effects(book, ExportFormat.CSV), context.getString(R.string.share_effects_subject, "CSV")) },
+                )
+                ExportActionMenu(
+                    label = stringResource(R.string.export_effects_json), format = ExportFormat.JSON,
                     enabled = book.spells.isNotEmpty(),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
-                ) { Text(stringResource(R.string.export_effects_json)) }
+                    modifier = Modifier.weight(1f),
+                    onSave = { saveJson(SpellExport.effects(book, ExportFormat.JSON), "wand-lighter-effects") },
+                    onCopy = { copyExport(SpellExport.effects(book, ExportFormat.JSON)) },
+                    onShare = { shareExport(SpellExport.effects(book, ExportFormat.JSON), context.getString(R.string.share_effects_subject, "JSON")) },
+                )
             }
             if (log.isEmpty()) Text(stringResource(R.string.log_empty))
             else Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -287,6 +311,42 @@ private fun RegistroCard(log: List<com.wand.lighter.cast.LogEntry>, book: SpellB
                 }
             }
             SnackbarHost(snackbarHostState, modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun ExportActionMenu(
+    label: String,
+    format: ExportFormat,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    onSave: () -> Unit,
+    onCopy: () -> Unit,
+    onShare: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val formatName = format.name
+    Box(modifier) {
+        TextButton(
+            onClick = { expanded = true },
+            enabled = enabled,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
+        ) { Text(label) }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.save_export_format, formatName)) },
+                onClick = { expanded = false; onSave() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.copy_export_format, formatName)) },
+                onClick = { expanded = false; onCopy() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.share_export_format, formatName)) },
+                onClick = { expanded = false; onShare() },
+            )
         }
     }
 }
