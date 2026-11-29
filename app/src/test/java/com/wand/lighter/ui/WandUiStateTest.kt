@@ -1,0 +1,67 @@
+package com.wand.lighter.ui
+
+import com.wand.lighter.BlockReason
+import com.wand.lighter.cast.CastOutcome
+import com.wand.lighter.cast.DiagnosticOutcome
+import com.wand.lighter.cast.LogEntry
+import com.wand.lighter.spells.SpellBook
+import org.junit.Assert.*
+import org.junit.Test
+
+class WandUiStateTest {
+    private fun state() = WandUiState.initial(SpellBook.seed("Patrón con vibración", "Patrón de luz y vibración"))
+    private fun sent(confirmed: Boolean = true, code: Int = 0x3D) = CastOutcome.Sent("04 B0", code, 0x10, "3F A5", confirmed)
+
+    @Test fun launchedConfirmedRecordsCastAndStamps() {
+        val result = state().afterCast(sent(), 0x3D, listOf(LogEntry(1234, "write", "A2 06", "0A")))
+        assertEquals(CastStatus.Launched(0x3D, 1234), result.status)
+        assertEquals(listOf(0x3D), result.book.porDescribir().map { it.code })
+    }
+
+    @Test fun unconfirmedDoesNotStamp() {
+        val result = state().afterCast(sent(confirmed = false), 0x3D, emptyList())
+        assertEquals(CastStatus.Unconfirmed(0x3D), result.status)
+        assertEquals(listOf(0x3D), result.book.porDescribir().map { it.code })
+    }
+
+    @Test fun blockedLeavesBookUntouched() {
+        val initial = state()
+        val result = initial.afterCast(CastOutcome.Blocked("UID", BlockReason.UNKNOWN_CHIP, "version"), 0x3D, emptyList())
+        assertEquals(initial.book, result.book)
+        assertTrue(result.status is CastStatus.Blocked)
+    }
+
+    @Test fun surpriseRevealsCodeAfterCast() {
+        val result = state().copy(surprise = true).afterCast(sent(), 0x3D, emptyList())
+        assertEquals(0x3D, result.selectedCode)
+        assertTrue(result.surprise)
+    }
+
+    @Test fun invalidKeySendsNothing() {
+        assertNull(state().copy(keyText = "62 6A").passwordSource())
+    }
+
+    @Test fun castGateRejectsReentry() {
+        val gate = CastGate()
+        assertFalse(gate.tryEnter(riskAccepted = false))
+        assertTrue(gate.tryEnter(riskAccepted = true))
+        assertFalse(gate.tryEnter(riskAccepted = true))
+        gate.exit()
+        assertTrue(gate.tryEnter(riskAccepted = true))
+    }
+
+    @Test fun logIsCappedAt500() {
+        val entries = (0 until 600).map { LogEntry(it.toLong(), "read", "30 0A", null) }
+        val result = state().afterCast(sent(), 0x3D, entries)
+        assertEquals(500, result.log.size)
+        assertEquals(100L, result.log.first().atMillis)
+        assertEquals(599L, result.log.last().atMillis)
+    }
+
+    @Test fun diagnosticAlwaysDisarmsAndMapsPartial() {
+        val result = state().copy(diagnoseNext = true)
+            .afterDiagnostic(DiagnosticOutcome.Partial("UID", 0x0C), emptyList())
+        assertEquals(CastStatus.DiagnosticPartial(0x0C), result.status)
+        assertFalse(result.diagnoseNext)
+    }
+}

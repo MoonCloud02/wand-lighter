@@ -1,0 +1,80 @@
+package com.wand.lighter.ui
+
+import com.wand.lighter.Hex
+import com.wand.lighter.PasswordSource
+import com.wand.lighter.WandPassword
+import com.wand.lighter.BlockReason
+import com.wand.lighter.cast.CastOutcome
+import com.wand.lighter.cast.DiagnosticOutcome
+import com.wand.lighter.cast.LogEntry
+import com.wand.lighter.spells.SpellBook
+
+sealed interface CastStatus {
+    data object Ready : CastStatus
+    data object Casting : CastStatus
+    data class Launched(val code: Int, val atMillis: Long) : CastStatus
+    data class Unconfirmed(val code: Int) : CastStatus
+    data class Blocked(val reason: BlockReason, val detail: String) : CastStatus
+    data class Rejected(val pwd: String, val auto: Boolean) : CastStatus
+    data class InvalidPassword(val auto: Boolean) : CastStatus
+    data object Moved : CastStatus
+    data class DiagnosticDone(val pack: String?) : CastStatus
+    data class DiagnosticPartial(val page: Int) : CastStatus
+}
+
+data class WandUiState(
+    val book: SpellBook,
+    val selectedCode: Int = 0x10,
+    val selectedLo: Int = 0x10,
+    val surprise: Boolean = false,
+    val status: CastStatus = CastStatus.Ready,
+    val advanced: Boolean = false,
+    val diagnoseNext: Boolean = false,
+    val log: List<LogEntry> = emptyList(),
+    val passwordAuto: Boolean = true,
+    val keyText: String = Hex.format(WandPassword.DEFAULT_KEY),
+    val pwdText: String = "",
+    val riskAccepted: Boolean = false,
+) {
+    fun passwordSource(): PasswordSource? = if (passwordAuto) {
+        Hex.parse(keyText, 4)?.let { PasswordSource.FromUid(it) }
+    } else {
+        Hex.parse(pwdText, 4)?.let { PasswordSource.Fixed(it) }
+    }
+
+    fun afterCast(outcome: CastOutcome, castCode: Int, entries: List<LogEntry>): WandUiState {
+        val newLog = (log + entries).takeLast(MAX_LOG_ENTRIES)
+        return when (outcome) {
+            is CastOutcome.Sent -> {
+                val at = entries.lastOrNull()?.atMillis ?: System.currentTimeMillis()
+                val updatedBook = book.recordCast(castCode, outcome.lo, at)
+                copy(
+                    book = updatedBook,
+                    selectedCode = if (surprise) castCode else selectedCode,
+                    selectedLo = if (surprise) outcome.lo else selectedLo,
+                    status = if (outcome.confirmed) CastStatus.Launched(castCode, at) else CastStatus.Unconfirmed(castCode),
+                    log = newLog,
+                    diagnoseNext = false,
+                )
+            }
+            is CastOutcome.Blocked -> copy(status = CastStatus.Blocked(outcome.reason, outcome.detail), log = newLog, diagnoseNext = false)
+            is CastOutcome.Rejected -> copy(status = CastStatus.Rejected(outcome.pwd, passwordAuto), log = newLog, diagnoseNext = false)
+        }
+    }
+
+    fun afterDiagnostic(outcome: DiagnosticOutcome, entries: List<LogEntry>): WandUiState {
+        val newLog = (log + entries).takeLast(MAX_LOG_ENTRIES)
+        val nextStatus = when (outcome) {
+            is DiagnosticOutcome.Done -> CastStatus.DiagnosticDone(outcome.pack)
+            is DiagnosticOutcome.Partial -> CastStatus.DiagnosticPartial(outcome.failedPage)
+            is DiagnosticOutcome.NoAuth -> CastStatus.Blocked(outcome.reason, outcome.detail)
+            is DiagnosticOutcome.Rejected -> CastStatus.Rejected(outcome.pwd, passwordAuto)
+        }
+        return copy(status = nextStatus, log = newLog, diagnoseNext = false)
+    }
+
+    companion object {
+        const val MAX_LOG_ENTRIES = 500
+        fun initial(book: SpellBook = SpellBook.seed("Patrón con vibración", "Patrón de luz y vibración")): WandUiState = WandUiState(book = book)
+    }
+}
