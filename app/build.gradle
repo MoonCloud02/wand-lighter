@@ -1,16 +1,19 @@
-apply plugin: 'com.android.application'
-apply plugin: 'org.jetbrains.kotlin.android'
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
 
 android {
     namespace 'com.wand.lighter'
-    compileSdk 33
+    compileSdk 35
 
     defaultConfig {
         applicationId 'com.wand.lighter'
         minSdk 21
-        targetSdk 33
-        versionCode 3
-        versionName '1.2'
+        targetSdk 35
+        versionCode 4
+        versionName '2.0-alpha1'
     }
 
     buildTypes {
@@ -20,17 +23,29 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     kotlinOptions {
-        jvmTarget = '11'
+        jvmTarget = '17'
+    }
+
+    buildFeatures {
+        compose true
     }
 }
 
 dependencies {
-    // Sin dependencias extra en la app: usamos solo el SDK de Android (android.widget, android.nfc, org.json).
-    // JUnit solo para tests unitarios de la logica pura (no entra en el APK).
+    implementation platform('androidx.compose:compose-bom:2025.01.00')
+    implementation 'androidx.activity:activity-compose:1.10.0'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
 }

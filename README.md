@@ -41,15 +41,15 @@ el log: hay que agregar su GET_VERSION a `KNOWN_VERSIONS` en `WandProtocol.kt` t
 - Modo diagnóstico de solo lectura con log de comandos y respuestas crudas.
 
 ## Compilar
-Requiere el Android SDK (platforms;android-33) y un **JDK entre 11 y 19** (recomendado 17):
-Gradle 7.6.4 no arranca con JDK 20 o más nuevo ("Unsupported class file major version").
+Requiere el Android SDK (platforms;android-35) y **JDK 17 o más nuevo**. El proyecto usa
+Gradle 8.12, Android Gradle Plugin 8.8.0, Kotlin 2.1 y Jetpack Compose con Material 3.
 
 ```
 ./gradlew assembleDebug        # Linux/macOS
 gradlew.bat assembleDebug      # Windows
 ```
 
-Si tu `java` por defecto es más nuevo, apunta `JAVA_HOME` a un JDK 17 solo para el build, p. ej. en PowerShell:
+Si tu `java` por defecto no es JDK 17+, apunta `JAVA_HOME` a un JDK compatible solo para el build, p. ej. en PowerShell:
 ```
 $env:JAVA_HOME = "C:\ruta\a\jdk-17"; .\gradlew.bat assembleDebug
 ```
