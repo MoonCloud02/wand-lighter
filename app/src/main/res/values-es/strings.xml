@@ -89,6 +89,8 @@
     <string name="share_failed">No se pudo abrir el menú para compartir.</string>
     <string name="share_protocol_subject">Registro del protocolo de Wand Lighter %1$s</string>
     <string name="share_effects_subject">Efectos de Wand Lighter %1$s</string>
+    <string name="log_without_redaction">Incluir datos sin censurar en el registro</string>
+    <string name="log_unredacted_warning">Al copiar, guardar o compartir se incluirán UID, datos de autenticación, PACK y todas las respuestas READ.</string>
     <string name="export_log_section">Registro del protocolo</string>
     <string name="export_log_csv">Registro CSV</string>
     <string name="export_log_json">Registro JSON</string>

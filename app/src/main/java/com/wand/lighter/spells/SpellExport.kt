@@ -5,9 +5,9 @@ import java.util.Locale
 
 /** Export formats for locally collected effects and protocol logs. */
 object SpellExport {
-    fun log(entries: List<LogEntry>, format: ExportFormat): String = when (format) {
-        ExportFormat.CSV -> logCsv(entries)
-        ExportFormat.JSON -> logJson(entries)
+    fun log(entries: List<LogEntry>, format: ExportFormat, redactSensitive: Boolean = true): String = when (format) {
+        ExportFormat.CSV -> logCsv(entries, redactSensitive)
+        ExportFormat.JSON -> logJson(entries, redactSensitive)
     }
 
     fun effects(book: SpellBook, format: ExportFormat): String = when (format) {
@@ -37,11 +37,12 @@ object SpellExport {
     }
 
     /** Applies the same identity redaction to clipboard and file exports. */
-    fun redactLogEntries(entries: List<LogEntry>): List<LogEntry> = entries.map { it.redactedForExport() }
+    fun redactLogEntries(entries: List<LogEntry>, redactSensitive: Boolean = true): List<LogEntry> =
+        if (redactSensitive) entries.map { it.redactedForExport() } else entries
 
-    fun logJson(entries: List<LogEntry>): String = buildString {
+    fun logJson(entries: List<LogEntry>, redactSensitive: Boolean = true): String = buildString {
         append("{\"entries\":[")
-        redactLogEntries(entries).forEachIndexed { index, entry ->
+        redactLogEntries(entries, redactSensitive).forEachIndexed { index, entry ->
             if (index > 0) append(',')
             append('{')
             append("\"atMillis\":${entry.atMillis},")
@@ -58,9 +59,9 @@ object SpellExport {
         append("]}")
     }
 
-    fun logCsv(entries: List<LogEntry>): String = buildString {
+    fun logCsv(entries: List<LogEntry>, redactSensitive: Boolean = true): String = buildString {
         appendCsvRow(listOf("atMillis", "label", "cmd", "resp"))
-        redactLogEntries(entries).forEach { entry ->
+        redactLogEntries(entries, redactSensitive).forEach { entry ->
             appendCsvRow(listOf(entry.atMillis.toString(), entry.label, entry.cmd, entry.resp))
         }
     }

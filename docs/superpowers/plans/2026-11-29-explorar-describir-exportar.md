@@ -4,7 +4,7 @@
 
 **Goal:** permitir anotar los efectos tras cada toque con color, patrón, vibración, nombre y nota, y exportar el registro NFC y el libro de efectos a CSV/JSON desde el selector del sistema.
 
-**Architecture:** `Spell` y `SpellBookJson` guardan las observaciones en el teléfono con campos opcionales compatibles con preferencias previas. `SpellExport` serializa el libro y `LogEntry` a CSV/JSON, redactando credenciales y respuestas READ. Compose presenta una hoja «Describir» y usa SAF `CreateDocument` para guardar el formato elegido.
+**Architecture:** `Spell` y `SpellBookJson` guardan las observaciones en el teléfono con campos opcionales compatibles con preferencias previas. `SpellExport` serializa el libro y `LogEntry` a CSV/JSON; el registro usa redacción por defecto y admite salida completa con opt-in avanzado. Compose presenta una hoja «Describir» y usa SAF `CreateDocument` para guardar el formato elegido.
 
 **Tech Stack:** Kotlin, Jetpack Compose + Material 3, `ActivityResultContracts.CreateDocument`, `org.json` existente, JUnit 4.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Solo se escribe la página 6; diagnóstico solo lee; no se intenta contraseña con chip desconocido o `AUTHLIM ≠ 0`; el aviso de riesgo permanece visible.
-- UID y contraseña no salen del teléfono. No añadir UID al libro ni a exportaciones; `PWD_AUTH`, PACK y respuestas READ exportadas van redactadas.
+- Privacidad por defecto: UID y datos de autenticación/READ se censuran en exportaciones normales. Decisión actualizada 2026-11-29: el modo avanzado permite optar por incluir el registro completo, incluso al copiar o compartir; el usuario ejecuta explícitamente la acción externa.
 - Encender no necesita cuenta ni Internet; esta fase no añade permisos de red ni cambia `WandSession`/`WandProtocol`.
 - Mantener el mundo «Escaparate de noche», sin referencias de franquicia, y los componentes Material 3 con objetivos táctiles ≥48 dp.
 - Todo texto de interfaz se añade a `values/strings.xml` (EN) y `values-es/strings.xml` (ES).
@@ -24,7 +24,7 @@
 1. JSON de preferencias anterior sin campos de observación → abre sin crash y deja los tres campos en `null` (`oldJsonLoadsWithUnspecifiedEffectMetadata`).
 2. ID de color/patrón desconocido o tipo incorrecto → descarta el libro corrupto y usa el fallback (`invalidEffectMetadataFallsBackToSeed`).
 3. Campo de usuario con coma, comilla, CR o LF → CSV RFC 4180 conserva el valor (`spellBookCsvEscapesCommasQuotesAndNewlines`).
-4. Registro con UID en página 00 o NDEF → ninguna respuesta READ se exporta (`logExportsRedactAllReadResponsesIncludingUidAndNdef`).
+4. Exportación segura del registro con UID en página 00 o NDEF → las respuestas READ salen redactadas; el opt-in avanzado puede incluirlas íntegramente (`logExportsRedactAllReadResponsesIncludingUidAndNdef`, `unredactedExportRetainsEveryProtocolCommandAndResponse`).
 5. Registro con `PWD_AUTH`/PACK → comando y respuesta quedan `[REDACTED]` (`logJsonPreservesNullResponseAndRedactsPwdAuth`, `logCsvEscapesFieldsAndRedactsPwdAuth`).
 6. Copiar el registro al portapapeles aplica exactamente la misma redacción (`clipboardCopyUsesTheSameCredentialAndReadRedaction`).
 

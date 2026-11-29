@@ -65,7 +65,7 @@ Hasta noviembre de 2026 no se encontró ningún proyecto público que controle e
 2. **Simple primero, profundidad a pedido.** Un dueño casual nunca necesita ver hex; un investigador siempre puede llegar al byte crudo.
 3. **Cada toque enseña algo.** Todo toque puede convertirse en un efecto anotado, y todo efecto anotado puede llegar al mapa comunitario.
 4. **Estado honesto.** Se informa lo que respondió el chip, en lenguaje claro; nunca se declara éxito sin confirmación.
-5. **Compartir efectos, no identidades** *(propuesta, por confirmar)*: el UID y la contraseña de cada varita se quedan en el teléfono.
+5. **Privacidad por defecto, depuración a elección:** copias y exportaciones del registro del protocolo censuran UID, PWD_AUTH/PACK y respuestas READ por defecto. En modo avanzado, el usuario puede activar «Incluir datos sin censurar»; con esa opción, copiar, guardar o compartir incluye todos los bytes, incluidos UID, autenticación y lecturas. Compartir fuera del teléfono siempre requiere una acción explícita del usuario.
 
 ## Accessibility & Inclusion
 

@@ -8,6 +8,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SpellExportTest {
+    @Test fun unredactedExportRetainsEveryProtocolCommandAndResponse() {
+        val entries = listOf(
+            LogEntry(1, "READ p00", "30 00", "AA BB CC DD"),
+            LogEntry(2, "PWD_AUTH", "1B 01 02 03 04", "05 06"),
+        )
+
+        val csv = SpellExport.log(entries, ExportFormat.CSV, redactSensitive = false)
+        val json = SpellExport.log(entries, ExportFormat.JSON, redactSensitive = false)
+
+        assertTrue(csv.contains("AA BB CC DD"))
+        assertTrue(csv.contains("1B 01 02 03 04"))
+        assertTrue(json.contains("AA BB CC DD"))
+        assertTrue(json.contains("1B 01 02 03 04"))
+        assertTrue(json.contains("05 06"))
+        assertTrue(SpellExport.log(entries, ExportFormat.JSON).contains("[REDACTED]"))
+    }
+
     @Test fun selectedFormatReturnsTestedProtocolAndEffectsPayloads() {
         val book = SpellBook.seed("Name", "Note")
         val entries = listOf(LogEntry(1, "WRITE", "A2 06 6E 10 10 11", "0A"))

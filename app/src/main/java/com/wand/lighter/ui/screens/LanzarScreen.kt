@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -219,6 +220,7 @@ private fun RegistroCard(log: List<com.wand.lighter.cast.LogEntry>, book: SpellB
     val snackbarHostState = remember { SnackbarHostState() }
     var pendingCsv by remember { mutableStateOf("") }
     var pendingJson by remember { mutableStateOf("") }
+    var includeUnredactedLog by rememberSaveable { mutableStateOf(false) }
     val nak = stringResource(R.string.nak)
     val exportSaved = stringResource(R.string.export_saved)
     val exportFailed = stringResource(R.string.export_failed)
@@ -259,7 +261,7 @@ private fun RegistroCard(log: List<com.wand.lighter.cast.LogEntry>, book: SpellB
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.log_title), style = WandType.sectionLabel, modifier = Modifier.weight(1f))
                 TextButton(onClick = {
-                    val lines = SpellExport.redactLogEntries(log).joinToString("\n") { entry ->
+                    val lines = SpellExport.redactLogEntries(log, redactSensitive = !includeUnredactedLog).joinToString("\n") { entry ->
                         context.getString(R.string.log_entry_format, entry.label, entry.cmd, entry.resp ?: nak)
                     }
                     clipboard.setText(AnnotatedString(lines))
@@ -267,22 +269,33 @@ private fun RegistroCard(log: List<com.wand.lighter.cast.LogEntry>, book: SpellB
                 TextButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt)) { Text(stringResource(R.string.clear)) }
             }
             Text(stringResource(R.string.export_log_section), style = MaterialTheme.typography.labelLarge, color = WandColors.Muted)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.log_without_redaction), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                Switch(checked = includeUnredactedLog, onCheckedChange = { includeUnredactedLog = it })
+            }
+            if (includeUnredactedLog) {
+                Text(
+                    stringResource(R.string.log_unredacted_warning),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ExportActionMenu(
                     label = stringResource(R.string.export_log_csv), format = ExportFormat.CSV,
                     enabled = log.isNotEmpty(),
                     modifier = Modifier.weight(1f),
-                    onSave = { saveCsv(SpellExport.log(log, ExportFormat.CSV), "wand-lighter-log") },
-                    onCopy = { copyExport(SpellExport.log(log, ExportFormat.CSV)) },
-                    onShare = { shareExport(SpellExport.log(log, ExportFormat.CSV), context.getString(R.string.share_protocol_subject, "CSV")) },
+                    onSave = { saveCsv(SpellExport.log(log, ExportFormat.CSV, redactSensitive = !includeUnredactedLog), "wand-lighter-log") },
+                    onCopy = { copyExport(SpellExport.log(log, ExportFormat.CSV, redactSensitive = !includeUnredactedLog)) },
+                    onShare = { shareExport(SpellExport.log(log, ExportFormat.CSV, redactSensitive = !includeUnredactedLog), context.getString(R.string.share_protocol_subject, "CSV")) },
                 )
                 ExportActionMenu(
                     label = stringResource(R.string.export_log_json), format = ExportFormat.JSON,
                     enabled = log.isNotEmpty(),
                     modifier = Modifier.weight(1f),
-                    onSave = { saveJson(SpellExport.log(log, ExportFormat.JSON), "wand-lighter-log") },
-                    onCopy = { copyExport(SpellExport.log(log, ExportFormat.JSON)) },
-                    onShare = { shareExport(SpellExport.log(log, ExportFormat.JSON), context.getString(R.string.share_protocol_subject, "JSON")) },
+                    onSave = { saveJson(SpellExport.log(log, ExportFormat.JSON, redactSensitive = !includeUnredactedLog), "wand-lighter-log") },
+                    onCopy = { copyExport(SpellExport.log(log, ExportFormat.JSON, redactSensitive = !includeUnredactedLog)) },
+                    onShare = { shareExport(SpellExport.log(log, ExportFormat.JSON, redactSensitive = !includeUnredactedLog), context.getString(R.string.share_protocol_subject, "JSON")) },
                 )
             }
             Text(stringResource(R.string.export_effects_section), style = MaterialTheme.typography.labelLarge, color = WandColors.Muted)
