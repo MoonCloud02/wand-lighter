@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T00:00:00-05:00",
+  "title": "Design System: Wand Lighter",
+  "extensions": {
+    "colorMeta": {
+      "fascia": { "role": "neutral", "displayName": "Bottle Green Fascia", "purpose": "Night ground and Material background/surface." },
+      "surface": { "role": "neutral", "displayName": "Deep Green Counter", "purpose": "Cards and tonal container surfaces." },
+      "gilt": { "role": "secondary", "displayName": "Flat Gilt", "purpose": "Header, rules, borders, and restrained accents." },
+      "gilt-text": { "role": "neutral", "displayName": "Ink on Gilt", "purpose": "Legible text on gilt." },
+      "ivory": { "role": "neutral", "displayName": "Warm Ivory Paper", "purpose": "Ticket stock and text on dark surfaces." },
+      "ink": { "role": "neutral", "displayName": "Printed Ink", "purpose": "Text on light surfaces." },
+      "oxblood": { "role": "primary", "displayName": "Oxblood Action", "purpose": "Primary surprise action." },
+      "muted": { "role": "neutral", "displayName": "Soft Sage", "purpose": "Supporting text on dark surfaces." },
+      "rule": { "role": "neutral", "displayName": "Green Rule", "purpose": "Subtle dividers and outline variants." },
+      "secondary-container": { "role": "secondary", "displayName": "Green Secondary Container", "purpose": "Material 3 secondary container." },
+      "on-secondary-container": { "role": "secondary", "displayName": "Pale Gilt Container Text", "purpose": "Content on secondary container." }
+    },
+    "typographyMeta": {
+      "fascia": { "displayName": "Fascia", "purpose": "App identity in the shop sign." },
+      "spell-name": { "displayName": "Spell Name", "purpose": "Dominant ticket title." },
+      "ticket-number": { "displayName": "Ticket Number", "purpose": "Spaced catalog identifier." },
+      "effect-label": { "displayName": "Effect Label", "purpose": "Short italic editorial label." },
+      "section-label": { "displayName": "Section Label", "purpose": "Catalog section headings." },
+      "body": { "displayName": "Utility UI", "purpose": "Roboto via Material 3 typography defaults." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ticket-confirmation", "value": "spring(dampingRatio=0.5, stiffness=800); rotation -3deg to 0deg", "purpose": "Brief ticket settle after confirmed cast; skipped when system animator scale is zero." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Surprise Cast Button",
+      "kind": "button",
+      "refersTo": "button-surprise",
+      "description": "Filled primary on-screen casting action, shown beside Change.",
+      "html": "<button class=\"ds-btn-surprise\">Hechizo sorpresa</button>",
+      "css": ".ds-btn-surprise { background: #7A1E27; color: #F1EADA; min-height: 52px; padding: 0 20px; border: 0; border-radius: 12px; font: 500 14px Roboto, Arial, sans-serif; } .ds-btn-surprise:hover { filter: brightness(1.08); } .ds-btn-surprise:focus-visible { outline: 2px solid #C9A54A; outline-offset: 2px; } .ds-btn-surprise:active { filter: brightness(.92); } .ds-btn-surprise:disabled { opacity: .38; }"
+    },
+    {
+      "name": "Change Effect Button",
+      "kind": "button",
+      "refersTo": "button-change",
+      "description": "Outlined secondary action paired with Surprise Cast.",
+      "html": "<button class=\"ds-btn-change\">Cambiar</button>",
+      "css": ".ds-btn-change { background: #0F2A22; color: #F1EADA; min-height: 52px; padding: 0 20px; border: 1px solid #C9A54A; border-radius: 12px; font: 500 14px Roboto, Arial, sans-serif; } .ds-btn-change:hover { background: #163A2F; } .ds-btn-change:focus-visible { outline: 2px solid #C9A54A; outline-offset: 2px; } .ds-btn-change:active { background: #2E4A3E; }"
+    },
+    {
+      "name": "Gilt Fascia",
+      "kind": "custom",
+      "description": "Bottle-green app sign with localized subtitle and two fine gilt horizontal rules beneath it.",
+      "html": "<header class=\"ds-fascia\"><div class=\"ds-fascia-sign\"><strong>WAND LIGHTER</strong><em>Catalog of spells · community edition</em></div><span class=\"ds-fascia-rule\"></span><span class=\"ds-fascia-rule ds-fascia-rule-thin\"></span></header>",
+      "css": ".ds-fascia { display: grid; gap: 3px; background: #0F2A22; } .ds-fascia-sign { display: grid; gap: 2px; background: #C9A54A; color: #1B1A17; border-radius: 3px; padding: 7px 12px; } .ds-fascia strong { font: 700 24px 'Bodoni Moda', Georgia, serif; letter-spacing: .08em; } .ds-fascia em { font: italic 17px 'Old Standard TT', Georgia, serif; } .ds-fascia-rule { display: block; height: 2px; background: #C9A54A; } .ds-fascia-rule-thin { height: 1px; }"
+    },
+    {
+      "name": "Spell Ticket",
+      "kind": "custom",
+      "refersTo": "ticket",
+      "description": "Ivory effect ticket with two inset bottle-green outline rules.",
+      "html": "<article class=\"ds-ticket\"><div class=\"ds-ticket-rule-outer\"><div class=\"ds-ticket-rule-inner\"><span class=\"ds-ticket-number\">No. 10</span><h2>Pattern with vibration</h2><em>Effect.</em><p>A light pattern with vibration</p><small class=\"ds-stamp\">Cast 21:19</small></div></div></article>",
+      "css": ".ds-ticket { background: #F1EADA; color: #1B1A17; border-radius: 5px; padding: 6px; text-align: center; } .ds-ticket-rule-outer { border: 2px solid #0F2A22; border-radius: 2px; padding: 3px; } .ds-ticket-rule-inner { border: 1px solid #0F2A22; border-radius: 1px; padding: 14px 12px; } .ds-ticket-number { font: 500 15px 'Bodoni Moda', Georgia, serif; letter-spacing: .18em; } .ds-ticket h2 { margin: 8px 0; font: 700 26px 'Bodoni Moda', Georgia, serif; } .ds-ticket em { font: italic 17px 'Old Standard TT', Georgia, serif; } .ds-ticket p { font: 16px Roboto, Arial, sans-serif; } .ds-stamp { display: block; margin-top: 8px; color: #C9A54A; font: 500 14px Roboto, Arial, sans-serif; }"
+    },
+    {
+      "name": "Deep Green List Card",
+      "kind": "card",
+      "refersTo": "card-list",
+      "description": "Material 3 tonal card for effects awaiting a description and advanced logs.",
+      "html": "<article class=\"ds-card\"><span>Nº 2A</span><button>Describir</button></article>",
+      "css": ".ds-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #163A2F; color: #F1EADA; border-radius: 12px; padding: 8px 14px; font: 400 14px Roboto, Arial, sans-serif; } .ds-card button { min-height: 48px; padding: 0 12px; border: 0; background: transparent; color: #E2C46F; font: 500 14px Roboto, Arial, sans-serif; } .ds-card button:focus-visible { outline: 2px solid #C9A54A; }"
+    },
+    {
+      "name": "Hex Input",
+      "kind": "input",
+      "description": "Material 3 outlined field for advanced code entry.",
+      "html": "<label class=\"ds-field\">Código HEX<input value=\"10\" maxlength=\"2\" /></label>",
+      "css": ".ds-field { display: grid; gap: 6px; color: #B8C2B4; font: 400 12px Roboto, Arial, sans-serif; } .ds-field input { box-sizing: border-box; width: 100%; min-height: 56px; padding: 0 16px; border: 1px solid #C9A54A; border-radius: 4px; background: transparent; color: #F1EADA; font: 400 16px Roboto, Arial, sans-serif; text-transform: uppercase; } .ds-field input:focus { outline: 2px solid #E2C46F; outline-offset: 1px; }"
+    },
+    {
+      "name": "Bottom Navigation",
+      "kind": "nav",
+      "description": "Material 3 three-destination navigation; Catalog and Favorites currently show Coming soon placeholders.",
+      "html": "<nav class=\"ds-nav\"><a aria-current=\"page\">✦<small>Lanzar</small></a><a>▤<small>Catálogo</small></a><a>♥<small>Favoritos</small></a></nav>",
+      "css": ".ds-nav { display: flex; justify-content: space-around; min-height: 80px; padding: 8px 12px; background: #163A2F; color: #B8C2B4; font: 400 12px Roboto, Arial, sans-serif; } .ds-nav a { display: flex; min-width: 64px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: inherit; text-decoration: none; } .ds-nav a[aria-current] { color: #E2C46F; } .ds-nav small { font-size: 12px; } .ds-nav a:focus-visible { outline: 2px solid #C9A54A; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Escaparate de noche (The Night Shop Window)",
+    "overview": "Wand Lighter reads as a small, lit magic-shop catalog after dark. Bottle-green surfaces form the shop interior; flat gilt signwriting and a double horizontal gilt rule finish the fascia. The central ivory ticket is outlined by two thin bottle-green rules. The seeded effect is Pattern with vibration / Patrón con vibración, with a light-pattern-and-vibration note. After a confirmed cast, a gilt time stamp appears on that same ticket.\n\nThe interface is an Operate surface. Keep Material 3 navigation, buttons, fields, dialogs, and settings familiar and legible, while the custom palette and restrained bookish typography give the shop its identity. Casual use stays focused on casting; advanced controls and raw protocol details appear only when requested. Catalog and Favorites currently show Coming soon placeholders; advanced log actions include Copy and Clear. This is an independent community tool: do not borrow franchise names, marks, signature colors, or spell names.",
+    "keyCharacteristics": [
+      "Bottle-green night ground with restrained, flat gilt accents.",
+      "Ivory ticket inset with two bottle-green outline rules as the signature component.",
+      "Bodoni Moda signage and spell names; Old Standard TT italic for the effect label; Roboto for utility UI.",
+      "Native Material 3 patterns preserve clear states and touch behavior."
+    ],
+    "rules": [
+      { "name": "The Flat Gilt Rule", "body": "Gilt stays opaque and unglowing. Its role is fascia signwriting and restrained accents, not ticket outlining or ambient decoration.", "section": "colors" },
+      { "name": "The Ticket Truth Rule", "body": "A ticket may show a launched stamp only after chip confirmation; never use success styling to imply an unconfirmed cast.", "section": "components" },
+      { "name": "The Two-Voice Rule", "body": "Reserve the bundled serif faces for catalog identity and named effects; keep utility copy in the Material 3 sans-serif system.", "section": "typography" }
+    ],
+    "dos": [
+      "Keep casting status explicit and honest.",
+      "Keep one-hand actions reachable and controls comfortably touchable.",
+      "Preserve the visible safety notice and diagnostic-only read behavior."
+    ],
+    "donts": [
+      "Use franchise names, crests, signature marks, recognizable franchise spell names, or official-app visual cues.",
+      "Add glow, gradients, sparkles, faux parchment texture, or ornamental wizard imagery.",
+      "Claim a cast succeeded without confirmation or fabricate community discoveries."
+    ]
+  }
+}

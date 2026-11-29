@@ -36,9 +36,11 @@ Si tu varita es Gen 2 y la app dice "chip no reconocido", corre el modo diagnós
 el log: hay que agregar su GET_VERSION a `KNOWN_VERSIONS` en `WandProtocol.kt` tras verificarlo.
 
 ## Características
-- Deslizadores HI / LO (0–255 cada uno).
-- Guardar / cargar / borrar combinaciones favoritas.
-- Modo diagnóstico de solo lectura con log de comandos y respuestas crudas.
+- Interfaz Jetpack Compose + Material 3 en español e inglés.
+- Pantalla Lanzar con hechizo sorpresa, selección de código y registro local de efectos por describir.
+- Ajustes de contraseña automática o manual, modo avanzado y aviso de riesgo.
+- Diagnóstico NFC de solo lectura y registro de comandos en modo avanzado.
+- Catálogo y Favoritos aparecen como secciones en preparación en esta versión alfa.
 
 ## Compilar
 Requiere el Android SDK (platforms;android-35) y **JDK 17 o más nuevo**. El proyecto usa
