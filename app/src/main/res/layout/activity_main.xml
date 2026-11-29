@@ -18,25 +18,113 @@
             android:textStyle="bold"
             android:paddingBottom="12dp" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#FFF4D6"
+            android:padding="12dp"
+            android:textSize="13sp"
+            android:text="⚠️ Un comando equivocado puede inutilizar la varita. Esta app solo escribe la página 6, el diagnóstico solo lee, y no prueba contraseñas en varitas que limitan los intentos. Úsala bajo tu propio riesgo." />
+
         <CheckBox
             android:id="@+id/diagMode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:paddingTop="8dp"
             android:text="Modo diagnóstico (solo lee, no escribe)" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Contraseña de la varita (4 bytes)"
+            android:text="Contraseña"
             android:textStyle="bold"
             android:paddingTop="8dp" />
 
-        <EditText
-            android:id="@+id/pwdField"
+        <RadioGroup
+            android:id="@+id/pwdMode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textCapCharacters"
-            android:text="F2 7E B9 BB" />
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/pwdAuto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Automática (se calcula del UID de cada varita)" />
+
+            <RadioButton
+                android:id="@+id/pwdManual"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Manual (contraseña fija)" />
+        </RadioGroup>
+
+        <LinearLayout
+            android:id="@+id/autoBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:text="KEY (4 bytes hex). Cámbiala solo si la varita rechaza la contraseña." />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <EditText
+                    android:id="@+id/keyField"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="monospace"
+                    android:inputType="textCapCharacters|textNoSuggestions"
+                    android:hint="62 6A B7 C1" />
+
+                <Button
+                    android:id="@+id/resetKey"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Por defecto" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/manualBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:text="Contraseña fija (4 bytes hex). Solo sirve para una varita concreta." />
+
+            <EditText
+                android:id="@+id/pwdField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:inputType="textCapCharacters|textNoSuggestions"
+                android:hint="ej: F2 7E B9 BB" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/wandInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:textSize="12sp"
+            android:fontFamily="monospace"
+            android:textIsSelectable="true"
+            android:text="Última varita: ninguna todavía." />
 
         <TextView
             android:id="@+id/hiLabel"

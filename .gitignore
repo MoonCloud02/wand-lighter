@@ -7,3 +7,8 @@ captures/
 .externalNativeBuild/
 .cxx/
 dist/
+
+# Herramientas de diseño (capturas y archivos de trabajo locales)
+.playwright-mcp/
+.impeccable/mocks/
+.impeccable/questions/

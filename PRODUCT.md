@@ -1,0 +1,73 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+android
+
+## Stack
+
+Kotlin + **Jetpack Compose + Material 3** (AndroidX permitido; decidido 2026-11-28, reemplaza la regla anterior "sin AndroidX"). La capa NFC/protocolo (`WandProtocol`, `WandPassword`, `Hex`) sigue siendo Kotlin puro con tests.
+
+## Users
+
+Dos públicos primarios, confirmados por el autor (2026-11-28):
+
+- **Dueños casuales** de una varita interactiva Gen 2: quieren encenderla en casa, elegir un efecto con nombre y que funcione con un toque. No necesitan ver bytes.
+- **Investigadores / tinkerers** (como el autor): mapean qué hace cada valor HI/LO, hacen barridos, anotan cada toque, leen volcados del chip y exportan logs.
+
+La app es simple por defecto y un **modo avanzado** revela hex, barrido, logs y diagnóstico.
+
+Sin entrar al modo avanzado, un dueño casual puede: elegir de una **galería de efectos** con nombre, guardar y repetir **favoritos**, pedir un **efecto sorpresa** y **contar qué hizo** la varita en lenguaje simple (aporte al mapa).
+
+## Product Purpose
+
+Wand Lighter enciende la varita interactiva "Second Generation" (luz + vibración) desde un teléfono Android por NFC, sin contraseña manual, y permite a la comunidad descubrir, nombrar y compartir qué efecto produce cada valor.
+
+Éxito: cualquier varita Gen 2 funciona al primer toque; los efectos tienen nombre y se comparten; ninguna varita queda inutilizada.
+
+## Positioning
+
+Hasta noviembre de 2026 no se encontró ningún proyecto público que controle esta varita fuera del parque. Wand Lighter escribe el registro de control (página 6) con contraseña derivada del UID de cada varita, detrás de una compuerta de seguridad, y une los hallazgos de todos en un mapa de efectos comunitario.
+
+## Operating Context
+
+- Se usa sosteniendo la varita contra la parte trasera del teléfono: una mano ocupada y el toque debe quedarse quieto ~1 s. Los toques fallan a menudo si la varita se mueve (observado en el log del 2026-11-28).
+- Cada toque es un evento discreto: el resultado (enviado, rechazado, bloqueado, sin confirmar) debe leerse de un vistazo.
+- Los investigadores pasan los logs al PC o a otros (copiar, exportar CSV/JSON).
+
+## Capabilities and Constraints
+
+- Android nativo; la UI actual (v1.2) es `android.widget` en una sola Activity y se reescribirá en Compose. minSdk 21 hoy (Compose admite 21+).
+- **Encender la varita nunca exige cuenta ni Internet.** Lo comunitario (mapa, envíos) puede pedir red, siempre opcional.
+- Protocolo confirmado: GET_VERSION `00 04 04 05 02 02 13 03` (NTAG I2C plus 1k, clon) → READ E3 (AUTH0, ACCESS/AUTHLIM) → `1B` PWD (UID invertido XOR KEY `62 6A B7 C1`) → PACK → `A2 06 6E 00 00 11` + `A2 06 6E HI LO 11`.
+- **Invariantes de seguridad (no negociables):** solo se escribe la página 6; el diagnóstico solo lee; no se intenta contraseña si el chip no es el conocido o AUTHLIM ≠ 0; aviso visible del riesgo de inutilizar la varita.
+- Idiomas: **español + inglés**, siguiendo el idioma del teléfono.
+- Mapa comunitario: **servidor propio** (decidido 2026-11-28). Aún no existe. Abierto: hosting, identidad/cuentas, moderación, modelo de sincronización, uso sin conexión. Implica añadir el permiso de Internet.
+- Vocabulario: efecto, toque, barrido, HI/LO, KEY, PWD, PACK, AUTHLIM, página 6.
+- Sin decidir: distribución (APK en GitHub vs Play Store).
+
+## Brand Commitments
+
+- Nombre actual: **Wand Lighter**.
+- Proyecto de la comunidad, sin relación con el fabricante ni con el parque: la UI no usa nombres, logos, tipografías ni imágenes de Universal ni de la franquicia, y **no debe poder confundirse con la app oficial del parque** (confirmado 2026-11-28).
+- Lo temático no está vetado: el autor no marcó "parecer un juguete" ni "herramienta técnica fría" como problemas.
+
+## Evidence on Hand
+
+- Reales: UID `04:B0:6E:7A:0E:14:90`, PWD `F2 7E B9 BB`, PACK `3F A5`, efecto HI `10` LO `10` = patrón + vibración, volcados del chip (`../evidence/`), registro de efectos en curso (`../color-map.md`), `../FINDINGS.md`.
+- No hay todavía datos de la comunidad (reportes, conteos, efectos ajenos): la app publicada no debe inventarlos.
+
+## Product Principles
+
+1. **Nunca inutilizar una varita.** Las invariantes de seguridad ganan a cualquier función o atajo.
+2. **Simple primero, profundidad a pedido.** Un dueño casual nunca necesita ver hex; un investigador siempre puede llegar al byte crudo.
+3. **Cada toque enseña algo.** Todo toque puede convertirse en un efecto anotado, y todo efecto anotado puede llegar al mapa comunitario.
+4. **Estado honesto.** Se informa lo que respondió el chip, en lenguaje claro; nunca se declara éxito sin confirmación.
+5. **Compartir efectos, no identidades** *(propuesta, por confirmar)*: el UID y la contraseña de cada varita se quedan en el teléfono.
+
+## Accessibility & Inclusion
+
+- Uso con una mano (la otra sostiene la varita): controles principales al alcance del pulgar *(inferido del contexto de uso)*.
+- Bilingüe español/inglés.
