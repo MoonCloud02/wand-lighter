@@ -8,6 +8,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -19,6 +22,9 @@ import com.wand.lighter.Hex
 import com.wand.lighter.R
 import com.wand.lighter.spells.Spell
 import com.wand.lighter.ui.WandUiState
+import com.wand.lighter.ui.adjacentSameColorCode
+import com.wand.lighter.ui.stepByte
+import com.wand.lighter.ui.theme.WandColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,7 +38,10 @@ fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int)
         containerColor = com.wand.lighter.ui.theme.WandColors.Surface,
         contentColor = com.wand.lighter.ui.theme.WandColors.Ivory,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             Text(stringResource(R.string.change_spell), style = MaterialTheme.typography.titleLarge)
             LazyColumn(Modifier.heightIn(max = 360.dp)) {
                 items(options, key = { it.code }) { spell ->
@@ -43,16 +52,46 @@ fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int)
             }
             Text(stringResource(R.string.other_code), style = MaterialTheme.typography.titleMedium)
             if (state.advanced) {
-                Text(stringResource(R.string.hi_value, Hex.byte(hi)), style = MaterialTheme.typography.labelLarge)
+                val previousSameColor = adjacentSameColorCode(state.book, hi, lo, direction = -1)
+                val nextSameColor = adjacentSameColorCode(state.book, hi, lo, direction = 1)
+                ByteStepButtons(
+                    valueLabel = stringResource(R.string.hi_value, Hex.byte(hi)),
+                    byteLabel = stringResource(R.string.hi_short),
+                    value = hi,
+                    onValueChange = { hi = it },
+                    showSameColorNavigation = true,
+                    previousSameColorCode = previousSameColor,
+                    nextSameColorCode = nextSameColor,
+                    onSameColorSelected = { hi = it },
+                )
                 Slider(
                     value = hi.toFloat(), onValueChange = { hi = com.wand.lighter.ui.sliderByte(it) },
                     valueRange = 0f..255f, steps = 254,
+                    colors = SliderDefaults.colors(
+                        thumbColor = WandColors.Gilt,
+                        activeTrackColor = WandColors.Gilt,
+                        inactiveTrackColor = WandColors.Rule,
+                        activeTickColor = WandColors.GiltText,
+                        inactiveTickColor = WandColors.GiltText,
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text(stringResource(R.string.lo_value, Hex.byte(lo)), style = MaterialTheme.typography.labelLarge)
+                ByteStepButtons(
+                    valueLabel = stringResource(R.string.lo_value, Hex.byte(lo)),
+                    byteLabel = stringResource(R.string.lo_short),
+                    value = lo,
+                    onValueChange = { lo = it },
+                )
                 Slider(
                     value = lo.toFloat(), onValueChange = { lo = com.wand.lighter.ui.sliderByte(it) },
                     valueRange = 0f..255f, steps = 254,
+                    colors = SliderDefaults.colors(
+                        thumbColor = WandColors.Gilt,
+                        activeTrackColor = WandColors.Gilt,
+                        inactiveTrackColor = WandColors.Rule,
+                        activeTickColor = WandColors.GiltText,
+                        inactiveTickColor = WandColors.GiltText,
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Button(onClick = { onSelect(hi, lo) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.use_code)) }
@@ -67,6 +106,57 @@ fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int)
                 Button(onClick = { if (code != null) onSelect(code, state.selectedLo) }, enabled = code != null, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.use_code)) }
             }
             Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun ByteStepButtons(
+    valueLabel: String,
+    byteLabel: String,
+    value: Int,
+    onValueChange: (Int) -> Unit,
+    showSameColorNavigation: Boolean = false,
+    previousSameColorCode: Int? = null,
+    nextSameColorCode: Int? = null,
+    onSameColorSelected: (Int) -> Unit = {},
+) {
+    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        Text(valueLabel, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+        IconButton(
+            onClick = { onValueChange(stepByte(value, -1)) },
+            enabled = value > 0,
+            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+        ) {
+            Icon(Icons.Rounded.Remove, contentDescription = stringResource(R.string.byte_decrement, byteLabel))
+        }
+        IconButton(
+            onClick = { onValueChange(stepByte(value, 1)) },
+            enabled = value < 0xFF,
+            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+        ) {
+            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.byte_increment, byteLabel))
+        }
+    }
+    if (showSameColorNavigation) {
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.same_color_label),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(
+                onClick = { previousSameColorCode?.let(onSameColorSelected) },
+                enabled = previousSameColorCode != null,
+                modifier = Modifier.heightIn(min = 48.dp),
+                colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
+            ) { Text(stringResource(R.string.same_color_previous_short)) }
+            TextButton(
+                onClick = { nextSameColorCode?.let(onSameColorSelected) },
+                enabled = nextSameColorCode != null,
+                modifier = Modifier.heightIn(min = 48.dp),
+                colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
+            ) { Text(stringResource(R.string.same_color_next_short)) }
         }
     }
 }

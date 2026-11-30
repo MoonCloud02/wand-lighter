@@ -123,4 +123,13 @@
     <string name="risk_accept_label">Entiendo el riesgo</string>
     <string name="start">Empezar</string>
     <string name="close">Cerrar</string>
+    <string name="hi_short">HI</string>
+    <string name="lo_short">LO</string>
+    <string name="byte_decrement">Bajar %1$s en 1 byte</string>
+    <string name="byte_increment">Subir %1$s en 1 byte</string>
+    <string name="same_color_previous">HI anterior con el mismo color observado</string>
+    <string name="same_color_next">HI siguiente con el mismo color observado</string>
+    <string name="same_color_label">Mismo color observado</string>
+    <string name="same_color_previous_short">Anterior</string>
+    <string name="same_color_next_short">Siguiente</string>
 </resources>
