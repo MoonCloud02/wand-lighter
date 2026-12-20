@@ -55,6 +55,24 @@ class WandProtocolTest {
         assertTrue(r is AuthResult.Rejected)
     }
 
+    @Test
+    fun automaticModeRejectsUnexpectedPack() {
+        val wand = FakeWand(pack = bytes(0x00, 0x00))
+        val r = WandProtocol.authenticate(wand, myUid, defaultKey)
+        assertTrue(r is AuthResult.Rejected)
+        assertFalse(wand.sent.any { it.startsWith("A2") })
+    }
+
+    @Test
+    fun manualModeKeepsAcceptingCustomPack() {
+        val r = WandProtocol.authenticate(
+            FakeWand(pack = bytes(0x12, 0x34)), myUid,
+            PasswordSource.Fixed(bytes(0xF2, 0x7E, 0xB9, 0xBB)),
+        )
+        assertTrue(r is AuthResult.Ok)
+        assertArrayEquals(bytes(0x12, 0x34), (r as AuthResult.Ok).pack)
+    }
+
     // ---------- safety gate: sin PWD_AUTH ----------
 
     @Test

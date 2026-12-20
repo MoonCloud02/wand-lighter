@@ -78,7 +78,9 @@ object WandProtocol {
         }
 
         val pack = t.send(byteArrayOf(0x1B, pwd[0], pwd[1], pwd[2], pwd[3]), "PWD_AUTH")
-        return if (pack != null && pack.size == 2) AuthResult.Ok(pwd, pack, config)
+        val packMatches = pack != null && pack.size == 2 &&
+            (source is PasswordSource.Fixed || pack.contentEquals(WandPassword.expectedPack(uid)))
+        return if (packMatches) AuthResult.Ok(pwd, pack!!, config)
         else AuthResult.Rejected(pwd, config)
     }
 

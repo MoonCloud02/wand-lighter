@@ -14,7 +14,7 @@ class WandSessionTest {
         assertTrue(result.confirmed)
         assertEquals("3F A5", result.pack)
         assertEquals(0x3D, result.hi)
-        assertEquals(listOf("60", "30 E3", "1B F2 7E B9 BB", "A2 06 6E 00 00 11", "A2 06 6E 3D 10 11") + List(15) { "30 0A" }, wand.sent)
+        assertEquals(listOf("60", "30 E3", "1B F2 7E B9 BB", "A2 06 6E 00 00 11", "A2 06 6E 3D 10 11") + List(15) { "30 0A" } + listOf("30 0A", "30 0E", "30 12"), wand.sent)
     }
 
     @Test fun castUnconfirmedWhenEffectWriteNaks() {
@@ -53,7 +53,7 @@ class WandSessionTest {
         val wand = FakeWand(readAnyPage = true)
         val result = WandSession.diagnose(wand, uid, source) as DiagnosticOutcome.Done
         assertEquals("3F A5", result.pack)
-        assertEquals("30 E8", wand.sent.last())
+        assertEquals(listOf("30 0A", "30 0E", "30 12"), wand.sent.takeLast(3))
     }
 
     @Test fun recordingTransceiverLogsNullOnError() {

@@ -40,6 +40,7 @@ class FakeWand(
         val resp: ByteArray? = when {
             op == 0x60 && cmd.size == 1 -> version
             op == 0x30 && cmd.size == 2 && (cmd[1].toInt() and 0xFF) == 0xE3 -> config
+            op == 0x30 && cmd.size == 2 && (cmd[1].toInt() and 0xFF) in listOf(10, 14, 18) -> fixtureBlock(page = cmd[1].toInt() and 0xFF)
             op == 0x30 && cmd.size == 2 && readAnyPage -> ByteArray(16)
             op == 0x1B && cmd.size == 5 && cmd.copyOfRange(1, 5).contentEquals(password) -> {
                 authenticated = true; pack

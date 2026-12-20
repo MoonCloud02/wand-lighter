@@ -1,15 +1,20 @@
 # Wand Lighter
 
 App Android nativa que enciende una varita interactiva Gen 2 (chip NTAG I2C Plus) por NFC,
-replicando la secuencia que funciona en NFC Tools. Sirve para cualquier varita Gen 2: la
-contraseña se calcula del UID de cada una.
+replicando la secuencia que funciona en NFC Tools. Verificada con la varita del autor;
+solo acepta las revisiones de chip incluidas en `KNOWN_VERSIONS`. La contraseña se calcula del UID.
 
 ## Qué hace
 1. `60` — GET_VERSION y `30 E3` — lectura de la configuración (solo lectura, ver *Modo seguro*).
-2. `1B <PWD>` — PWD_AUTH (la varita responde el PACK, p. ej. `3F A5`).
+2. `1B <PWD>` — PWD_AUTH; en modo automático se valida el PACK derivado del UID.
 3. `A2 06 6E 00 00 11` — write base a la página 6.
 4. `A2 06 6E HI LO 11` — write de los dos bytes del efecto (HI, LO) a la página 6.
-5. `30 0A` ×15 — lecturas de la página 0A (igual que el batch del video).
+5. Espera explícita de **500 ms** manteniendo la conexión abierta. Parámetro interno `pauseAfterWriteMs` entre 0 y 5000; sin nuevo ajuste visual.
+6. `30 0A` ×15 — se conservan las lecturas del batch probado.
+7. `30 0A`, `30 0E`, `30 12` — lectura de EPC y validación de sus 32 caracteres hexadecimales con prefijo `0934`. El evento `EPC validation` aparece en el registro avanzado.
+
+El ACK confirma la respuesta a la escritura, no que se haya observado luz o vibración. Un EPC
+inválido o no disponible se registra por separado y no borra el resultado de escritura.
 
 ## Contraseña automática
 La contraseña se deriva del UID con el método de `external/Gen2Wand/Gen2PswdCalc.py`:
@@ -19,7 +24,8 @@ confirmado por el PACK real de la varita.
 
 - **Automática** (por defecto): se calcula para cada varita que se acerca.
 - Si la varita rechaza la contraseña, se puede probar **otra KEY** (botón *Por defecto* para volver).
-- **Manual**: contraseña fija de 4 bytes, para una varita concreta.
+- **Manual**: contraseña fija de 4 bytes, para una varita concreta; conserva el criterio anterior de respuesta PACK de exactamente dos bytes, sin imponer el esquema automático.
+- **PACK automático**: `[UID[2] XOR 0x51, UID[1] XOR 0x15]`; para la varita documentada da `3F A5`. Un PACK distinto impide escribir, aunque tenga dos bytes. No prueba originalidad del chip.
 
 ## Modo seguro
 - La app SOLO escribe la página 6 (bytes HI/LO). Hay un único constructor de comandos WRITE
@@ -30,7 +36,7 @@ confirmado por el PACK real de la varita.
   - la configuración (AUTHLIM en la página E4) limita los intentos de contraseña: con
     AUTHLIM ≠ 0, contraseñas equivocadas cuentan para un bloqueo permanente.
 - Si la contraseña es rechazada, no se envía ninguna escritura.
-- El modo diagnóstico solo lee.
+- El modo diagnóstico no escribe memoria; incluye autenticación para las lecturas existentes y añade la validación de EPC. El lector independiente `WandEpc.read` solo envía READ y no necesita autenticar.
 
 Si tu varita es Gen 2 y la app dice "chip no reconocido", corre el modo diagnóstico y comparte
 el log: hay que agregar su GET_VERSION a `KNOWN_VERSIONS` en `WandProtocol.kt` tras verificarlo.
@@ -39,7 +45,7 @@ el log: hay que agregar su GET_VERSION a `KNOWN_VERSIONS` en `WandProtocol.kt` t
 - Interfaz Jetpack Compose + Material 3 en español e inglés.
 - Pantalla Lanzar con hechizo sorpresa, selección de código y registro local de efectos por describir.
 - Hoja Describir con color, patrón, vibración, nombre y nota; exportación del registro NFC y las notas de efectos a CSV/JSON mediante el selector del sistema.
-- La exportación del registro NFC redacta PWD_AUTH/PACK y todas las respuestas READ para que el UID y el volcado NDEF no salgan del teléfono.
+- La exportación del registro NFC, con redacción activada (predeterminada en el exportador), censura PWD_AUTH/PACK, respuestas READ y el evento EPC. La opción sin censura conserva esos datos: no compartir ese archivo públicamente.
 - Ajustes de contraseña automática o manual, modo avanzado y aviso de riesgo.
 - Diagnóstico NFC de solo lectura y registro de comandos en modo avanzado.
 - Catálogo y Favoritos aparecen como secciones en preparación en esta versión alfa.

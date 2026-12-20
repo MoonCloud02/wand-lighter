@@ -52,6 +52,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
                 val nowState = _state.value
                 if (nowState.diagnoseNext) {
                     val result = WandSession.diagnose(recorder, uid, source)
+                    (result as? com.wand.lighter.cast.DiagnosticOutcome.Done)?.epc?.let(recorder::recordEpc)
                     _state.value = if (nfcTransceiver.tagLost) {
                         _state.value.copy(status = CastStatus.Moved, diagnoseNext = false, log = (_state.value.log + recorder.entries).takeLast(WandUiState.MAX_LOG_ENTRIES))
                     } else _state.value.afterDiagnostic(result, recorder.entries)
@@ -60,9 +61,8 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
                     _state.value = _state.value.copy(status = CastStatus.Casting)
                     val code = if (nowState.surprise) nowState.selectedCode else nowState.selectedCode
                     val result = WandSession.cast(recorder, uid, source, code, nowState.selectedLo)
-                    _state.value = if (nfcTransceiver.tagLost) {
-                        _state.value.copy(status = CastStatus.Moved, diagnoseNext = false, log = (_state.value.log + recorder.entries).takeLast(WandUiState.MAX_LOG_ENTRIES))
-                    } else _state.value.afterCast(result, code, recorder.entries)
+                    (result as? com.wand.lighter.cast.CastOutcome.Sent)?.epc?.let(recorder::recordEpc)
+                    _state.value = _state.value.afterCast(result, code, recorder.entries, tagLost = nfcTransceiver.tagLost)
                     persist(_state.value)
                 }
             } catch (_: android.nfc.TagLostException) {

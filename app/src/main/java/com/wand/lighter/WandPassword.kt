@@ -8,6 +8,12 @@ package com.wand.lighter
 object WandPassword {
     val DEFAULT_KEY: ByteArray = byteArrayOf(0x62, 0x6A, 0xB7.toByte(), 0xC1.toByte())
 
+    /** PACK esperado por el plugin oficial; no es una prueba criptográfica de originalidad. */
+    fun expectedPack(uid: ByteArray): ByteArray {
+        require(uid.size == 7) { "El UID debe tener 7 bytes (tiene ${uid.size})" }
+        return byteArrayOf((uid[2].toInt() xor 0x51).toByte(), (uid[1].toInt() xor 0x15).toByte())
+    }
+
     fun derive(uid: ByteArray, key: ByteArray = DEFAULT_KEY): ByteArray {
         require(uid.size == 7) { "El UID debe tener 7 bytes (tiene ${uid.size})" }
         require(key.size == 4) { "La KEY debe tener 4 bytes (tiene ${key.size})" }

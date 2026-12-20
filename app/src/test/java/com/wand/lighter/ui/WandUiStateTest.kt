@@ -12,6 +12,20 @@ class WandUiStateTest {
     private fun state() = WandUiState.initial(SpellBook.seed("Patrón con vibración", "Patrón de luz y vibración"))
     private fun sent(confirmed: Boolean = true, code: Int = 0x3D) = CastOutcome.Sent("04 B0", code, 0x10, "3F A5", confirmed)
 
+    @Test fun epcTagLossAfterAckKeepsAcknowledgedCastAndHistory() {
+        val outcome = sent().copy(epc = com.wand.lighter.EpcResult.ReadFailed(14))
+        val result = state().afterCast(outcome, 0x3D, listOf(LogEntry(1234, "write", "A2 06", "0A")), tagLost = true)
+        assertEquals(CastStatus.Launched(0x3D, 1234), result.status)
+        assertEquals(listOf(0x3D), result.book.porDescribir().map { it.code })
+    }
+
+    @Test fun tagLossWithoutWriteAckStillShowsMovedWithoutRecordingCast() {
+        val initial = state()
+        val result = initial.afterCast(sent(confirmed = false), 0x3D, emptyList(), tagLost = true)
+        assertEquals(CastStatus.Moved, result.status)
+        assertEquals(initial.book, result.book)
+    }
+
     @Test fun launchedConfirmedRecordsCastAndStamps() {
         val result = state().afterCast(sent(), 0x3D, listOf(LogEntry(1234, "write", "A2 06", "0A")))
         assertEquals(CastStatus.Launched(0x3D, 1234), result.status)

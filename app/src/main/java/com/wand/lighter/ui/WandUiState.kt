@@ -42,8 +42,12 @@ data class WandUiState(
         Hex.parse(pwdText, 4)?.let { PasswordSource.Fixed(it) }
     }
 
-    fun afterCast(outcome: CastOutcome, castCode: Int, entries: List<LogEntry>): WandUiState {
+    fun afterCast(outcome: CastOutcome, castCode: Int, entries: List<LogEntry>, tagLost: Boolean = false): WandUiState {
         val newLog = (log + entries).takeLast(MAX_LOG_ENTRIES)
+        // Un fallo posterior de lectura no revoca el ACK ya recibido de la escritura.
+        if (tagLost && !(outcome is CastOutcome.Sent && outcome.confirmed)) {
+            return copy(status = CastStatus.Moved, log = newLog, diagnoseNext = false)
+        }
         return when (outcome) {
             is CastOutcome.Sent -> {
                 val at = entries.lastOrNull()?.atMillis ?: System.currentTimeMillis()

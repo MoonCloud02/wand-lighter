@@ -71,7 +71,7 @@ object SpellExport {
         return when (opcode) {
             "1B" -> copy(cmd = REDACTED, resp = REDACTED)
             // READ data can include the UID in page 00 and its text/binary copies in NDEF.
-            "30" -> copy(resp = resp?.let { REDACTED })
+            "30", "EPC" -> copy(resp = resp?.let { REDACTED })
             else -> this
         }
     }
