@@ -22,6 +22,7 @@ import com.wand.lighter.Hex
 import com.wand.lighter.R
 import com.wand.lighter.spells.Spell
 import com.wand.lighter.ui.WandUiState
+import com.wand.lighter.ui.CommandFieldsEditor
 import com.wand.lighter.ui.adjacentSameColorCode
 import com.wand.lighter.ui.stepByte
 import com.wand.lighter.ui.theme.WandColors
@@ -94,6 +95,7 @@ fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int)
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                CommandFieldsEditor(hi = hi, lo = lo, onChange = { h, l -> hi = h; lo = l })
                 Button(onClick = { onSelect(hi, lo) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.use_code)) }
             } else {
                 OutlinedTextField(

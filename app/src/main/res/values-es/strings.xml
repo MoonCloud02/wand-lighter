@@ -194,4 +194,13 @@
         <item>Prueba</item>
         <item>Prueba</item>
     </string-array>
+    <string name="command_fields_title">Campos del código</string>
+    <string name="command_field_type">Tipo</string>
+    <string name="command_field_vibration">Vibración</string>
+    <string name="command_field_brightness">Brillo</string>
+    <string name="command_field_color">Color</string>
+    <string name="command_field_duration">Duración</string>
+    <string name="command_field_reserved">Bits 2–0</string>
+    <string name="command_fields_unconfirmed">Duraciones y nombres de color vienen de Reddit; aún sin confirmar en tu varita.</string>
+    <string name="command_fields_speed_hint">En ondas y destellos este campo no ha vibrado en tus pruebas; parece cambiar la velocidad.</string>
 </resources>

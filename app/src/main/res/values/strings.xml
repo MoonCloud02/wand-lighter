@@ -90,4 +90,13 @@
         <item>Test</item>
         <item>Test</item>
     </string-array>
+    <string name="command_fields_title">Code fields</string>
+    <string name="command_field_type">Type</string>
+    <string name="command_field_vibration">Vibration</string>
+    <string name="command_field_brightness">Brightness</string>
+    <string name="command_field_color">Color</string>
+    <string name="command_field_duration">Duration</string>
+    <string name="command_field_reserved">Bits 2–0</string>
+    <string name="command_fields_unconfirmed">Durations and color names come from Reddit; not yet confirmed on your wand.</string>
+    <string name="command_fields_speed_hint">In waves and flashes this field has not vibrated in your tests; it seems to change speed.</string>
 </resources>
