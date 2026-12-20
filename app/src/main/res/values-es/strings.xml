@@ -132,4 +132,66 @@
     <string name="same_color_label">Mismo color observado</string>
     <string name="same_color_previous_short">Anterior</string>
     <string name="same_color_next_short">Siguiente</string>
+    <string-array name="command_type_names">
+        <item>Sube y mantiene</item>
+        <item>Ondas</item>
+        <item>Todos a la vez</item>
+        <item>Destellos</item>
+    </string-array>
+    <string-array name="command_vibration_names">
+        <item>Ninguna</item>
+        <item>Larga + corta</item>
+        <item>Media + corta</item>
+        <item>Corta + corta</item>
+    </string-array>
+    <string-array name="command_brightness_names">
+        <item>Tenue</item>
+        <item>Máximo</item>
+    </string-array>
+    <string-array name="command_color_names">
+        <item>Blanco cálido</item>
+        <item>Rojo</item>
+        <item>Azul</item>
+        <item>Verde</item>
+        <item>Amarillo</item>
+        <item>Verde claro</item>
+        <item>Rosa</item>
+        <item>Magenta</item>
+        <item>Naranja</item>
+        <item>Dorado</item>
+        <item>Cian</item>
+        <item>Amarillo claro</item>
+        <item>Rosa claro</item>
+        <item>Blanco</item>
+        <item>IR (invisible)</item>
+        <item>Sin luz</item>
+    </string-array>
+    <string-array name="command_duration_names">
+        <item>Nula</item>
+        <item>≈3 s</item>
+        <item>≈2 s</item>
+        <item>≈3 s</item>
+        <item>≈4 s</item>
+        <item>≈5 s</item>
+        <item>≈7 s</item>
+        <item>≈10–15 s</item>
+        <item>≈15 s</item>
+        <item>≈20 s</item>
+        <item>≈30 s</item>
+        <item>≈45 s</item>
+        <item>≈60 s</item>
+        <item>≈90 s</item>
+        <item>Nada</item>
+        <item>Más corta</item>
+    </string-array>
+    <string-array name="command_reserved_names">
+        <item>Normal</item>
+        <item>Prueba</item>
+        <item>Prueba</item>
+        <item>Prueba</item>
+        <item>Prueba</item>
+        <item>Prueba</item>
+        <item>Prueba</item>
+        <item>Prueba</item>
+    </string-array>
 </resources>

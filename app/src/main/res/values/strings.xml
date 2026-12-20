@@ -28,4 +28,66 @@
     <string name="same_color_label">Same observed color</string>
     <string name="same_color_previous_short">Previous</string>
     <string name="same_color_next_short">Next</string>
+    <string-array name="command_type_names">
+        <item>Rise and hold</item>
+        <item>Waves</item>
+        <item>All at once</item>
+        <item>Random flashes</item>
+    </string-array>
+    <string-array name="command_vibration_names">
+        <item>None</item>
+        <item>Long + short</item>
+        <item>Medium + short</item>
+        <item>Short + short</item>
+    </string-array>
+    <string-array name="command_brightness_names">
+        <item>Dim</item>
+        <item>Full</item>
+    </string-array>
+    <string-array name="command_color_names">
+        <item>Warm white</item>
+        <item>Red</item>
+        <item>Blue</item>
+        <item>Green</item>
+        <item>Yellow</item>
+        <item>Light green</item>
+        <item>Pink</item>
+        <item>Magenta</item>
+        <item>Orange</item>
+        <item>Gold</item>
+        <item>Cyan</item>
+        <item>Light yellow</item>
+        <item>Light pink</item>
+        <item>White</item>
+        <item>IR (invisible)</item>
+        <item>No light</item>
+    </string-array>
+    <string-array name="command_duration_names">
+        <item>Null</item>
+        <item>≈3 s</item>
+        <item>≈2 s</item>
+        <item>≈3 s</item>
+        <item>≈4 s</item>
+        <item>≈5 s</item>
+        <item>≈7 s</item>
+        <item>≈10–15 s</item>
+        <item>≈15 s</item>
+        <item>≈20 s</item>
+        <item>≈30 s</item>
+        <item>≈45 s</item>
+        <item>≈60 s</item>
+        <item>≈90 s</item>
+        <item>Nothing</item>
+        <item>Shorter</item>
+    </string-array>
+    <string-array name="command_reserved_names">
+        <item>Normal</item>
+        <item>Test</item>
+        <item>Test</item>
+        <item>Test</item>
+        <item>Test</item>
+        <item>Test</item>
+        <item>Test</item>
+        <item>Test</item>
+    </string-array>
 </resources>
