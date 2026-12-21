@@ -168,14 +168,13 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
         update { it.copy(riskAccepted = true, shareNoticeSeen = noticeShown, shareEnabled = share) }
     }
 
-    fun answerCommunityNotice(share: Boolean) {
-        update { it.copy(shareNoticeSeen = true, shareEnabled = share) }
-        if (share) Community.scheduleSend(getApplication()) else community.store.clearQueue()
-    }
+    fun answerCommunityNotice(share: Boolean) = setShare(share)
 
     fun setShare(enabled: Boolean) {
-        update { it.copy(shareEnabled = enabled) }
-        if (!enabled) {
+        update { it.withShare(enabled) }
+        if (enabled) {
+            Community.scheduleSend(getApplication())
+        } else {
             community.store.clearQueue()
             Community.cancelSend(getApplication())
         }
