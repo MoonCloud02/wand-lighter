@@ -10,7 +10,8 @@ internal fun submitBody(o: Observation): String =
 
 internal fun submitResultFor(code: Int): SubmitResult = when (code) {
     202 -> SubmitResult.Accepted
-    400, 413 -> SubmitResult.Rejected
+    408, 429 -> SubmitResult.RetryLater
+    in 300..499 -> SubmitResult.Rejected
     else -> SubmitResult.RetryLater
 }
 
@@ -69,6 +70,8 @@ class HttpCommunityApi(private val baseUrl: String = "https://wand.miguelluna.cl
         (URL(baseUrl + path).openConnection() as HttpURLConnection).apply {
             connectTimeout = TIMEOUT_MS
             readTimeout = TIMEOUT_MS
+            // The default agent names the device model and OS build.
+            setRequestProperty("User-Agent", "WandLighter")
         }
 
     private companion object {

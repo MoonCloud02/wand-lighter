@@ -1,5 +1,8 @@
 package com.wand.lighter.community
 
+import java.net.InetAddress
+import java.net.ServerSocket
+import kotlin.concurrent.thread
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -12,7 +15,47 @@ class HttpCommunityApiTest {
         assertEquals(SubmitResult.RetryLater, submitResultFor(429))
         assertEquals(SubmitResult.RetryLater, submitResultFor(500))
         assertEquals(SubmitResult.RetryLater, submitResultFor(503))
-        assertEquals(SubmitResult.RetryLater, submitResultFor(302))
+    }
+
+    @Test fun redirectsAndOtherClientErrorsAreRejectedNotRetried() {
+        assertEquals(SubmitResult.Rejected, submitResultFor(301))
+        assertEquals(SubmitResult.Rejected, submitResultFor(302))
+        assertEquals(SubmitResult.Rejected, submitResultFor(403))
+        assertEquals(SubmitResult.Rejected, submitResultFor(404))
+        assertEquals(SubmitResult.RetryLater, submitResultFor(408))
+        assertEquals(SubmitResult.RetryLater, submitResultFor(429))
+    }
+
+    @Test fun everyRequestSendsAFixedUserAgent() {
+        val agents = java.util.Collections.synchronizedList(mutableListOf<String?>())
+        val server = ServerSocket(0, 3, InetAddress.getLoopbackAddress())
+        val worker = thread {
+            repeat(3) {
+                server.accept().use { socket ->
+                    val reader = socket.getInputStream().bufferedReader()
+                    val headers = generateSequence { reader.readLine()?.takeIf { it.isNotEmpty() } }.toList()
+                    agents.add(headers.firstOrNull { it.startsWith("User-Agent:", ignoreCase = true) }?.substringAfter(':')?.trim())
+                    val length = headers.firstOrNull { it.startsWith("Content-Length:", ignoreCase = true) }?.substringAfter(':')?.trim()?.toInt() ?: 0
+                    repeat(length) { reader.read() }
+                    socket.getOutputStream().write("HTTP/1.1 204 No Content\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                }
+            }
+        }
+        try {
+            val api = HttpCommunityApi("http://127.0.0.1:${server.localPort}")
+            api.submit(
+                Observation(
+                    id = "a", installId = "i", wandId = null, hi = 1, lo = 2, color = null, pattern = null,
+                    vibrates = null, name = "n", note = null, observedOn = "2026-12-20", appVersion = "1", locale = "es",
+                ),
+            )
+            api.forget("i")
+            api.fetchCatalog(null)
+            worker.join(5_000)
+        } finally {
+            server.close()
+        }
+        assertEquals(listOf("WandLighter", "WandLighter", "WandLighter"), agents.toList())
     }
 
     @Test fun forgetOnlyOn204() {

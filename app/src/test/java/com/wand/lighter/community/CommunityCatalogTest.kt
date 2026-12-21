@@ -112,6 +112,12 @@ class CommunityCatalogTest {
         assertTrue(cache.isDue(1000L + hours12))
     }
 
+    @Test fun fetchTimeInTheFutureIsDue() {
+        val kv = MemoryKeyValue()
+        kv.putLong("catalog_fetched_at", 5000L)
+        assertTrue(CatalogCache(kv).isDue(4999L))
+    }
+
     @Test fun notModifiedOnlyTouchesFetchTime() {
         val kv = MemoryKeyValue()
         val cache = CatalogCache(kv)

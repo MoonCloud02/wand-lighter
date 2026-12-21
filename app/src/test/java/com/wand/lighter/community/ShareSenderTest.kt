@@ -67,6 +67,18 @@ class ShareSenderTest {
         assertEquals("o1", s.next()?.id)
     }
 
+    @Test fun sharingTurnedOffMidRunStopsBeforeTheNextSubmit() {
+        val s = store(1, 2, 3)
+        val api = FakeCommunityApi(listOf(SubmitResult.Accepted))
+        var share = true
+        val sender = ShareSender(s, object : CommunityApi by api {
+            override fun submit(o: Observation): SubmitResult = api.submit(o).also { share = false }
+        }, { share }, { true })
+        assertEquals(SendRun.DONE, sender.run())
+        assertEquals(listOf("o1"), api.submitted)
+        assertEquals(null, s.next())
+    }
+
     @Test fun rejectedFailsAloneAndTheRestContinue() {
         val s = store(1, 2, 3)
         val api = FakeCommunityApi(listOf(SubmitResult.Accepted, SubmitResult.Rejected, SubmitResult.Accepted))

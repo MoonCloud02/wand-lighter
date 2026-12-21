@@ -10,12 +10,13 @@ class ShareSender(
     private val noticeSeen: () -> Boolean,
 ) {
     fun run(): SendRun {
-        if (!shareEnabled()) {
-            store.clearQueue()
-            return SendRun.DONE
-        }
-        if (!noticeSeen()) return SendRun.DONE
         while (true) {
+            // Checked before every submit, so turning sharing off mid-run stops the next one.
+            if (!shareEnabled()) {
+                store.clearQueue()
+                return SendRun.DONE
+            }
+            if (!noticeSeen()) return SendRun.DONE
             val o = store.next() ?: return SendRun.DONE
             when (api.submit(o)) {
                 SubmitResult.Accepted -> store.markSent(listOf(o.id))

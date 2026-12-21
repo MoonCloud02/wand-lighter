@@ -69,7 +69,8 @@ class CatalogCache(private val kv: KeyValueStore) {
 
     fun isDue(nowMillis: Long): Boolean {
         val at = kv.getLong(KEY_FETCHED_AT) ?: return true
-        return nowMillis - at >= REFRESH_MS
+        // A fetch time in the future means the clock was set back since; refresh rather than wait.
+        return nowMillis < at || nowMillis - at >= REFRESH_MS
     }
 
     /** Blocking (network); returns the catalog to show after applying the fetch result. */
