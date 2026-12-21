@@ -122,7 +122,8 @@ private fun FieldDropdown(
             value = optionLabel(selected, names[selected]),
             onValueChange = {},
             readOnly = true,
-            singleLine = true,
+            singleLine = false,
+            maxLines = 2,
             label = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (field == CommandField.COLOR) ColorDot(colorSwatchArgb(selected))
