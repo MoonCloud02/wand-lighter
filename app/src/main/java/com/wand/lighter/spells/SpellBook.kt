@@ -1,5 +1,6 @@
 package com.wand.lighter.spells
 
+import com.wand.lighter.community.EffectKey
 import kotlin.random.Random
 
 data class Spell(
@@ -22,17 +23,22 @@ data class Spell(
     val isNamed: Boolean get() = !name.isNullOrBlank()
 }
 
+val Spell.key: EffectKey get() = EffectKey(code, lo)
+
 object SpellMetadata {
     val colorIds: Set<String> = setOf("none", "red", "orange", "yellow", "green", "cyan", "blue", "purple", "white", "multicolor")
     val patternIds: Set<String> = setOf("steady", "pulse", "blink", "sequence", "other")
 }
 
-data class SpellBook(val spells: Map<Int, Spell>) {
+/** One entry per (HI, LO): the LO changes the effect, so `88/10` and `88/90` are separate. */
+data class SpellBook(val spells: Map<EffectKey, Spell>) {
+    operator fun get(code: Int, lo: Int): Spell? = spells[EffectKey(code, lo)]
+
     fun recordCast(code: Int, lo: Int, atMillis: Long, wandId: String? = null): SpellBook {
         require(code in 0..0xFF) { "Spell code must be a byte" }
         require(lo in 0..0xFF) { "Spell LO must be a byte" }
-        val old = spells[code]
-        return copy(spells = spells + (code to Spell(
+        val old = this[code, lo]
+        return copy(spells = spells + (EffectKey(code, lo) to Spell(
             code = code,
             lo = lo,
             name = old?.name,
@@ -48,17 +54,19 @@ data class SpellBook(val spells: Map<Int, Spell>) {
 
     fun describe(
         code: Int,
+        lo: Int,
         name: String,
         note: String?,
-        observedColor: String? = spells[code]?.observedColor,
-        observedPattern: String? = spells[code]?.observedPattern,
-        vibrates: Boolean? = spells[code]?.vibrates,
+        observedColor: String? = this[code, lo]?.observedColor,
+        observedPattern: String? = this[code, lo]?.observedPattern,
+        vibrates: Boolean? = this[code, lo]?.vibrates,
     ): SpellBook {
         require(code in 0..0xFF) { "Spell code must be a byte" }
-        val old = spells[code]
-        return copy(spells = spells + (code to Spell(
+        require(lo in 0..0xFF) { "Spell LO must be a byte" }
+        val old = this[code, lo]
+        return copy(spells = spells + (EffectKey(code, lo) to Spell(
             code = code,
-            lo = old?.lo ?: 0x10,
+            lo = lo,
             name = name,
             note = note,
             lastCastMillis = old?.lastCastMillis,
@@ -73,11 +81,12 @@ data class SpellBook(val spells: Map<Int, Spell>) {
     fun toggleFavorite(code: Int, lo: Int): SpellBook {
         require(code in 0..0xFF) { "Spell code must be a byte" }
         require(lo in 0..0xFF) { "Spell LO must be a byte" }
-        val old = spells[code] ?: Spell(code = code, lo = lo)
+        val key = EffectKey(code, lo)
+        val old = spells[key] ?: Spell(code = code, lo = lo)
         val toggled = old.copy(favorite = !old.favorite)
         // An untouched code that stops being a favorite leaves no empty row behind.
-        return if (toggled == Spell(code = code, lo = toggled.lo)) copy(spells = spells - code)
-        else copy(spells = spells + (code to toggled))
+        return if (toggled == Spell(code = code, lo = lo)) copy(spells = spells - key)
+        else copy(spells = spells + (key to toggled))
     }
 
     fun porDescribir(): List<Spell> = spells.values
@@ -88,7 +97,7 @@ data class SpellBook(val spells: Map<Int, Spell>) {
 
     companion object {
         fun seed(name10: String, note10: String): SpellBook = SpellBook(
-            mapOf(0x10 to Spell(code = 0x10, name = name10, note = note10))
+            mapOf(EffectKey(0x10, 0x10) to Spell(code = 0x10, name = name10, note = note10))
         )
     }
 }

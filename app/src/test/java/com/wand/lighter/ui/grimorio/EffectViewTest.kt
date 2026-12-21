@@ -11,7 +11,7 @@ class EffectViewTest {
     private val empty = SpellBook(emptyMap())
 
     @Test fun undescribedCodeInheritsNothing() {
-        val book = empty.recordCast(0x2A, 0x10, 1).describe(0x2A, "Secuencia amarilla", null, "yellow", "sequence", true)
+        val book = empty.recordCast(0x2A, 0x10, 1).describe(0x2A, 0x10, "Secuencia amarilla", null, "yellow", "sequence", true)
         val view = effectViewOf(book, 0x21, 0x10)
         assertNull(view.colorId)
         assertNull(view.patternId)
@@ -26,7 +26,7 @@ class EffectViewTest {
     }
 
     @Test fun noneColorMeansOffLeds() {
-        val book = empty.describe(0x2A, "Nada", null, "none", "steady", false)
+        val book = empty.describe(0x2A, 0x10, "Nada", null, "none", "steady", false)
         assertEquals(LedMode.OFF, ledModeOf(effectViewOf(book, 0x2A, 0x10)))
         assertNull(swatchArgb("none"))
     }
@@ -37,7 +37,7 @@ class EffectViewTest {
             "sequence" to LedMode.SEQUENCE, "other" to LedMode.ASYNC,
         )
         expected.forEach { (pattern, mode) ->
-            val book = empty.describe(0x2A, "x", null, "red", pattern, null)
+            val book = empty.describe(0x2A, 0x10, "x", null, "red", pattern, null)
             assertEquals(pattern, mode, ledModeOf(effectViewOf(book, 0x2A, 0x10)))
         }
     }
@@ -68,7 +68,7 @@ class EffectViewTest {
     }
 
     @Test fun namedSpellBeyondRecentLimitStaysReachable() {
-        var book = empty.recordCast(0x01, 0x10, 1).describe(0x01, "Mi favorito sin corazón", null)
+        var book = empty.recordCast(0x01, 0x10, 1).describe(0x01, 0x10, "Mi favorito sin corazón", null)
         for (code in 0x40 until 0x40 + 25) book = book.recordCast(code, 0x10, 100L + code)
         val groups = cambiarGroups(book, "") { it.name ?: "" }.toMap()
         assertEquals(listOf(0x01), groups.getValue(CambiarGroup.DESCRIBED).map { it.code })

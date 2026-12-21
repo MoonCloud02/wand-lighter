@@ -38,7 +38,7 @@ class SpellExportTest {
     @Test fun spellBookJsonPreservesSpellFields() {
         val book = SpellBook.seed("Pattern", "Light and vibration")
             .recordCast(0x3D, 0x22, 1234)
-            .describe(0x3D, "Spark, \"bright\"", "Line one\nLine two", "multicolor", "sequence", true)
+            .describe(0x3D, 0x22, "Spark, \"bright\"", "Line one\nLine two", "multicolor", "sequence", true)
 
         val rows = JSONObject(SpellExport.spellBookJson(book)).getJSONArray("spells")
         val described = (0 until rows.length()).map { rows.getJSONObject(it) }.single { it.getInt("code") == 0x3D }
@@ -140,7 +140,7 @@ class SpellExportTest {
     }
 
     @Test fun exportedBookNeverContainsLastWandId() {
-        val book = SpellBook(mapOf(1 to Spell(code = 1, name = "x", lastCastMillis = 1L, lastWandId = "secret-wand")))
+        val book = SpellBook(listOf(Spell(code = 1, name = "x", lastCastMillis = 1L, lastWandId = "secret-wand")).associateBy { it.key })
         val json = SpellExport.effects(book, ExportFormat.JSON)
         assertFalse(json.contains("lastWandId"))
         assertFalse(json.contains("secret-wand"))

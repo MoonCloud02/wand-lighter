@@ -6,6 +6,7 @@ import com.wand.lighter.cast.DiagnosticOutcome
 import com.wand.lighter.cast.LogEntry
 import com.wand.lighter.spells.SpellBook
 import org.junit.Assert.*
+import com.wand.lighter.spells.key
 import org.junit.Test
 
 class WandUiStateTest {
@@ -93,7 +94,7 @@ class WandUiStateTest {
 
     @Test fun afterCastSentPassesWandIdToBook() {
         val result = state().afterCast(sent(), 0x3D, listOf(LogEntry(1, "write", "A2 06", "0A")), wandId = "w1")
-        assertEquals("w1", result.book.spells.getValue(0x3D).lastWandId)
+        assertEquals("w1", result.book[0x3D, 0x10]!!.lastWandId)
     }
 
     private fun eff(hi: Int, lo: Int, wands: Int) = com.wand.lighter.community.CommunityEffect(hi, lo, "e$hi-$lo", null, null, null, null, wands)
@@ -117,7 +118,7 @@ class WandUiStateTest {
     }
 
     @Test fun communityOnlyEffectsExcludesOwnNamedAndSortsByWands() {
-        val book = SpellBook(mapOf(0x89 to com.wand.lighter.spells.Spell(0x89, 0x90, name = "mine")))
+        val book = SpellBook(listOf(com.wand.lighter.spells.Spell(0x89, 0x90, name = "mine")).associateBy { it.key })
         val s = state().copy(
             book = book,
             communityCatalog = com.wand.lighter.community.CommunityCatalog(1, listOf(eff(0x89, 0x90, 9), eff(0x20, 0x10, 3), eff(0x10, 0x10, 3), eff(0x89, 0x91, 5))),

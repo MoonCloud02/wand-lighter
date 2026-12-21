@@ -113,22 +113,22 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectCode(code: Int, lo: Int) { update { it.select(code, lo) } }
     fun armSurprise() { update { it.copy(selectedCode = kotlin.random.Random.nextInt(256), selectedLo = 0x10, surprise = true, status = CastStatus.Ready) } }
-    fun describe(code: Int, name: String, note: String?, observedColor: String?, observedPattern: String?, vibrates: Boolean?) {
+    fun describe(code: Int, lo: Int, name: String, note: String?, observedColor: String?, observedPattern: String?, vibrates: Boolean?) {
         update {
             it.copy(
                 book = it.book.describe(
                     code = code,
+                    lo = lo,
                     name = name.trim(),
                     note = note?.trim()?.ifEmpty { null },
                     observedColor = observedColor,
                     observedPattern = observedPattern,
                     vibrates = vibrates,
                 ),
-                selectedCode = code,
-            )
+            ).select(code, lo)
         }
         val s = _state.value
-        val spell = s.book.spells[code] ?: return
+        val spell = s.book[code, lo] ?: return
         val observation = if (s.shareEnabled && s.shareNoticeSeen) {
             Observation.fromSpell(
                 spell = spell,
@@ -144,7 +144,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             Community.scheduleSend(getApplication())
         } else {
             // Kept on the phone only: an older save's «Enviado» no longer describes this one.
-            community.store.forget(EffectKey(code, spell.lo))
+            community.store.forget(EffectKey(code, lo))
         }
     }
     fun setPasswordAuto(value: Boolean) { update { it.copy(passwordAuto = value) } }

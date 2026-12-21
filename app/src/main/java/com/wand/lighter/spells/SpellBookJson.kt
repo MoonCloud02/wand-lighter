@@ -8,7 +8,7 @@ object SpellBookJson {
     fun encode(book: SpellBook, includeWandIds: Boolean = true): String {
         val root = JSONObject()
         val rows = JSONArray()
-        book.spells.toSortedMap().values.forEach { spell ->
+        book.spells.values.sortedWith(compareBy({ it.code }, { it.lo })).forEach { spell ->
             rows.put(JSONObject().apply {
                 put("code", spell.code)
                 put("lo", spell.lo)
@@ -30,7 +30,7 @@ object SpellBookJson {
         if (json.isNullOrBlank()) return fallback
         return try {
             val rows = JSONObject(json).getJSONArray("spells")
-            val decoded = LinkedHashMap<Int, Spell>()
+            val decoded = LinkedHashMap<com.wand.lighter.community.EffectKey, Spell>()
             for (i in 0 until rows.length()) {
                 val row = rows.getJSONObject(i)
                 val code = row.getInt("code")
@@ -45,7 +45,7 @@ object SpellBookJson {
                 // A malformed favorite is dropped on its own instead of discarding the whole book.
                 val favorite = row.opt("favorite") as? Boolean ?: false
                 val lastWandId = row.opt("lastWandId") as? String
-                require(decoded.put(code, Spell(code, lo, name, note, lastCast, observedColor, observedPattern, vibrates, favorite, lastWandId)) == null)
+                require(decoded.put(com.wand.lighter.community.EffectKey(code, lo), Spell(code, lo, name, note, lastCast, observedColor, observedPattern, vibrates, favorite, lastWandId)) == null)
             }
             SpellBook(decoded)
         } catch (_: Exception) {

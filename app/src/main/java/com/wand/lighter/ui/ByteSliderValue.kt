@@ -9,8 +9,7 @@ internal fun stepByte(value: Int, delta: Int): Int = (value + delta).coerceIn(0,
 
 internal fun adjacentSameColorCode(book: SpellBook, code: Int, lo: Int, direction: Int): Int? {
     require(direction == -1 || direction == 1) { "Direction must be -1 or 1" }
-    val color = book.spells[code]
-        ?.takeIf { it.lo == lo }
+    val color = book[code, lo]
         ?.observedColor
         ?: return null
     val matches = book.spells.values

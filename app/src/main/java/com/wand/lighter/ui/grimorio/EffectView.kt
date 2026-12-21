@@ -3,6 +3,7 @@ package com.wand.lighter.ui.grimorio
 import com.wand.lighter.Hex
 import com.wand.lighter.spells.Spell
 import com.wand.lighter.spells.SpellBook
+import com.wand.lighter.spells.key
 
 enum class LedMode { SEQUENCE, PULSE, ASYNC, STEADY, FLICK, IGNITE, OFF, UNKNOWN }
 
@@ -32,7 +33,7 @@ private fun Spell?.toView(code: Int, lo: Int) = EffectView(
     favorite = this?.favorite ?: false,
 )
 
-fun effectViewOf(book: SpellBook, code: Int, lo: Int): EffectView = book.spells[code].toView(code, lo)
+fun effectViewOf(book: SpellBook, code: Int, lo: Int): EffectView = book[code, lo].toView(code, lo)
 
 private fun Spell.view() = toView(code, lo)
 
@@ -78,9 +79,9 @@ fun cambiarGroups(
     val all = book.spells.values
     val favorites = all.filter { it.favorite }.sortedBy { it.code }
     val recent = all.filter { !it.favorite && it.lastCastMillis != null }.sortedWith(newestFirst).take(20)
-    val recentCodes = recent.map { it.code }.toSet()
+    val recentKeys = recent.map { it.key }.toSet()
     // Named spells pushed out of the recent list stay reachable here.
-    val described = all.filter { !it.favorite && it.code !in recentCodes && it.isNamed }.sortedBy { it.code }
+    val described = all.filter { !it.favorite && it.key !in recentKeys && it.isNamed }.sortedBy { it.code }
     return listOf(CambiarGroup.FAVORITES to favorites, CambiarGroup.RECENT to recent, CambiarGroup.DESCRIBED to described)
         .map { (group, spells) -> group to spells.map { it.view() }.filter(::matches) }
         .filter { it.second.isNotEmpty() }

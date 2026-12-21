@@ -51,7 +51,7 @@ fun LanzarScreen(
     onSettings: () -> Unit,
     onSurprise: () -> Unit,
     onSelect: (Int, Int) -> Unit,
-    onDescribe: (Int, String, String?, String?, String?, Boolean?) -> Unit,
+    onDescribe: (Int, Int, String, String?, String?, String?, Boolean?) -> Unit,
     onClearLog: () -> Unit,
     onToggleFavorite: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -82,7 +82,7 @@ fun LanzarScreen(
             if (presentation.kind == CastKind.ERROR) {
                 ErrorCard(presentation, onRecovery = { r ->
                     // Presentation only shows DESCRIBE for an Unconfirmed of the shown code.
-                    if (r == Recovery.DESCRIBE) describe = state.book.spells[state.selectedCode] ?: Spell(state.selectedCode, state.selectedLo)
+                    if (r == Recovery.DESCRIBE) describe = state.book[state.selectedCode, state.selectedLo] ?: Spell(state.selectedCode, state.selectedLo)
                     else onSettings()
                 })
             } else StatusLine(presentation, animate)
@@ -122,7 +122,7 @@ fun LanzarScreen(
         if (recent.isNotEmpty()) item {
             Text(stringResource(R.string.repeat_title), style = WandType.display(19), color = WandColors.Ivory, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(recent, key = { it.code }) { v ->
+                items(recent, key = { it.codeLabel }) { v ->
                     FilterChip(
                         selected = !state.surprise && v.code == state.selectedCode,
                         onClick = { onSelect(v.code, v.lo) },
@@ -135,7 +135,7 @@ fun LanzarScreen(
         }
         if (state.book.porDescribir().isNotEmpty()) {
             item { Text(stringResource(R.string.to_describe), style = WandType.display(19), color = WandColors.Ivory) }
-            items(state.book.porDescribir(), key = { it.code }) { spell ->
+            items(state.book.porDescribir(), key = { "${it.code}/${it.lo}" }) { spell ->
                 EffectRow(effectViewOf(state.book, spell.code, spell.lo), selected = false, onClick = { describe = spell }, action = stringResource(R.string.describe))
             }
         }
@@ -156,7 +156,7 @@ fun LanzarScreen(
             spell,
             onDismiss = { describe = null },
             onSave = { name, note, color, pattern, vibrates ->
-                onDescribe(spell.code, name, note, color, pattern, vibrates)
+                onDescribe(spell.code, spell.lo, name, note, color, pattern, vibrates)
                 describe = null
             },
         )

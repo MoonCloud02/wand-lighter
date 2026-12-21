@@ -5,6 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import com.wand.lighter.spells.Spell
 import com.wand.lighter.spells.SpellBook
+import com.wand.lighter.spells.key
 
 class ByteSliderValueTest {
     @Test fun sliderValueRoundsAndClampsToAByte() {
@@ -24,12 +25,12 @@ class ByteSliderValueTest {
 
     @Test fun adjacentSameColorCodeCyclesOnlyThroughObservedMatchesAtSameLo() {
         val book = SpellBook(
-            mapOf(
-                0x1A to Spell(code = 0x1A, lo = 0x10, observedColor = "yellow"),
-                0x2A to Spell(code = 0x2A, lo = 0x20, observedColor = "yellow"),
-                0x3A to Spell(code = 0x3A, lo = 0x10, observedColor = "yellow"),
-                0x4A to Spell(code = 0x4A, lo = 0x10, observedColor = "white"),
-            )
+            listOf(
+                Spell(code = 0x1A, lo = 0x10, observedColor = "yellow"),
+                Spell(code = 0x2A, lo = 0x20, observedColor = "yellow"),
+                Spell(code = 0x3A, lo = 0x10, observedColor = "yellow"),
+                Spell(code = 0x4A, lo = 0x10, observedColor = "white"),
+            ).associateBy { it.key }
         )
 
         assertEquals(0x3A, adjacentSameColorCode(book, 0x1A, 0x10, direction = 1))
@@ -40,7 +41,7 @@ class ByteSliderValueTest {
     }
 
     @Test fun adjacentSameColorCodeIsUnavailableWithoutAnotherSavedObservation() {
-        val book = SpellBook(mapOf(0x1A to Spell(code = 0x1A, lo = 0x10, observedColor = "yellow")))
+        val book = SpellBook(listOf(Spell(code = 0x1A, lo = 0x10, observedColor = "yellow")).associateBy { it.key })
 
         assertNull(adjacentSameColorCode(book, 0x1A, 0x10, direction = 1))
         assertNull(adjacentSameColorCode(book, 0xFF, 0x10, direction = -1))

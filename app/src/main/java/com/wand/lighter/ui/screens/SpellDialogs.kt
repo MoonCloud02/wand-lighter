@@ -77,7 +77,7 @@ fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int)
                             modifier = Modifier.padding(top = 18.dp, bottom = 2.dp),
                         )
                     }
-                    items(views, key = { "${group.name}-${it.code}" }) { v ->
+                    items(views, key = { "${group.name}-${it.codeLabel}" }) { v ->
                         EffectRow(v, selected = !state.surprise && v.code == state.selectedCode, onClick = { onSelect(v.code, v.lo) })
                     }
                 }
