@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -308,9 +309,11 @@ private fun UpdateCard(
             }
             is UpdatePhase.Downloading -> {
                 val text = stringResource(R.string.update_downloading, phase.pct)
-                // Announced once per phase; the progress bar carries the changing percentage.
+                // Announced once per phase from a static node; the progress bar carries the changing percentage.
                 val announce = stringResource(R.string.update_downloading_a11y)
-                Text(text, color = WandColors.Muted, modifier = Modifier.semantics { contentDescription = announce; liveRegion = LiveRegionMode.Polite })
+                Box(Modifier.semantics(mergeDescendants = true) { contentDescription = announce; liveRegion = LiveRegionMode.Polite }) {
+                    Text(text, color = WandColors.Muted, modifier = Modifier.clearAndSetSemantics { })
+                }
                 LinearProgressIndicator(progress = { phase.pct / 100f }, modifier = Modifier.fillMaxWidth(), color = WandColors.Gilt, trackColor = WandColors.Rule)
                 TextButton(onClick = onCancel, colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt), modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.cancel)) }
             }

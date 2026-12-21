@@ -254,7 +254,13 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
         setPhase(UpdatePhase.Downloading(0))
         updateJob = viewModelScope.launch {
             // Never two downloads at once: wait for the cancelled one to finish cleaning up.
-            previous?.join()
+            try {
+                previous?.join()
+            } catch (e: CancellationException) {
+                // Cancelled while waiting: still outlast every earlier job, so the chain never overlaps.
+                withContext(NonCancellable) { previous?.join() }
+                throw e
+            }
             setPhase(UpdatePhase.Downloading(0))
             var last = 0
             val result = try {
@@ -270,6 +276,8 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
                         throw e
                     } catch (_: Exception) {
                         DownloadResult.NetError
+                    } finally {
+                        connection = null
                     }
                     if (r is DownloadResult.Ok) {
                         if (!isActive) throw CancellationException()
