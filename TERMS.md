@@ -17,9 +17,9 @@ The app is free software under the [GNU General Public License v3.0](LICENSE) an
 Sending the wrong command to an NFC tag can disable the wand for good. The app keeps that risk small, but cannot remove it.
 
 - It only ever writes **page 6** (the two effect bytes).
-- Before sending a password it only reads. It does not send one if the chip is not an NTAG I2C plus, or if the chip counts wrong password attempts towards a permanent lock.
+- It only identifies and reads the chip before sending a password. It does not send one if the chip is not an NTAG I2C plus, or if the chip counts wrong password attempts towards a permanent lock.
 - The diagnostic mode never writes.
-- Passwords are never guessed. The app derives the password from the wand's UID and, if you choose, tries another key you pick.
+- Passwords are never guessed. The app derives the password from the wand's UID and, if you choose, tries a key or a password you enter in advanced mode.
 
 ## Your responsibility
 
@@ -27,4 +27,4 @@ You use the app at your own risk. Keep the wand still while casting. The author 
 
 ## Sharing descriptions
 
-When you describe an effect, it is shared anonymously with the community catalog, unless you turn this off in Settings. Every description is reviewed before anything is published. What is sent and what is not is explained in [PRIVACY.md](PRIVACY.md).
+When you describe an effect, it is shared anonymously with the community catalog, unless you turn this off in Settings. Every description is reviewed before anything is published. By sharing, you agree that your name and note may be published, edited or not, in the community catalog. What is sent and what is not is explained in [PRIVACY.md](PRIVACY.md).

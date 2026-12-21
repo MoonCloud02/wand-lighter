@@ -17,9 +17,9 @@ La app es software libre bajo la [Licencia Pública General de GNU v3.0](LICENSE
 Mandar un comando equivocado a una etiqueta NFC puede inutilizar la varita para siempre. La app reduce ese riesgo, pero no puede eliminarlo.
 
 - Solo escribe la **página 6** (los dos bytes del efecto).
-- Antes de mandar la contraseña solo hace lecturas. No la manda si el chip no es un NTAG I2C plus o si cuenta los intentos fallidos para un bloqueo permanente.
+- Solo identifica y lee el chip antes de mandar la contraseña. No la manda si el chip no es un NTAG I2C plus o si cuenta los intentos fallidos para un bloqueo permanente.
 - El modo diagnóstico nunca escribe.
-- Nunca se adivinan contraseñas. La app deriva la contraseña del UID de la varita y, si tú lo eliges, prueba otra clave que tú indicas.
+- Nunca se adivinan contraseñas. La app deriva la contraseña del UID de la varita y, si tú lo eliges, prueba una clave o una contraseña que introduces en el modo avanzado.
 
 ## Tu responsabilidad
 
@@ -27,4 +27,4 @@ Usas la app bajo tu propio riesgo. Mantén la varita quieta mientras lanzas. El 
 
 ## Compartir descripciones
 
-Al describir un efecto se comparte de forma anónima con el catálogo de la comunidad, salvo que lo desactives en Ajustes. Cada descripción se revisa antes de publicar nada. Qué se envía y qué no se explica en [PRIVACY.es.md](PRIVACY.es.md).
+Al describir un efecto se comparte de forma anónima con el catálogo de la comunidad, salvo que lo desactives en Ajustes. Cada descripción se revisa antes de publicar nada. Al compartir, aceptas que tu nombre y tu nota puedan publicarse, editados o no, en el catálogo de la comunidad. Qué se envía y qué no se explica en [PRIVACY.es.md](PRIVACY.es.md).
