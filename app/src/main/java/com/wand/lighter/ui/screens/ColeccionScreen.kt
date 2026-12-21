@@ -33,6 +33,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -75,6 +76,10 @@ fun ColeccionScreen(
     modifier: Modifier = Modifier,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    // Held here so switching tabs keeps the search and chips.
+    val query = rememberSaveable { mutableStateOf("") }
+    val colorId = rememberSaveable { mutableStateOf<String?>(null) }
+    val vibratesOnly = rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val all = remember(state.book, state.communityCatalog) { collection(state.book, state.communityCatalog) }
     val favorites = remember(state.book, state.communityCatalog) { favoriteViews(state.book, state.communityCatalog) }
@@ -85,10 +90,10 @@ fun ColeccionScreen(
                 modifier = Modifier.padding(top = 20.dp, bottom = 8.dp),
             )
             PrimaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent, contentColor = WandColors.Gilt) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.tab_catalog)) })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.tab_favorites, favorites.size)) })
+                Tab(selected = tab == 0, onClick = { tab = 0 }, unselectedContentColor = WandColors.Muted, text = { Text(stringResource(R.string.tab_catalog)) })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, unselectedContentColor = WandColors.Muted, text = { Text(stringResource(R.string.tab_favorites, favorites.size)) })
             }
-            if (tab == 0) CatalogTab(state, all, onOpen)
+            if (tab == 0) CatalogTab(state, all, onOpen, query, colorId, vibratesOnly)
             else FavoritesTab(state, favorites, snackbar, onUse, onToggleFavorite, onExplore = { tab = 0 })
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
@@ -96,11 +101,18 @@ fun ColeccionScreen(
 }
 
 @Composable
-private fun CatalogTab(state: WandUiState, all: List<EffectView>, onOpen: (Int, Int) -> Unit) {
+private fun CatalogTab(
+    state: WandUiState,
+    all: List<EffectView>,
+    onOpen: (Int, Int) -> Unit,
+    queryState: MutableState<String>,
+    colorState: MutableState<String?>,
+    vibratesState: MutableState<Boolean>,
+) {
     val context = LocalContext.current
-    var query by rememberSaveable { mutableStateOf("") }
-    var colorId by rememberSaveable { mutableStateOf<String?>(null) }
-    var vibratesOnly by rememberSaveable { mutableStateOf(false) }
+    var query by queryState
+    var colorId by colorState
+    var vibratesOnly by vibratesState
     val filter = CollectionFilter(query, colorId, vibratesOnly)
     val shown = all.filtered(filter) { v ->
         listOfNotNull(v.name, colorLabelRes(v.colorId)?.let(context::getString), patternLabelRes(v.patternId)?.let(context::getString)).joinToString(" ")

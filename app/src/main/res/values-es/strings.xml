@@ -259,4 +259,18 @@
         <item quantity="one">Comunidad · %d varita</item>
         <item quantity="other">Comunidad · %d varitas</item>
     </plurals>
+    <string name="detail_color">Color</string>
+    <string name="detail_light">Luz</string>
+    <string name="detail_vibration">Vibración</string>
+    <string name="detail_vibrates">Vibra</string>
+    <string name="detail_no_vibration">No observada</string>
+    <string name="detail_unconfirmed">Sin confirmar</string>
+    <string name="detail_hi_lo">HI / LO</string>
+    <string name="detail_command">Comando</string>
+    <string name="detail_your_notes">Tus notas</string>
+    <string name="detail_annotate">Anotar</string>
+    <string name="detail_use">Usar este efecto</string>
+    <string name="detail_catalog_note">Nombre propuesto, basado en lo observado en una varita. La luz animada es una guía de color y ritmo, no una reproducción exacta del hardware.</string>
+    <string name="favorite_saved">Guardado en favoritos</string>
+    <string name="favorite_removed">Quitado de favoritos</string>
 </resources>

@@ -159,4 +159,18 @@
         <item quantity="one">Community · %d wand</item>
         <item quantity="other">Community · %d wands</item>
     </plurals>
+    <string name="detail_color">Color</string>
+    <string name="detail_light">Light</string>
+    <string name="detail_vibration">Vibration</string>
+    <string name="detail_vibrates">Vibrates</string>
+    <string name="detail_no_vibration">Not observed</string>
+    <string name="detail_unconfirmed">Unconfirmed</string>
+    <string name="detail_hi_lo">HI / LO</string>
+    <string name="detail_command">Command</string>
+    <string name="detail_your_notes">Your notes</string>
+    <string name="detail_annotate">Annotate</string>
+    <string name="detail_use">Use this effect</string>
+    <string name="detail_catalog_note">Proposed name, based on what one wand showed. The animated light is a guide to color and rhythm, not an exact reproduction of the hardware.</string>
+    <string name="favorite_saved">Saved to favorites</string>
+    <string name="favorite_removed">Removed from favorites</string>
 </resources>
