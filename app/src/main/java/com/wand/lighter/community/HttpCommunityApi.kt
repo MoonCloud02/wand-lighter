@@ -23,6 +23,13 @@ internal fun catalogResultFor(code: Int, body: String, etag: String?): CatalogFe
     else -> CatalogFetch.Failed
 }
 
+internal fun latestResultFor(code: Int, body: String, etag: String?): LatestFetch = when (code) {
+    200 -> LatestFetch.Updated(body, etag)
+    304 -> LatestFetch.NotModified
+    204 -> LatestFetch.None
+    else -> LatestFetch.Failed
+}
+
 class HttpCommunityApi(private val baseUrl: String = "https://wand.miguelluna.cloud") : CommunityApi {
 
     override fun submit(o: Observation): SubmitResult = try {
@@ -48,6 +55,22 @@ class HttpCommunityApi(private val baseUrl: String = "https://wand.miguelluna.cl
             catalogResultFor(code, body, c.getHeaderField("ETag"))
         } catch (_: Exception) {
             CatalogFetch.Failed
+        } finally {
+            c?.disconnect()
+        }
+    }
+
+    override fun fetchLatest(etag: String?): LatestFetch {
+        var c: HttpURLConnection? = null
+        return try {
+            c = open("/v1/app/latest")
+            c.requestMethod = "GET"
+            if (etag != null) c.setRequestProperty("If-None-Match", etag)
+            val code = c.responseCode
+            val body = if (code == 200) c.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8) else ""
+            latestResultFor(code, body, c.getHeaderField("ETag"))
+        } catch (_: Exception) {
+            LatestFetch.Failed
         } finally {
             c?.disconnect()
         }

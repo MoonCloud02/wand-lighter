@@ -72,6 +72,13 @@ class HttpCommunityApiTest {
         assertEquals(CatalogFetch.Failed, catalogResultFor(404, "", null))
     }
 
+    @Test fun latestMapping() {
+        assertEquals(LatestFetch.Updated("{}", "\"v2\""), latestResultFor(200, "{}", "\"v2\""))
+        assertEquals(LatestFetch.NotModified, latestResultFor(304, "", null))
+        assertEquals(LatestFetch.None, latestResultFor(204, "", null))
+        assertEquals(LatestFetch.Failed, latestResultFor(500, "", null))
+    }
+
     @Test fun nonIoFailureIsTreatedAsNetworkFailure() {
         // file: URLs open a non-HTTP connection, so the cast in open() throws ClassCastException.
         val api = HttpCommunityApi("file:///wand-lighter-no-such-host")

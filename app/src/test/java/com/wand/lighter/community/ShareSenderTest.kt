@@ -6,6 +6,7 @@ import org.junit.Test
 class FakeCommunityApi(
     private val results: List<SubmitResult> = listOf(SubmitResult.Accepted),
     var catalog: CatalogFetch = CatalogFetch.Failed,
+    var latest: LatestFetch = LatestFetch.Failed,
 ) : CommunityApi {
     val submitted = mutableListOf<String>()
     var lastEtag: String? = null
@@ -18,6 +19,11 @@ class FakeCommunityApi(
     override fun fetchCatalog(etag: String?): CatalogFetch {
         lastEtag = etag
         return catalog
+    }
+    var latestEtag: String? = null
+    override fun fetchLatest(etag: String?): LatestFetch {
+        latestEtag = etag
+        return latest
     }
 }
 
