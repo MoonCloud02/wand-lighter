@@ -14,31 +14,38 @@ class UpdateCheck(private val kv: KeyValueStore) {
         return nowMillis < at || nowMillis - at >= REFRESH_MS
     }
 
-    /** True once any fetch got an answer from the server (a release, no change, or none published). */
-    fun checkedOk(): Boolean = kv.getLong(KEY_FETCHED_AT) != null
+    /** True when the last check got an answer from the server (a release, no change, or none published). */
+    fun checkedOk(): Boolean = kv.getLong(KEY_LAST_OK) == 1L
 
     /** Blocking (network); returns the stored release after applying the fetch result. */
     fun refresh(api: CommunityApi, nowMillis: Long): AppRelease? {
         when (val r = api.fetchLatest(kv.getString(KEY_ETAG))) {
-            is LatestFetch.Updated -> if (AppReleaseJson.parse(r.body) != null) {
-                kv.putString(KEY_JSON, r.body)
-                kv.putString(KEY_ETAG, r.etag)
+            is LatestFetch.Updated -> {
+                // A body that does not parse means no usable release: drop the old one too.
+                val valid = AppReleaseJson.parse(r.body) != null
+                kv.putString(KEY_JSON, if (valid) r.body else null)
+                kv.putString(KEY_ETAG, if (valid) r.etag else null)
                 kv.putLong(KEY_FETCHED_AT, nowMillis)
+                kv.putLong(KEY_LAST_OK, 1)
             }
-            LatestFetch.NotModified -> kv.putLong(KEY_FETCHED_AT, nowMillis)
+            LatestFetch.NotModified -> {
+                kv.putLong(KEY_FETCHED_AT, nowMillis)
+                kv.putLong(KEY_LAST_OK, 1)
+            }
             LatestFetch.None -> {
                 kv.putString(KEY_JSON, null)
                 kv.putString(KEY_ETAG, null)
                 kv.putLong(KEY_FETCHED_AT, nowMillis)
+                kv.putLong(KEY_LAST_OK, 1)
             }
-            LatestFetch.Failed -> Unit
+            LatestFetch.Failed -> kv.putLong(KEY_LAST_OK, 0)
         }
         return load()
     }
 
     fun offer(installedCode: Int): AppRelease? = load()?.takeIf { it.versionCode > installedCode }
 
-    fun hiddenCode(): Int? = kv.getLong(KEY_HIDDEN_CODE)?.toInt()
+    fun hiddenCode(): Int? = kv.getLong(KEY_HIDDEN_CODE)?.takeIf { it in Int.MIN_VALUE..Int.MAX_VALUE }?.toInt()
 
     fun hide(code: Int) = kv.putLong(KEY_HIDDEN_CODE, code.toLong())
 
@@ -46,6 +53,7 @@ class UpdateCheck(private val kv: KeyValueStore) {
         const val KEY_JSON = "update_json"
         const val KEY_ETAG = "update_etag"
         const val KEY_FETCHED_AT = "update_fetched_at"
+        const val KEY_LAST_OK = "update_last_ok"
         const val KEY_HIDDEN_CODE = "update_hidden_code"
         const val REFRESH_MS = 24 * 60 * 60 * 1000L
     }

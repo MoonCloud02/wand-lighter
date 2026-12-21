@@ -25,7 +25,7 @@ object AppReleaseJson {
         val o = try { JSONObject(json) } catch (_: JSONException) { return null }
         val code = o.wholeNumber("versionCode")?.takeIf { it in 1..Int.MAX_VALUE } ?: return null
         val name = o.opt("versionName") as? String ?: return null
-        if (name.isEmpty() || name.length > MAX_NAME || name.any { it.isISOControl() }) return null
+        if (name.isEmpty() || name.length > MAX_NAME || name.any { it.isBadNameChar() }) return null
         val apkUrl = o.opt("apkUrl") as? String ?: return null
         if (!apkUrl.startsWith(APK_PREFIX) || !apkUrl.endsWith(".apk") || urlTricks.containsMatchIn(apkUrl)) return null
         val hash = o.opt("sha256") as? String ?: return null
@@ -34,6 +34,11 @@ object AppReleaseJson {
         val notesUrl = o.opt("notesUrl") as? String ?: return null
         if (!notesUrl.startsWith(NOTES_PREFIX) || urlTricks.containsMatchIn(notesUrl)) return null
         return AppRelease(code.toInt(), name, apkUrl, hash, size, notesUrl)
+    }
+
+    private fun Char.isBadNameChar() = when (Character.getType(this).toByte()) {
+        Character.CONTROL, Character.FORMAT, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR -> true
+        else -> false
     }
 
     // Android's optString/optInt coerce text and fractions, so accept only JSON integers.

@@ -41,6 +41,11 @@ class AppReleaseTest {
     @Test fun rejectsNullName() = assertNull(AppReleaseJson.parse(json(name = "null")))
     @Test fun rejects21CharName() = assertNull(AppReleaseJson.parse(json(name = "\"${"a".repeat(21)}\"")))
     @Test fun rejectsNameWithNewline() = assertNull(AppReleaseJson.parse(json(name = "\"2.0\\nx\"")))
+    @Test fun rejectsNameWithLineSeparatorOrInvisibleFormatChars() {
+        for (bad in listOf("\\u2028", "\\u2029", "\\u200b", "\\u202e")) {
+            assertNull(bad, AppReleaseJson.parse(json(name = "\"2.0${bad}x\"")))
+        }
+    }
     @Test fun rejectsEmptyName() = assertNull(AppReleaseJson.parse(json(name = "\"\"")))
     @Test fun rejectsNotesOnAnotherRepo() =
         assertNull(AppReleaseJson.parse(json(notesUrl = "\"${notes.replace("wand-lighter", "other")}\"")))

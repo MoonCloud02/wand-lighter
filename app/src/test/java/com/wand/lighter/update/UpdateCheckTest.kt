@@ -95,4 +95,29 @@ class UpdateCheckTest {
         c.refresh(FakeCommunityApi(latest = LatestFetch.None), 20)
         assertTrue(c.checkedOk())
     }
+
+    @Test fun checkedOkMeansLastCheckSucceeded() {
+        val c = UpdateCheck(MemoryKeyValue())
+        c.refresh(FakeCommunityApi(latest = LatestFetch.Updated(body(5), null)), 10)
+        assertTrue(c.checkedOk())
+        c.refresh(FakeCommunityApi(latest = LatestFetch.Failed), 20)
+        assertFalse(c.checkedOk())
+        c.refresh(FakeCommunityApi(latest = LatestFetch.NotModified), 30)
+        assertTrue(c.checkedOk())
+    }
+
+    @Test fun invalidBodyClearsStoredOffer() {
+        val kv = MemoryKeyValue()
+        val c = UpdateCheck(kv)
+        c.refresh(FakeCommunityApi(latest = LatestFetch.Updated(body(5), "\"e1\"")), 10)
+        assertNull(c.refresh(FakeCommunityApi(latest = LatestFetch.Updated("{}", "\"e2\"")), 20))
+        assertNull(kv.getString("update_json"))
+        assertNull(kv.getString("update_etag"))
+    }
+
+    @Test fun hiddenCodeOutsideIntRangeIsNull() {
+        val kv = MemoryKeyValue()
+        kv.putLong("update_hidden_code", Int.MAX_VALUE.toLong() + 1)
+        assertNull(UpdateCheck(kv).hiddenCode())
+    }
 }
