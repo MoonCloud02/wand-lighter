@@ -1,0 +1,505 @@
+{
+ "version": 1,
+ "effects": [
+  {
+   "hi": 10,
+   "lo": 16,
+   "name": "Secuencia amarilla",
+   "description": "Secuencia ascendente; la punta queda encendida unos 5 s. Sin vibración.",
+   "color": "yellow",
+   "pattern": "sequence",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 16,
+   "lo": 16,
+   "name": "Secuencia blanca",
+   "description": "Secuencia blanca; la punta queda encendida un tiempo. Una vibración.",
+   "color": "white",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 26,
+   "lo": 16,
+   "name": "Secuencia amarilla",
+   "description": "Secuencia. Una vibración larga.",
+   "color": "yellow",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 32,
+   "lo": 16,
+   "name": "Secuencia blanca",
+   "description": "Secuencia. Dos vibraciones.",
+   "color": "white",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 33,
+   "lo": 16,
+   "name": "Secuencia azul",
+   "description": "Secuencia. Dos vibraciones.",
+   "color": "blue",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 34,
+   "lo": 16,
+   "name": "Secuencia amarilla",
+   "description": "Secuencia. Dos vibraciones.",
+   "color": "yellow",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 35,
+   "lo": 16,
+   "name": "Secuencia roja",
+   "description": "Secuencia rojo rosado. Dos vibraciones.",
+   "color": "red",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 36,
+   "lo": 16,
+   "name": "Secuencia naranja",
+   "description": "Secuencia. Dos vibraciones.",
+   "color": "orange",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 37,
+   "lo": 16,
+   "name": "Secuencia blanca",
+   "description": "Secuencia. Dos vibraciones.",
+   "color": "white",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 38,
+   "lo": 16,
+   "name": "Secuencia rosada",
+   "description": "Secuencia rosada con la punta amarilla o blanca. Dos vibraciones.",
+   "color": "multicolor",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 40,
+   "lo": 16,
+   "name": "Secuencia blanca",
+   "description": "Secuencia. Dos vibraciones.",
+   "color": "white",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 41,
+   "lo": 16,
+   "name": "Secuencia azul",
+   "description": "Secuencia. Dos vibraciones.",
+   "color": "blue",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 42,
+   "lo": 16,
+   "name": "Secuencia amarilla",
+   "description": "Secuencia. Dos vibraciones: a mitad y al terminar.",
+   "color": "yellow",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 43,
+   "lo": 16,
+   "name": "Secuencia roja",
+   "description": "Secuencia. Dos vibraciones.",
+   "color": "red",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 44,
+   "lo": 16,
+   "name": "Secuencia naranja",
+   "description": "Secuencia. Dos vibraciones.",
+   "color": "orange",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 45,
+   "lo": 16,
+   "name": "Secuencia blanca",
+   "description": "Secuencia. Dos vibraciones.",
+   "color": "white",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 46,
+   "lo": 16,
+   "name": "Secuencia naranja pálido",
+   "description": "Secuencia; naranja pálido o rosado en los dos LED inferiores. Dos vibraciones.",
+   "color": "orange",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 48,
+   "lo": 16,
+   "name": "Secuencia blanca",
+   "description": "Secuencia. Una vibración larga.",
+   "color": "white",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 52,
+   "lo": 16,
+   "name": "Secuencia naranja",
+   "description": "Secuencia de abajo hacia la punta; los LED inferiores se apagan y la punta sigue encendida unos 5–6 s. Vibra.",
+   "color": "orange",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 58,
+   "lo": 16,
+   "name": "Secuencia amarilla",
+   "description": "Secuencia. Una vibración corta.",
+   "color": "yellow",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 59,
+   "lo": 16,
+   "name": "Secuencia morada",
+   "description": "Secuencia rosada a morada, con degradado. Vibra.",
+   "color": "purple",
+   "pattern": "sequence",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 74,
+   "lo": 16,
+   "name": "Rebote amarillo",
+   "description": "Rebote: empieza en el segundo LED y recorre la onda tres veces. Sin vibración.",
+   "color": "yellow",
+   "pattern": "other",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 90,
+   "lo": 16,
+   "name": "Vaivén amarillo",
+   "description": "Mezcla de secuencia y pulsos: abajo, arriba, abajo, arriba. Vibración sin confirmar.",
+   "color": "yellow",
+   "pattern": "other",
+   "vibrates": null,
+   "wandCount": 0
+  },
+  {
+   "hi": 93,
+   "lo": 16,
+   "name": "Secuencia blanca con degradado",
+   "description": "Secuencia con degradado. Sin vibración.",
+   "color": "white",
+   "pattern": "sequence",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 106,
+   "lo": 16,
+   "name": "Pulsos amarillos",
+   "description": "Pulsos. Sin vibración.",
+   "color": "yellow",
+   "pattern": "pulse",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 107,
+   "lo": 16,
+   "name": "Pulsos rojos desfasados",
+   "description": "Pulsos en los cuatro LED; la punta dura 1–2 s más y luego los tres inferiores pulsan a destiempo. Sin vibración.",
+   "color": "red",
+   "pattern": "other",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 122,
+   "lo": 16,
+   "name": "Pulsos amarillos",
+   "description": "Pulsos. Sin vibración.",
+   "color": "yellow",
+   "pattern": "pulse",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 135,
+   "lo": 16,
+   "name": "Parpadeo rojo",
+   "description": "Parpadeo muy rápido solo en la punta. Sin vibración.",
+   "color": "red",
+   "pattern": "blink",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 138,
+   "lo": 16,
+   "name": "Luz amarilla continua",
+   "description": "Continuo en los cuatro LED. Sin vibración.",
+   "color": "yellow",
+   "pattern": "steady",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 139,
+   "lo": 16,
+   "name": "Luz roja continua",
+   "description": "Continuo rojo rosado; la punta queda encendida más tiempo. Sin vibración.",
+   "color": "red",
+   "pattern": "steady",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 152,
+   "lo": 16,
+   "name": "Luz blanca continua",
+   "description": "Continuo; la punta dura más. Vibra.",
+   "color": "white",
+   "pattern": "steady",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 153,
+   "lo": 16,
+   "name": "Luz azul continua",
+   "description": "Continuo; la punta dura unos 5 s más. Vibra.",
+   "color": "blue",
+   "pattern": "steady",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 154,
+   "lo": 16,
+   "name": "Luz amarilla continua",
+   "description": "Continuo. Una vibración larga.",
+   "color": "yellow",
+   "pattern": "steady",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 160,
+   "lo": 16,
+   "name": "Luz blanca continua",
+   "description": "Continuo. Dos vibraciones.",
+   "color": "white",
+   "pattern": "steady",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 162,
+   "lo": 16,
+   "name": "Luz amarilla continua",
+   "description": "Continuo; la punta queda encendida unos 5 s más. Vibra.",
+   "color": "yellow",
+   "pattern": "steady",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 170,
+   "lo": 16,
+   "name": "Luz amarilla continua",
+   "description": "Continuo. Dos vibraciones.",
+   "color": "yellow",
+   "pattern": "steady",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 186,
+   "lo": 16,
+   "name": "Luz amarilla continua",
+   "description": "Continuo. Una vibración larga.",
+   "color": "yellow",
+   "pattern": "steady",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 189,
+   "lo": 16,
+   "name": "Luz blanca azulada",
+   "description": "Continuo con degradado: blanco azulado en la base, más blanco en la punta. Vibra.",
+   "color": "multicolor",
+   "pattern": "steady",
+   "vibrates": true,
+   "wandCount": 0
+  },
+  {
+   "hi": 201,
+   "lo": 16,
+   "name": "Pulsos azules desfasados",
+   "description": "Pulsos a destiempo. Sin vibración.",
+   "color": "blue",
+   "pattern": "other",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 202,
+   "lo": 16,
+   "name": "Pulsos amarillos",
+   "description": "Pulsos. Sin vibración.",
+   "color": "yellow",
+   "pattern": "pulse",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 218,
+   "lo": 16,
+   "name": "Pulsos amarillos",
+   "description": "Pulsos. Sin vibración.",
+   "color": "yellow",
+   "pattern": "pulse",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 222,
+   "lo": 16,
+   "name": "Pulsos de atardecer",
+   "description": "Pulsos; naranja en la punta y más rosado hacia abajo. Sin vibración.",
+   "color": "multicolor",
+   "pattern": "pulse",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 234,
+   "lo": 16,
+   "name": "Pulsos amarillos",
+   "description": "Pulsos. Sin vibración.",
+   "color": "yellow",
+   "pattern": "pulse",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 244,
+   "lo": 16,
+   "name": "Pulsos naranjas desfasados",
+   "description": "Pulsos a destiempo. Sin vibración.",
+   "color": "orange",
+   "pattern": "other",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 249,
+   "lo": 16,
+   "name": "Pulsos azules",
+   "description": "Pulsos. Sin vibración.",
+   "color": "blue",
+   "pattern": "pulse",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 250,
+   "lo": 16,
+   "name": "Pulsos amarillos desfasados",
+   "description": "Pulsos, normalmente a destiempo. Sin vibración.",
+   "color": "yellow",
+   "pattern": "other",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 137,
+   "lo": 144,
+   "name": "Luz verde",
+   "description": "Verde en todos los LED a la vez, con la punta mantenida. Vibración no registrada.",
+   "color": "green",
+   "pattern": "steady",
+   "vibrates": null,
+   "wandCount": 0
+  },
+  {
+   "hi": 136,
+   "lo": 144,
+   "name": "Luz roja",
+   "description": "Rojo en todos los LED a la vez, con la punta mantenida. Sin vibración.",
+   "color": "red",
+   "pattern": "steady",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 129,
+   "lo": 136,
+   "name": "Luz verde tenue",
+   "description": "Verde tenue en todos los LED a la vez, con la punta mantenida. Sin vibración.",
+   "color": "green",
+   "pattern": "steady",
+   "vibrates": false,
+   "wandCount": 0
+  },
+  {
+   "hi": 75,
+   "lo": 56,
+   "name": "Ondas rosadas",
+   "description": "Rosado; cada LED parpadea a su propio ritmo y el efecto dura un buen rato. Vibración no registrada.",
+   "color": "purple",
+   "pattern": "other",
+   "vibrates": null,
+   "wandCount": 0
+  }
+ ]
+}

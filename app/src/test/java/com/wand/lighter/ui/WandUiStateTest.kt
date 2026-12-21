@@ -130,4 +130,10 @@ class WandUiStateTest {
         assertNull(state().communityBadgeFor(0x10, 0x10))
         assertTrue(state().communityOnlyEffects().isEmpty())
     }
+
+    @Test fun badgeHiddenForBundledEntries() {
+        val s = state().copy(communityCatalog = com.wand.lighter.community.CommunityCatalog(1, listOf(eff(0x2A, 0x10, 0), eff(0x21, 0x10, 2))))
+        assertNull(s.communityBadgeFor(0x2A, 0x10))
+        assertEquals(2, s.communityBadgeFor(0x21, 0x10))
+    }
 }

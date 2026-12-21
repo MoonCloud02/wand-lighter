@@ -17,6 +17,10 @@ data class CommunityEffect(
 
 data class CommunityCatalog(val version: Int, val effects: List<CommunityEffect>) {
     fun find(hi: Int, lo: Int): CommunityEffect? = effects.firstOrNull { it.hi == hi && it.lo == lo }
+
+    /** This catalog's entries win on the same (hi, lo); [bundled] fills in the rest. */
+    fun plus(bundled: CommunityCatalog?): CommunityCatalog =
+        copy(effects = effects + bundled?.effects.orEmpty().filter { find(it.hi, it.lo) == null })
 }
 
 object CommunityCatalogJson {

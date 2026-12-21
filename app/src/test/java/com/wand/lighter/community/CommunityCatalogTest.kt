@@ -155,4 +155,17 @@ class CommunityCatalogTest {
         cache.refresh(api, 1L)
         assertEquals("\"v1\"", api.lastEtag)
     }
+
+    private fun effect(hi: Int, lo: Int, name: String, wandCount: Int) =
+        CommunityEffect(hi, lo, name, null, "yellow", "sequence", null, wandCount)
+
+    @Test fun serverEntriesWinAndBundledOnesStay() {
+        val server = CommunityCatalog(3, listOf(effect(0x2A, 0x10, "Servidor", wandCount = 4)))
+        val bundled = CommunityCatalog(1, listOf(effect(0x2A, 0x10, "Incluido", 0), effect(0xDE, 0x10, "Atardecer", 0)))
+        val merged = server.plus(bundled)
+        assertEquals(3, merged.version)
+        assertEquals("Servidor", merged.find(0x2A, 0x10)!!.name)
+        assertEquals("Atardecer", merged.find(0xDE, 0x10)!!.name)
+        assertEquals(2, merged.effects.size)
+    }
 }

@@ -12,6 +12,8 @@ import com.wand.lighter.WandPassword
 import com.wand.lighter.cast.RecordingTransceiver
 import com.wand.lighter.cast.WandSession
 import com.wand.lighter.community.Community
+import com.wand.lighter.community.CommunityCatalog
+import com.wand.lighter.community.CommunityCatalogJson
 import com.wand.lighter.community.EffectKey
 import com.wand.lighter.community.Observation
 import com.wand.lighter.community.fromSpell
@@ -40,6 +42,10 @@ class CastGate {
 class WandViewModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("wand", Application.MODE_PRIVATE)
     private val gate = CastGate()
+    // Declared before _state: loadState() reads it.
+    private val bundled: CommunityCatalog? = runCatching {
+        app.assets.open("catalog.json").bufferedReader().use { CommunityCatalogJson.parse(it.readText()) }
+    }.getOrNull()
     private val _state = MutableStateFlow(loadState())
     val state: StateFlow<WandUiState> = _state.asStateFlow()
     private val community = Community.get(app)
@@ -52,7 +58,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
         if (community.catalog.isDue(now)) {
             viewModelScope.launch {
                 val fresh = withContext(Dispatchers.IO) { community.catalog.refresh(community.api, now) }
-                if (fresh != null) _state.value = _state.value.copy(communityCatalog = fresh)
+                if (fresh != null) _state.value = _state.value.copy(communityCatalog = fresh.plus(bundled))
             }
         }
         val s = _state.value
@@ -217,7 +223,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             pwdText = prefs.getString("pwd", "") ?: "",
             shareEnabled = prefs.getBoolean("community_share", true),
             shareNoticeSeen = prefs.getBoolean("community_notice_seen", false),
-            communityCatalog = Community.get(getApplication()).catalog.load(),
+            communityCatalog = Community.get(getApplication()).catalog.load()?.plus(bundled) ?: bundled,
         )
         return state
     }
