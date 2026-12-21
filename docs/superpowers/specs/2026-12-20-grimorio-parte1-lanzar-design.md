@@ -46,6 +46,8 @@ Miguel eligió la dirección «Grimorio contemporáneo» y aprobó el lienzo. La
 - Formas: botones en píldora (radio 26 dp, alto mínimo 52 dp), tarjetas de estado radio 14 dp, campos radio 12 dp, hojas radio superior 28 dp.
 
 ## Piezas (`ui/grimorio/`)
+Botones, chips y campo de búsqueda son los de Material 3 con el tema ciruela, sin envoltorios propios (aprobado por Miguel); solo se crean piezas para lo que Material no tiene.
+
 | Pieza | Qué es (lienzo) |
 |---|---|
 | `WandMark` | Logo de 4 trazos de alturas crecientes en latón, junto a «Wand Lighter» en la barra superior. |
@@ -55,9 +57,6 @@ Miguel eligió la dirección «Grimorio contemporáneo» y aprobó el lienzo. La
 | `ErrorCard` | Tarjeta de alerta: icono, título en color error, explicación y acción de recuperación opcional. |
 | `EffectHero` | Ficha del efecto: halo de color difuso detrás, punto de color + «color · patrón», insignia del código (solo avanzado), corazón de favorito, nombre grande, trazos, sello «Respondió · HH:mm» tras ACK, descripción y línea de vibración. |
 | `EffectRow` | Fila de lista: miniatura de trazos, nombre, subtítulo «color · patrón · vibración», insignia «Elegido». |
-| `GrimorioButton` | Relleno latón / contorno / texto. |
-| `GrimorioChip` | Chip seleccionable con punto de color. |
-| `GrimorioSearchField` | Campo de búsqueda redondeado con lupa. |
 
 ## Del libro de hechizos a la ficha (`EffectView`)
 Función pura `effectViewOf(spell or null, code, lo, favorite)` con tests:
