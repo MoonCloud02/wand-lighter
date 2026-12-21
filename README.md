@@ -74,8 +74,10 @@ Describing an effect shares it, anonymously, with the community catalog. You can
 
 - The server is `wand.miguelluna.cloud`, behind Cloudflare. Cloudflare, as the network provider, sees your connection's IP address; the server neither stores nor logs it.
 - Every description lands in a mailbox that is reviewed before anything appears in the catalog. The app downloads the published catalog at most every 12 hours.
-- Turning sharing off drops anything not yet sent. **Erase my contributions** asks the server to delete this install's unused descriptions; the ones already used to publish an effect lose their name, note and link to your install, and the published effect stays in the catalog.
+- Turning sharing off drops anything not yet sent. **Erase my sent contributions** asks the server to delete this install's unused descriptions; the ones already used to publish an effect lose their name, note and link to your install, and the published effect stays in the catalog.
 - The install id, the table that links each wand's UID to its random id, the send queue and the catalog cache are left out of Android backups.
+
+The full texts: [Terms of use](TERMS.md) · [What data is saved](PRIVACY.md).
 
 ## How it works
 

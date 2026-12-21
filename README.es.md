@@ -77,6 +77,8 @@ Al describir un efecto se comparte, de forma anónima, con el catálogo de la co
 - Al desactivar el envío se descarta lo que aún no salió. **Borrar mis aportes enviados** pide al servidor borrar las descripciones de esta instalación que aún no se usaron; las que ya sirvieron para publicar un efecto pierden el nombre, la nota y el vínculo con tu instalación, y el efecto publicado se queda en el catálogo.
 - El id de instalación, la tabla que relaciona el UID de cada varita con su id aleatorio, la cola de envío y la caché del catálogo quedan fuera de las copias de seguridad de Android.
 
+Los textos completos: [Condiciones de uso](TERMS.es.md) · [Qué datos se guardan](PRIVACY.es.md).
+
 ## Cómo funciona
 
 <details>

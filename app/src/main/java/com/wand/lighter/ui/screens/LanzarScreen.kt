@@ -6,6 +6,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Coffee
@@ -16,7 +24,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import com.wand.lighter.ui.grimorio.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -26,7 +33,6 @@ import com.wand.lighter.Hex
 import com.wand.lighter.Links
 import com.wand.lighter.R
 import com.wand.lighter.ui.isSelected
-import com.wand.lighter.spells.Spell
 import com.wand.lighter.ui.WandUiState
 import com.wand.lighter.ui.theme.WandColors
 import com.wand.lighter.ui.theme.WandType
@@ -39,14 +45,12 @@ fun LanzarScreen(
     onOpenCollection: () -> Unit,
     onSurprise: () -> Unit,
     onSelect: (Int, Int) -> Unit,
-    onDescribe: (Int, Int, String, String?, String?, String?, Boolean?) -> Unit,
+    onDescribe: (Int, Int) -> Unit,
+    onOpenNotebook: () -> Unit,
     onToggleFavorite: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var choose by remember { mutableStateOf(false) }
-    // Saved as hi * 256 + lo (-1 = closed) so the sheet survives rotation.
-    var describeKey by rememberSaveable { mutableIntStateOf(-1) }
-    val describe = if (describeKey < 0) null else state.book[describeKey shr 8, describeKey and 0xFF] ?: Spell(describeKey shr 8, describeKey and 0xFF)
     val animate = rememberAnimationsEnabled()
     val presentation = castPresentation(state.status, state.selectedCode)
     val surpriseName = stringResource(R.string.surprise_name)
@@ -72,7 +76,7 @@ fun LanzarScreen(
                 ErrorCard(presentation, onRecovery = { r ->
                     // Presentation only shows DESCRIBE for an Unconfirmed of the shown code.
                     when (r) {
-                        Recovery.DESCRIBE -> describeKey = state.selectedCode * 256 + state.selectedLo
+                        Recovery.DESCRIBE -> onDescribe(state.selectedCode, state.selectedLo)
                         Recovery.PASSWORD -> onPassword()
                         Recovery.SETTINGS -> onSettings()
                     }
@@ -125,10 +129,23 @@ fun LanzarScreen(
                 }
             }
         }
-        if (state.book.porDescribir().isNotEmpty()) {
-            item { Text(stringResource(R.string.to_describe), style = WandType.display(19), color = WandColors.Ivory) }
-            items(state.book.porDescribir(), key = { "${it.code}/${it.lo}" }) { spell ->
-                EffectRow(effectViewOf(state.book, spell.code, spell.lo, state.communityCatalog), selected = false, onClick = { describeKey = spell.code * 256 + spell.lo }, action = stringResource(R.string.describe))
+        val pending = state.book.porDescribir().size
+        if (pending > 0) item {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    .border(1.dp, WandColors.Rule, RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable(onClick = onOpenNotebook)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Icon(Icons.Rounded.EditNote, contentDescription = null, tint = WandColors.Gilt, modifier = Modifier.size(22.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(pluralStringResource(R.plurals.lanzar_notebook_count, pending, pending), color = WandColors.Ivory, fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.lanzar_notebook_hint), color = WandColors.Muted, fontSize = 13.sp)
+                }
+                Text(stringResource(R.string.lanzar_notebook_open) + " →", color = WandColors.Gilt, fontWeight = FontWeight.Medium, fontSize = 14.sp)
             }
         }
         item {
@@ -142,15 +159,4 @@ fun LanzarScreen(
         }
     }
     if (choose) CambiarSheet(state, onDismiss = { choose = false }, onSelect = { code, lo -> onSelect(code, lo); choose = false }, onOpenCollection = { choose = false; onOpenCollection() })
-    describe?.let { spell ->
-        DescribirSheet(
-            spell,
-            onDismiss = { describeKey = -1 },
-            onSave = { name, note, color, pattern, vibrates ->
-                onDescribe(spell.code, spell.lo, name, note, color, pattern, vibrates)
-                describeKey = -1
-            },
-        )
-    }
 }
-

@@ -20,6 +20,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -437,6 +438,8 @@ fun EffectRow(
     action: String? = null,
     trailing: (@Composable () -> Unit)? = null,
     community: Int? = null,
+    // Replaces the colour/pattern summary line.
+    lines: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     Column(modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(
@@ -449,7 +452,8 @@ fun EffectRow(
             }
             Column(Modifier.weight(1f)) {
                 Text(effectName(view), color = WandColors.Ivory, fontWeight = FontWeight.Medium)
-                Text(effectSubtitle(view, withVibration = true), color = WandColors.Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                if (lines != null) lines()
+                else Text(effectSubtitle(view, withVibration = true), color = WandColors.Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
                 community?.let { CommunityBadge(it, Modifier.padding(top = 6.dp)) }
             }
             if (selected) Badge(stringResource(R.string.effect_selected), WandColors.Gilt)

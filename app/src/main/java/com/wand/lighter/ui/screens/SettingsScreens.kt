@@ -276,8 +276,8 @@ private fun PasswordControls(
 }
 
 @Composable
-fun AvisoScreen(onAccept: () -> Unit, canDismiss: Boolean = false) {
-    var checked by remember { mutableStateOf(false) }
+fun AvisoScreen(onClose: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
     Column(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 28.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -287,43 +287,24 @@ fun AvisoScreen(onAccept: () -> Unit, canDismiss: Boolean = false) {
         Text(stringResource(R.string.risk_point_one))
         Text(stringResource(R.string.risk_point_two))
         Text(stringResource(R.string.risk_point_three))
-        if (canDismiss) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Rounded.Lock, contentDescription = null, tint = WandColors.Gilt)
-                Text(stringResource(R.string.safe_mode), style = MaterialTheme.typography.titleMedium)
-            }
-            Text(stringResource(R.string.safe_rule_one))
-            Text(stringResource(R.string.safe_rule_two))
-            Text(stringResource(R.string.safe_rule_three))
-            Text(stringResource(R.string.safe_rule_four))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Rounded.Lock, contentDescription = null, tint = WandColors.Gilt)
+            Text(stringResource(R.string.safe_mode), style = MaterialTheme.typography.titleMedium)
         }
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(
-                value = checked,
-                role = Role.Checkbox,
-                onValueChange = { checked = it },
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Checkbox(
-                checked = checked,
-                onCheckedChange = null,
-                colors = CheckboxDefaults.colors(checkedColor = WandColors.Gilt, checkmarkColor = WandColors.Ink, uncheckedColor = WandColors.Muted),
-            )
-            Text(stringResource(R.string.risk_accept_label), modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.safe_rule_one))
+        Text(stringResource(R.string.safe_rule_two))
+        Text(stringResource(R.string.safe_rule_three))
+        Text(stringResource(R.string.safe_rule_four))
+        val termsUrl = stringResource(R.string.terms_url)
+        val privacyUrl = stringResource(R.string.privacy_url)
+        TextButton(onClick = { runCatching { uriHandler.openUri(termsUrl) } }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.terms_link), color = WandColors.Gilt)
         }
-        Button(onClick = onAccept, enabled = checked, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text(stringResource(if (canDismiss) R.string.close else R.string.start))
+        TextButton(onClick = { runCatching { uriHandler.openUri(privacyUrl) } }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.privacy_link), color = WandColors.Gilt)
         }
-    }
-}
-
-@Composable
-fun ProximamenteScreen(title: String, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.headlineSmall)
-            Text(stringResource(R.string.coming_soon))
+        Button(onClick = onClose, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Text(stringResource(R.string.close))
         }
     }
 }

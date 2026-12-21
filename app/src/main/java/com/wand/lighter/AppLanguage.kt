@@ -14,6 +14,10 @@ enum class AppLanguage(val tag: String) {
     /** The chosen language, or [fallback] (the phone's) when following the phone. */
     fun languageOr(fallback: String): String = tag.ifEmpty { fallback }
 
+    /** Following the phone resolves to Spanish if the phone speaks it, English otherwise: the two languages the app has. */
+    fun effective(phoneLanguage: String): AppLanguage =
+        if (this != SYSTEM) this else if (phoneLanguage.equals("es", ignoreCase = true)) ES else EN
+
     companion object {
         fun fromTag(tag: String?): AppLanguage {
             val language = tag?.substringBefore('-')?.substringBefore('_')

@@ -17,4 +17,11 @@ class AppLanguageTest {
         assertEquals("en", AppLanguage.EN.languageOr("es"))
         assertEquals("fr", AppLanguage.SYSTEM.languageOr("fr"))
     }
+
+    @Test fun effectiveResolvesFollowThePhoneToTheAppsTwoLanguages() {
+        assertEquals(AppLanguage.ES, AppLanguage.SYSTEM.effective("es"))
+        assertEquals(AppLanguage.EN, AppLanguage.SYSTEM.effective("fr"))
+        assertEquals(AppLanguage.EN, AppLanguage.EN.effective("es"))
+        assertEquals(AppLanguage.ES, AppLanguage.ES.effective("en"))
+    }
 }

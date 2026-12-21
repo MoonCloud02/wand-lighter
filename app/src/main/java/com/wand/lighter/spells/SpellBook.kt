@@ -14,6 +14,8 @@ data class Spell(
     val vibrates: Boolean? = null,
     val favorite: Boolean = false,
     val lastWandId: String? = null,
+    val describedAt: Long? = null,
+    val lastConfirmed: Boolean? = null,
 ) {
     init {
         require(observedColor == null || observedColor in SpellMetadata.colorIds) { "Unknown observed color ID" }
@@ -21,6 +23,8 @@ data class Spell(
     }
 
     val isNamed: Boolean get() = !name.isNullOrBlank()
+    /** Described on purpose (even without a name), or named by an older version. */
+    val isDescribed: Boolean get() = describedAt != null || isNamed
 }
 
 val Spell.key: EffectKey get() = EffectKey(code, lo)
@@ -34,7 +38,7 @@ object SpellMetadata {
 data class SpellBook(val spells: Map<EffectKey, Spell>) {
     operator fun get(code: Int, lo: Int): Spell? = spells[EffectKey(code, lo)]
 
-    fun recordCast(code: Int, lo: Int, atMillis: Long, wandId: String? = null): SpellBook {
+    fun recordCast(code: Int, lo: Int, atMillis: Long, wandId: String? = null, confirmed: Boolean? = null): SpellBook {
         require(code in 0..0xFF) { "Spell code must be a byte" }
         require(lo in 0..0xFF) { "Spell LO must be a byte" }
         val old = this[code, lo]
@@ -49,17 +53,20 @@ data class SpellBook(val spells: Map<EffectKey, Spell>) {
             vibrates = old?.vibrates,
             favorite = old?.favorite ?: false,
             lastWandId = wandId ?: old?.lastWandId,
+            describedAt = old?.describedAt,
+            lastConfirmed = confirmed ?: old?.lastConfirmed,
         )))
     }
 
     fun describe(
         code: Int,
         lo: Int,
-        name: String,
+        name: String?,
         note: String?,
         observedColor: String? = this[code, lo]?.observedColor,
         observedPattern: String? = this[code, lo]?.observedPattern,
         vibrates: Boolean? = this[code, lo]?.vibrates,
+        atMillis: Long? = null,
     ): SpellBook {
         require(code in 0..0xFF) { "Spell code must be a byte" }
         require(lo in 0..0xFF) { "Spell LO must be a byte" }
@@ -67,7 +74,7 @@ data class SpellBook(val spells: Map<EffectKey, Spell>) {
         return copy(spells = spells + (EffectKey(code, lo) to Spell(
             code = code,
             lo = lo,
-            name = name,
+            name = name?.takeIf { it.isNotBlank() },
             note = note,
             lastCastMillis = old?.lastCastMillis,
             observedColor = observedColor,
@@ -75,6 +82,8 @@ data class SpellBook(val spells: Map<EffectKey, Spell>) {
             vibrates = vibrates,
             favorite = old?.favorite ?: false,
             lastWandId = old?.lastWandId,
+            describedAt = atMillis ?: old?.describedAt,
+            lastConfirmed = old?.lastConfirmed,
         )))
     }
 
@@ -90,7 +99,7 @@ data class SpellBook(val spells: Map<EffectKey, Spell>) {
     }
 
     fun porDescribir(): List<Spell> = spells.values
-        .filter { it.lastCastMillis != null && !it.isNamed }
+        .filter { it.lastCastMillis != null && !it.isDescribed }
         .sortedWith(compareByDescending<Spell> { it.lastCastMillis }.thenBy { it.code })
 
     fun named(): List<Spell> = spells.values.filter { it.isNamed }.sortedBy { it.code }

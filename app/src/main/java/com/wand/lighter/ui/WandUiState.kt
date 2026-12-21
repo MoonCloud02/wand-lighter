@@ -70,7 +70,7 @@ data class WandUiState(
         return when (outcome) {
             is CastOutcome.Sent -> {
                 val at = entries.lastOrNull()?.atMillis ?: System.currentTimeMillis()
-                val updatedBook = book.recordCast(castCode, outcome.lo, at, wandId)
+                val updatedBook = book.recordCast(castCode, outcome.lo, at, wandId, outcome.confirmed)
                 copy(
                     book = updatedBook,
                     selectedCode = if (surprise) castCode else selectedCode,

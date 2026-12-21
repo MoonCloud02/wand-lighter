@@ -13,7 +13,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,16 +43,13 @@ fun LaboratorioScreen(
     sessionStart: Long,
     onBack: () -> Unit,
     onSelect: (Int, Int) -> Unit,
-    onDescribe: (Int, Int, String, String?, String?, String?, Boolean?) -> Unit,
+    onDescribe: (Int, Int) -> Unit,
     onSettings: () -> Unit,
     onPassword: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val hi = state.selectedCode
     val lo = state.selectedLo
-    // Saved as hi * 256 + lo (-1 = closed) so the sheet survives rotation.
-    var describeKey by rememberSaveable { mutableIntStateOf(-1) }
-    val describe = if (describeKey < 0) null else state.book[describeKey shr 8, describeKey and 0xFF] ?: Spell(describeKey shr 8, describeKey and 0xFF)
     val animate = rememberAnimationsEnabled()
     val presentation = castPresentation(state.status, hi)
     val session = labSession(state.book, sessionStart)
@@ -92,7 +88,7 @@ fun LaboratorioScreen(
                     if (presentation.kind == CastKind.ERROR) {
                         ErrorCard(presentation, onRecovery = { r ->
                             when (r) {
-                                Recovery.DESCRIBE -> describeKey = hi * 256 + lo
+                                Recovery.DESCRIBE -> onDescribe(hi, lo)
                                 Recovery.PASSWORD -> onPassword()
                                 Recovery.SETTINGS -> onSettings()
                             }
@@ -104,18 +100,8 @@ fun LaboratorioScreen(
                     Text(stringResource(R.string.lab_session_hint), color = WandColors.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp))
                 }
             }
-            items(session, key = { "${it.code}/${it.lo}" }) { spell -> SessionRow(spell) { describeKey = spell.code * 256 + spell.lo } }
+            items(session, key = { "${it.code}/${it.lo}" }) { spell -> SessionRow(spell) { onDescribe(spell.code, spell.lo) } }
         }
-    }
-    describe?.let { spell ->
-        DescribirSheet(
-            spell,
-            onDismiss = { describeKey = -1 },
-            onSave = { name, note, color, pattern, vibrates ->
-                onDescribe(spell.code, spell.lo, name, note, color, pattern, vibrates)
-                describeKey = -1
-            },
-        )
     }
 }
 

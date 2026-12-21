@@ -20,7 +20,7 @@ data class EffectView(
     val favorite: Boolean,
     val fromCatalog: Boolean = false,
 ) {
-    val described: Boolean get() = !name.isNullOrBlank() || colorId != null || patternId != null
+    val described: Boolean get() = !name.isNullOrBlank() || colorId != null || patternId != null || vibrates != null
     val codeLabel: String get() = if (lo == 0x10) Hex.byte(code) else "${Hex.byte(code)}/${Hex.byte(lo)}"
 }
 
