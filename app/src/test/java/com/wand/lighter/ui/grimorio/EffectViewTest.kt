@@ -1,0 +1,69 @@
+package com.wand.lighter.ui.grimorio
+
+import com.wand.lighter.spells.SpellBook
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class EffectViewTest {
+    private val empty = SpellBook(emptyMap())
+
+    @Test fun undescribedCodeInheritsNothing() {
+        val book = empty.recordCast(0x2A, 0x10, 1).describe(0x2A, "Secuencia amarilla", null, "yellow", "sequence", true)
+        val view = effectViewOf(book, 0x21, 0x10)
+        assertNull(view.colorId)
+        assertNull(view.patternId)
+        assertNull(view.vibrates)
+        assertFalse(view.described)
+        assertEquals(LedMode.UNKNOWN, ledModeOf(view))
+    }
+
+    @Test fun codeLabelShowsLoOnlyWhenNot10() {
+        assertEquals("2A", effectViewOf(empty, 0x2A, 0x10).codeLabel)
+        assertEquals("2A/90", effectViewOf(empty, 0x2A, 0x90).codeLabel)
+    }
+
+    @Test fun noneColorMeansOffLeds() {
+        val book = empty.describe(0x2A, "Nada", null, "none", "steady", false)
+        assertEquals(LedMode.OFF, ledModeOf(effectViewOf(book, 0x2A, 0x10)))
+        assertNull(swatchArgb("none"))
+    }
+
+    @Test fun patternMapsToLedMode() {
+        val expected = mapOf(
+            "steady" to LedMode.STEADY, "pulse" to LedMode.PULSE, "blink" to LedMode.FLICK,
+            "sequence" to LedMode.SEQUENCE, "other" to LedMode.ASYNC,
+        )
+        expected.forEach { (pattern, mode) ->
+            val book = empty.describe(0x2A, "x", null, "red", pattern, null)
+            assertEquals(pattern, mode, ledModeOf(effectViewOf(book, 0x2A, 0x10)))
+        }
+    }
+
+    @Test fun recentCastsNewestFirstAndLimited() {
+        val book = empty.recordCast(0x01, 0x10, 5).recordCast(0x02, 0x10, 9).recordCast(0x03, 0x10, 7)
+        assertEquals(listOf(0x02, 0x03), recentCasts(book, 2).map { it.code })
+    }
+
+    @Test fun favoriteNotRepeatedInRecents() {
+        val book = empty.recordCast(0x2A, 0x10, 1).toggleFavorite(0x2A, 0x10).recordCast(0x21, 0x10, 2)
+        val groups = cambiarGroups(book, "") { "" }.toMap()
+        assertEquals(listOf(0x2A), groups.getValue(CambiarGroup.FAVORITES).map { it.code })
+        assertEquals(listOf(0x21), groups.getValue(CambiarGroup.RECENT).map { it.code })
+    }
+
+    @Test fun describedGroupHoldsNamedNeverCast() {
+        val groups = cambiarGroups(SpellBook.seed("n", "x"), "") { "" }
+        assertEquals(listOf(CambiarGroup.DESCRIBED), groups.map { it.first })
+        assertEquals(listOf(0x10), groups.single().second.map { it.code })
+    }
+
+    @Test fun searchMatchesCodeCaseInsensitive() {
+        val book = empty.recordCast(0x2A, 0x10, 1)
+        assertEquals(listOf(0x2A), cambiarGroups(book, "  2a ") { "" }.single().second.map { it.code })
+        assertTrue(cambiarGroups(book, "azul") { "Azul" }.isNotEmpty())
+        assertTrue(cambiarGroups(book, "zzz") { "Azul" }.isEmpty())
+    }
+}
