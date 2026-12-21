@@ -278,6 +278,7 @@ private fun PasswordControls(
 @Composable
 fun AvisoScreen(onAccept: () -> Unit, canDismiss: Boolean = false) {
     var checked by remember { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
     Column(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 28.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -296,6 +297,14 @@ fun AvisoScreen(onAccept: () -> Unit, canDismiss: Boolean = false) {
             Text(stringResource(R.string.safe_rule_two))
             Text(stringResource(R.string.safe_rule_three))
             Text(stringResource(R.string.safe_rule_four))
+            val termsUrl = stringResource(R.string.terms_url)
+            val privacyUrl = stringResource(R.string.privacy_url)
+            TextButton(onClick = { runCatching { uriHandler.openUri(termsUrl) } }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.terms_link), color = WandColors.Gilt)
+            }
+            TextButton(onClick = { runCatching { uriHandler.openUri(privacyUrl) } }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.privacy_link), color = WandColors.Gilt)
+            }
         }
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(

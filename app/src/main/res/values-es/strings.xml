@@ -380,4 +380,8 @@
     <string name="notice_foot">Puedes cambiarlo en Ajustes › Comunidad.</string>
     <string name="notice_snack_yes">Listo. Lo que describas desde ahora se compartirá.</string>
     <string name="notice_snack_no">No se compartirá nada. Tus descripciones se quedan aquí.</string>
+    <string name="terms_url">https://github.com/MoonCloud02/wand-lighter/blob/master/TERMS.es.md</string>
+    <string name="privacy_url">https://github.com/MoonCloud02/wand-lighter/blob/master/PRIVACY.es.md</string>
+    <string name="terms_link">Leer las condiciones de uso</string>
+    <string name="privacy_link">Qué datos se guardan</string>
 </resources>

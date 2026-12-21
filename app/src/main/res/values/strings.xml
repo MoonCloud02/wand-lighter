@@ -317,4 +317,8 @@
     <string name="notice_foot">You can change this in Settings › Community.</string>
     <string name="notice_snack_yes">Done. What you describe from now on will be shared.</string>
     <string name="notice_snack_no">Nothing will be shared. Your descriptions stay here.</string>
+    <string name="terms_url">https://github.com/MoonCloud02/wand-lighter/blob/master/TERMS.md</string>
+    <string name="privacy_url">https://github.com/MoonCloud02/wand-lighter/blob/master/PRIVACY.md</string>
+    <string name="terms_link">Read the terms of use</string>
+    <string name="privacy_link">What data is saved</string>
 </resources>
