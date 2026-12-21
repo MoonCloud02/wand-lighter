@@ -104,7 +104,7 @@ Pasan a usar `effectViewOf(book, catalog, …)`; nada más cambia. Ejemplo: eleg
 
 ## Pruebas
 - `CatalogJson`: decodifica el ejemplo; entrada mal formada ignorada sin perder las demás; JSON ilegible ⇒ vacío; `(hi, lo)` duplicado ⇒ gana la primera.
-- El asset real: se lee desde `src/main/assets/catalog.json`, todas las entradas válidas, ninguna de `27/10`, `2F/10`, `10/10`, al menos 40 entradas.
+- El asset real: se lee desde `src/main/assets/catalog.json`, todas las entradas válidas, ninguna de `27/10` ni `2F/10`, `10/10` presente, al menos 40 entradas.
 - `SpellBook` por `(code, lo)`: lanzar, describir y marcar `88/90` no tocan `88/10`; un JSON guardado de antes se lee igual; `(code, lo)` duplicado invalida el archivo.
 - `effectViewOf` con catálogo: entrada propia descrita gana; propia sin describir ⇒ catálogo; LO distinto ⇒ no mezcla; favorito siempre del libro.
 - `collection`: une catálogo + propios con nombre sin duplicar; orden.
