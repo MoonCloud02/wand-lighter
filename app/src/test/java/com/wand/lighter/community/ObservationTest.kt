@@ -43,9 +43,19 @@ class ObservationTest {
         assertNull(from(Spell(code = 1, name = "x")))
     }
 
-    @Test fun unnamedSpellIsNotShared() {
+    @Test fun unnamedSpellWithColorIsShared() {
+        val o = from(Spell(code = 1, lo = 2, name = null, observedColor = "green", lastCastMillis = 5L))!!
+        assertNull(o.name)
+        assertEquals("green", o.color)
+    }
+
+    @Test fun spellWithNothingToTellIsNotShared() {
         assertNull(from(cast(null)))
-        assertNull(from(cast("   ")))
+    }
+
+    @Test fun blankNameIsSentAsNull() {
+        val o = from(Spell(code = 1, lo = 2, name = " \u0007 ", vibrates = true, lastCastMillis = 5L))!!
+        assertNull(o.name)
     }
 
     @Test fun fromSpellUsesCodeAndLastLo() {

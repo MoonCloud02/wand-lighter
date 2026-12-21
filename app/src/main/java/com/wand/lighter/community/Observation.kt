@@ -57,7 +57,7 @@ data class Observation(
 
 private fun cleanText(s: String): String = s.filter { it >= ' ' || it == '\n' || it == '\t' }
 
-/** Null when the spell was never cast or has no name: only named, cast spells are shared. */
+/** Null when the spell was never cast or has nothing to tell (no name, note, color, pattern or vibration). */
 fun Observation.Companion.fromSpell(
     spell: Spell,
     installId: String,
@@ -67,9 +67,9 @@ fun Observation.Companion.fromSpell(
     id: String,
 ): Observation? {
     if (spell.lastCastMillis == null) return null
-    val name = spell.name?.let { cleanText(it).trim().take(60) }
-    if (name.isNullOrBlank()) return null
+    val name = spell.name?.let { cleanText(it).trim().take(60) }?.ifBlank { null }
     val note = spell.note?.let { cleanText(it).trim().take(500) }?.ifBlank { null }
+    if (name == null && note == null && spell.observedColor == null && spell.observedPattern == null && spell.vibrates == null) return null
     return Observation(
         id = id,
         installId = installId,

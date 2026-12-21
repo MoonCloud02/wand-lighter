@@ -121,17 +121,18 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     fun selectCode(code: Int, lo: Int) { update { it.select(code, lo) } }
     fun armSurprise() { update { it.copy(selectedCode = kotlin.random.Random.nextInt(256), selectedLo = 0x10, surprise = true, status = CastStatus.Ready) } }
     /** [select] is false from Detalle: annotating there must not change what Lanzar casts. */
-    fun describe(code: Int, lo: Int, name: String, note: String?, observedColor: String?, observedPattern: String?, vibrates: Boolean?, select: Boolean = true) {
+    fun describe(code: Int, lo: Int, name: String?, note: String?, observedColor: String?, observedPattern: String?, vibrates: Boolean?, select: Boolean = true) {
         update {
             it.copy(
                 book = it.book.describe(
                     code = code,
                     lo = lo,
-                    name = name.trim(),
+                    name = name?.trim()?.ifEmpty { null },
                     note = note?.trim()?.ifEmpty { null },
                     observedColor = observedColor,
                     observedPattern = observedPattern,
                     vibrates = vibrates,
+                    atMillis = System.currentTimeMillis(),
                 ),
             ).let { s -> if (select) s.select(code, lo) else s }
         }
