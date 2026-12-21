@@ -44,7 +44,7 @@ Hasta noviembre de 2026 no se encontró ningún proyecto público que controle e
 - Protocolo confirmado: GET_VERSION `00 04 04 05 02 02 13 03` (NTAG I2C plus 1k, clon) → READ E3 (AUTH0, ACCESS/AUTHLIM) → `1B` PWD (UID invertido XOR KEY `62 6A B7 C1`) → PACK → `A2 06 6E 00 00 11` + `A2 06 6E HI LO 11`.
 - **Invariantes de seguridad (no negociables):** solo se escribe la página 6; el diagnóstico solo lee; no se intenta contraseña si el chip no es el conocido o AUTHLIM ≠ 0; aviso visible del riesgo de inutilizar la varita.
 - Idiomas: **español + inglés**, siguiendo el idioma del teléfono.
-- Mapa comunitario: **servidor propio** (decidido 2026-11-28). Aún no existe. Abierto: hosting, identidad/cuentas, moderación, modelo de sincronización, uso sin conexión. Implica añadir el permiso de Internet.
+- Mapa comunitario: **servidor propio** (decidido 2026-11-28). Se sirve desde `wand.miguelluna.cloud` y Miguel revisa lo recibido antes de publicarlo en el catálogo. Abierto: identidad/cuentas, uso sin conexión. Requiere el permiso de Internet.
 - Vocabulario: efecto, toque, barrido, HI/LO, KEY, PWD, PACK, AUTHLIM, página 6.
 - Sin decidir: distribución (APK en GitHub vs Play Store).
 
@@ -65,7 +65,7 @@ Hasta noviembre de 2026 no se encontró ningún proyecto público que controle e
 2. **Simple primero, profundidad a pedido.** Un dueño casual nunca necesita ver hex; un investigador siempre puede llegar al byte crudo.
 3. **Cada toque enseña algo.** Todo toque puede convertirse en un efecto anotado, y todo efecto anotado puede llegar al mapa comunitario.
 4. **Estado honesto.** Se informa lo que respondió el chip, en lenguaje claro; nunca se declara éxito sin confirmación.
-5. **Privacidad por defecto, depuración a elección:** copias y exportaciones del registro del protocolo censuran UID, PWD_AUTH/PACK y respuestas READ por defecto. En modo avanzado, el usuario puede activar «Incluir datos sin censurar»; con esa opción, copiar, guardar o compartir incluye todos los bytes, incluidos UID, autenticación y lecturas. Compartir fuera del teléfono siempre requiere una acción explícita del usuario.
+5. **Privacidad por defecto, depuración a elección:** Las descripciones de efectos se comparten con el catálogo comunitario, de forma anónima, salvo que la persona lo desactive en Ajustes. Los registros del protocolo siguen sin salir del teléfono sin una acción explícita. Copias y exportaciones del registro del protocolo censuran UID, PWD_AUTH/PACK y respuestas READ por defecto. En modo avanzado, el usuario puede activar «Incluir datos sin censurar»; con esa opción, copiar, guardar o compartir incluye todos los bytes, incluidos UID, autenticación y lecturas. Compartir fuera del teléfono siempre requiere una acción explícita del usuario.
 
 ## Accessibility & Inclusion
 

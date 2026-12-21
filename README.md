@@ -50,6 +50,13 @@ el log: hay que agregar su GET_VERSION a `KNOWN_VERSIONS` en `WandProtocol.kt` t
 - Diagnóstico NFC de solo lectura y registro de comandos en modo avanzado.
 - Catálogo y Favoritos aparecen como secciones en preparación en esta versión alfa.
 
+## Privacidad y catálogo comunitario
+- Al describir un efecto (y con el envío activado, que es lo predeterminado) se manda una observación anónima: un id aleatorio de observación, un `installId` aleatorio (se regenera al reinstalar), un `wandId` aleatorio por varita, los bytes HI y LO del efecto, el color, patrón y vibración observados, el nombre y la nota que escribiste, la fecha (aaaa-mm-dd, sin hora), la versión de la app y el idioma.
+- Nunca se envía el UID, la contraseña (PWD) ni el PACK de la varita, ni nada derivado de ellos (ni siquiera un hash). Los registros del protocolo no salen del teléfono sin una acción explícita. Lanzar un efecto nunca usa la red.
+- El servidor es `https://wand.miguelluna.cloud`, detrás de Cloudflare, que como proveedor de red ve la IP de la conexión; el servidor no la guarda ni la registra. Las observaciones llegan a un buzón que Miguel revisa antes de publicar nada en el catálogo; la app descarga el catálogo publicado como máximo cada 12 horas.
+- En Ajustes puedes desactivar el envío (activado por defecto); al hacerlo se descarta lo que aún no se envió. «Borrar mis aportes enviados» pide al servidor borrar todo lo enviado desde esta instalación.
+- Los datos locales de esta función (id de instalación, ids de varita, cola y caché del catálogo) quedan fuera de las copias de seguridad de Android.
+
 ## Compilar
 Requiere el Android SDK (platforms;android-35) y **JDK 17 o más nuevo**. El proyecto usa
 Gradle 8.12, Android Gradle Plugin 8.8.0, Kotlin 2.1 y Jetpack Compose con Material 3.
