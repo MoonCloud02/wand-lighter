@@ -118,4 +118,12 @@
     <string name="cast_rejected_body">Nothing was written. Don\'t try random passwords: some chips lock up.</string>
     <string name="cast_action_settings">Open settings</string>
     <string name="cast_action_password">Check password</string>
+    <string name="effect_code_name">Code %1$s</string>
+    <string name="effect_undescribed">Not described yet</string>
+    <string name="effect_vibrates">Vibrates</string>
+    <string name="effect_no_vibration">No vibration observed</string>
+    <string name="effect_ack_seal">Responded · %1$s</string>
+    <string name="favorite_add">Save to favorites</string>
+    <string name="favorite_remove">Remove from favorites</string>
+    <string name="effect_selected">Selected</string>
 </resources>

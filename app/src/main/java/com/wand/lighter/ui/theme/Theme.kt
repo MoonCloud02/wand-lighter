@@ -16,19 +16,28 @@ private val NightScheme = darkColorScheme(
     background = WandColors.Fascia,
     surface = WandColors.Fascia,
     surfaceContainer = WandColors.Surface,
+    surfaceContainerLow = WandColors.Surface,
+    surfaceContainerHigh = WandColors.Raised,
+    surfaceContainerHighest = WandColors.Raised,
+    surfaceVariant = WandColors.Raised,
     onBackground = WandColors.Ivory,
     onSurface = WandColors.Ivory,
     onSurfaceVariant = WandColors.Muted,
-    primary = WandColors.Oxblood,
-    onPrimary = WandColors.Ivory,
+    primary = WandColors.Gilt,
+    onPrimary = WandColors.GiltText,
     secondary = WandColors.Gilt,
-    onSecondary = WandColors.Ink,
-    secondaryContainer = androidx.compose.ui.graphics.Color(0xFF2E4A3E),
-    onSecondaryContainer = androidx.compose.ui.graphics.Color(0xFFE2C46F),
-    outline = WandColors.Gilt,
+    onSecondary = WandColors.GiltText,
+    secondaryContainer = WandColors.Gilt.copy(alpha = 0.22f),
+    onSecondaryContainer = WandColors.Gilt,
+    outline = WandColors.Rule,
     outlineVariant = WandColors.Rule,
     tertiary = WandColors.Ivory,
     onTertiary = WandColors.Ink,
+    error = WandColors.Danger,
+    onError = WandColors.Ink,
+    inverseSurface = androidx.compose.ui.graphics.Color(0xFFEFE6F2),
+    inverseOnSurface = androidx.compose.ui.graphics.Color(0xFF2A2030),
+    inversePrimary = androidx.compose.ui.graphics.Color(0xFF6B4B14),
 )
 
 @Composable
@@ -40,7 +49,7 @@ fun WandTheme(content: @Composable () -> Unit) {
     )
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF0F2A22)
+@Preview(showBackground = true, backgroundColor = 0xFF261C31)
 @Composable
 private fun WandThemePreview() {
     WandTheme {

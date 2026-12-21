@@ -222,4 +222,12 @@
     <string name="cast_rejected_body">No se escribió nada. No pruebes contraseñas al azar: algunos chips se bloquean.</string>
     <string name="cast_action_settings">Ver ajustes</string>
     <string name="cast_action_password">Revisar contraseña</string>
+    <string name="effect_code_name">Código %1$s</string>
+    <string name="effect_undescribed">Sin describir todavía</string>
+    <string name="effect_vibrates">Vibra</string>
+    <string name="effect_no_vibration">Sin vibración observada</string>
+    <string name="effect_ack_seal">Respondió · %1$s</string>
+    <string name="favorite_add">Guardar en favoritos</string>
+    <string name="favorite_remove">Quitar de favoritos</string>
+    <string name="effect_selected">Elegido</string>
 </resources>

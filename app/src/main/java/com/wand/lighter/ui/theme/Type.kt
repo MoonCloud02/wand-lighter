@@ -49,4 +49,11 @@ object WandType {
         fontSize = 17.sp,
         letterSpacing = 0.06.em,
     )
+
+    fun display(sizeSp: Int) = TextStyle(
+        fontFamily = Bodoni,
+        fontWeight = FontWeight.Medium,
+        fontSize = sizeSp.sp,
+        lineHeight = (sizeSp * 1.1f).sp,
+    )
 }
