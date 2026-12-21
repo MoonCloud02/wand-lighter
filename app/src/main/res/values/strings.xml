@@ -357,4 +357,25 @@
     <string name="fr_hold_3">Still until the app responds</string>
     <string name="fr_hold_3_hint">About a second. Then watch for light and vibration.</string>
     <string name="fr_finish">Choose my first effect</string>
+    <string name="update_notice_title">New version available</string>
+    <string name="update_notice_body">%1$s · Update in Settings</string>
+    <string name="update_notice_hide">Hide until the next version</string>
+    <string name="update_card_title">New version · %1$s</string>
+    <string name="update_card_body">You have %1$s · %2$d MB from GitHub</string>
+    <string name="update_now">Update</string>
+    <string name="update_notes">What\'s new</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_verifying">Checking that it is the official version…</string>
+    <string name="update_ready">Downloaded and checked. Android will ask you to confirm the install.</string>
+    <string name="update_install">Install</string>
+    <string name="update_net_error">Couldn\'t download. Check your connection and try again.</string>
+    <string name="update_mismatch">The file doesn\'t match the published version, so it wasn\'t installed. Your app is unchanged.</string>
+    <string name="update_view_release">See the release on GitHub</string>
+    <string name="update_perm_title">Allow the update to install</string>
+    <string name="update_perm_body">Android asks for this permission once so Wand Lighter can install its own versions.</string>
+    <string name="update_perm_steps">On the screen that opens, turn on “Allow from this source” and come back here. The download carries on by itself.</string>
+    <string name="update_perm_open">Open Android settings</string>
+    <string name="update_perm_later">Not now</string>
+    <string name="about_new">Version %1$s · a new one is out</string>
+    <string name="about_current">Version %1$s · up to date</string>
 </resources>

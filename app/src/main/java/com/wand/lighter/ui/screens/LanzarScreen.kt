@@ -16,6 +16,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Coffee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyRow
@@ -34,6 +36,7 @@ import com.wand.lighter.Links
 import com.wand.lighter.R
 import com.wand.lighter.ui.isSelected
 import com.wand.lighter.ui.WandUiState
+import com.wand.lighter.ui.showUpdateNotice
 import com.wand.lighter.ui.theme.WandColors
 import com.wand.lighter.ui.theme.WandType
 
@@ -48,6 +51,7 @@ fun LanzarScreen(
     onDescribe: (Int, Int) -> Unit,
     onOpenNotebook: () -> Unit,
     onToggleFavorite: (Int, Int) -> Unit,
+    onHideUpdateNotice: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var choose by remember { mutableStateOf(false) }
@@ -70,6 +74,26 @@ fun LanzarScreen(
                 Text(stringResource(R.string.app_name), style = WandType.display(22), color = WandColors.Ivory, modifier = Modifier.weight(1f))
                 IconButton(onClick = onSettings) {
                     Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings), tint = WandColors.Ivory)
+                }
+            }
+            state.update.offer?.takeIf { state.showUpdateNotice }?.let { offer ->
+                Row(
+                    Modifier.fillMaxWidth().padding(bottom = 10.dp).heightIn(min = 56.dp)
+                        .border(1.dp, WandColors.Rule, RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable(onClick = onSettings)
+                        .padding(start = 14.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Icon(Icons.Rounded.FileDownload, contentDescription = null, tint = WandColors.Gilt, modifier = Modifier.size(22.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.update_notice_title), color = WandColors.Ivory, fontWeight = FontWeight.Medium)
+                        Text(stringResource(R.string.update_notice_body, offer.versionName), color = WandColors.Muted, fontSize = 13.sp)
+                    }
+                    IconButton(onClick = onHideUpdateNotice, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.update_notice_hide), tint = WandColors.Ivory)
+                    }
                 }
             }
             if (presentation.kind == CastKind.ERROR) {
