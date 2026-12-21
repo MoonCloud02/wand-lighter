@@ -4,6 +4,7 @@ import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SpellBookTest {
@@ -144,5 +145,29 @@ class SpellBookTest {
         val spell = SpellBookJson.decode(json, seed()).spells.getValue(42)
         assertEquals("Luz", spell.name)
         assertFalse(spell.favorite)
+    }
+
+    @Test fun recordCastStoresWandIdAndKeepsOldOneWhenNull() {
+        val b = seed().recordCast(0x3D, 0x10, 1, "w1")
+        assertEquals("w1", b.spells.getValue(0x3D).lastWandId)
+        assertEquals("w1", b.recordCast(0x3D, 0x10, 2).spells.getValue(0x3D).lastWandId)
+        assertEquals("w2", b.recordCast(0x3D, 0x10, 3, "w2").spells.getValue(0x3D).lastWandId)
+    }
+
+    @Test fun describeKeepsLastWandId() {
+        val b = seed().recordCast(0x3D, 0x10, 1, "w1").describe(0x3D, "Destello", null)
+        assertEquals("w1", b.spells.getValue(0x3D).lastWandId)
+    }
+
+    @Test fun jsonRoundTripKeepsLastWandIdAndOldJsonDecodesAsNull() {
+        val b = seed().recordCast(0x3D, 0x10, 1, "w1")
+        assertEquals(b, SpellBookJson.decode(SpellBookJson.encode(b), SpellBook(emptyMap())))
+        val old = """{"spells":[{"code":61,"lo":16,"name":null,"note":null,"lastCastMillis":1}]}"""
+        assertNull(SpellBookJson.decode(old, SpellBook(emptyMap())).spells.getValue(61).lastWandId)
+        val bad = """{"spells":[{"code":61,"lo":16,"name":null,"note":null,"lastCastMillis":1,"lastWandId":5}]}"""
+        val decoded = SpellBookJson.decode(bad, SpellBook(emptyMap()))
+        assertNull(decoded.spells.getValue(61).lastWandId)
+        assertEquals(1L, decoded.spells.getValue(61).lastCastMillis)
+        assertFalse(SpellBookJson.encode(b, includeWandIds = false).contains("lastWandId"))
     }
 }

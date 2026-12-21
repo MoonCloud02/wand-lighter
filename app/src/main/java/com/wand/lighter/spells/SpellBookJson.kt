@@ -5,7 +5,7 @@ import org.json.JSONObject
 
 /** Compact local persistence format. Unknown or malformed data is discarded as a whole. */
 object SpellBookJson {
-    fun encode(book: SpellBook): String {
+    fun encode(book: SpellBook, includeWandIds: Boolean = true): String {
         val root = JSONObject()
         val rows = JSONArray()
         book.spells.toSortedMap().values.forEach { spell ->
@@ -19,6 +19,7 @@ object SpellBookJson {
                 putNullable("observedPattern", spell.observedPattern)
                 putNullable("vibrates", spell.vibrates)
                 put("favorite", spell.favorite)
+                if (includeWandIds) putNullable("lastWandId", spell.lastWandId)
             })
         }
         root.put("spells", rows)
@@ -43,7 +44,8 @@ object SpellBookJson {
                 val vibrates = if (row.has("vibrates")) row.nullableBoolean("vibrates") else null
                 // A malformed favorite is dropped on its own instead of discarding the whole book.
                 val favorite = row.opt("favorite") as? Boolean ?: false
-                require(decoded.put(code, Spell(code, lo, name, note, lastCast, observedColor, observedPattern, vibrates, favorite)) == null)
+                val lastWandId = row.opt("lastWandId") as? String
+                require(decoded.put(code, Spell(code, lo, name, note, lastCast, observedColor, observedPattern, vibrates, favorite, lastWandId)) == null)
             }
             SpellBook(decoded)
         } catch (_: Exception) {

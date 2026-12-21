@@ -90,4 +90,9 @@ class WandUiStateTest {
         val blocked = state().copy(status = CastStatus.Blocked(BlockReason.NO_CONFIG, ""))
         assertEquals(blocked.status, blocked.select(0x2A, 0x10).status)
     }
+
+    @Test fun afterCastSentPassesWandIdToBook() {
+        val result = state().afterCast(sent(), 0x3D, listOf(LogEntry(1, "write", "A2 06", "0A")), wandId = "w1")
+        assertEquals("w1", result.book.spells.getValue(0x3D).lastWandId)
+    }
 }

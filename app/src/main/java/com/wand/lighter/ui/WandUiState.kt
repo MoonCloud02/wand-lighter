@@ -51,7 +51,7 @@ data class WandUiState(
         return copy(selectedCode = c, selectedLo = l, surprise = false, status = if (changed && effectStatus) CastStatus.Ready else status)
     }
 
-    fun afterCast(outcome: CastOutcome, castCode: Int, entries: List<LogEntry>, tagLost: Boolean = false): WandUiState {
+    fun afterCast(outcome: CastOutcome, castCode: Int, entries: List<LogEntry>, tagLost: Boolean = false, wandId: String? = null): WandUiState {
         val newLog = (log + entries).takeLast(MAX_LOG_ENTRIES)
         // Un fallo posterior de lectura no revoca el ACK ya recibido de la escritura.
         if (tagLost && !(outcome is CastOutcome.Sent && outcome.confirmed)) {
@@ -60,7 +60,7 @@ data class WandUiState(
         return when (outcome) {
             is CastOutcome.Sent -> {
                 val at = entries.lastOrNull()?.atMillis ?: System.currentTimeMillis()
-                val updatedBook = book.recordCast(castCode, outcome.lo, at)
+                val updatedBook = book.recordCast(castCode, outcome.lo, at, wandId)
                 copy(
                     book = updatedBook,
                     selectedCode = if (surprise) castCode else selectedCode,

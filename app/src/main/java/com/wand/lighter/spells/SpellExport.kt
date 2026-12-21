@@ -15,13 +15,13 @@ object SpellExport {
         ExportFormat.JSON -> spellBookJson(book)
     }
 
-    /** Encodes the effect book using the same stable fields as local persistence. */
-    fun spellBookJson(book: SpellBook): String = SpellBookJson.encode(book)
+    /** Encodes the effect book using the same stable fields as local persistence, minus the private wand ids. */
+    fun spellBookJson(book: SpellBook): String = SpellBookJson.encode(book, includeWandIds = false)
 
     fun spellBookCsv(book: SpellBook): String = buildString {
         appendCsvRow(listOf("code", "lo", "name", "note", "lastCastMillis", "observedColor", "observedPattern", "vibrates"))
         // A code that is only a favorite has nothing observed to export.
-        book.spells.toSortedMap().values.filter { it != Spell(code = it.code, lo = it.lo, favorite = it.favorite) }.forEach { spell ->
+        book.spells.toSortedMap().values.filter { it.copy(lastWandId = null) != Spell(code = it.code, lo = it.lo, favorite = it.favorite) }.forEach { spell ->
             appendCsvRow(
                 listOf(
                     hexByte(spell.code),

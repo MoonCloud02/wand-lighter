@@ -12,6 +12,7 @@ data class Spell(
     val observedPattern: String? = null,
     val vibrates: Boolean? = null,
     val favorite: Boolean = false,
+    val lastWandId: String? = null,
 ) {
     init {
         require(observedColor == null || observedColor in SpellMetadata.colorIds) { "Unknown observed color ID" }
@@ -27,7 +28,7 @@ object SpellMetadata {
 }
 
 data class SpellBook(val spells: Map<Int, Spell>) {
-    fun recordCast(code: Int, lo: Int, atMillis: Long): SpellBook {
+    fun recordCast(code: Int, lo: Int, atMillis: Long, wandId: String? = null): SpellBook {
         require(code in 0..0xFF) { "Spell code must be a byte" }
         require(lo in 0..0xFF) { "Spell LO must be a byte" }
         val old = spells[code]
@@ -41,6 +42,7 @@ data class SpellBook(val spells: Map<Int, Spell>) {
             observedPattern = old?.observedPattern,
             vibrates = old?.vibrates,
             favorite = old?.favorite ?: false,
+            lastWandId = wandId ?: old?.lastWandId,
         )))
     }
 
@@ -64,6 +66,7 @@ data class SpellBook(val spells: Map<Int, Spell>) {
             observedPattern = observedPattern,
             vibrates = vibrates,
             favorite = old?.favorite ?: false,
+            lastWandId = old?.lastWandId,
         )))
     }
 

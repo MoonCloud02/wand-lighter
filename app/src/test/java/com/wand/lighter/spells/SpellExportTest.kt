@@ -138,4 +138,12 @@ class SpellExportTest {
         val csv = SpellExport.spellBookCsv(SpellBook(emptyMap()).toggleFavorite(0x2A, 0x10))
         assertEquals(1, csv.trim().lines().size)
     }
+
+    @Test fun exportedBookNeverContainsLastWandId() {
+        val book = SpellBook(mapOf(1 to Spell(code = 1, name = "x", lastCastMillis = 1L, lastWandId = "secret-wand")))
+        val json = SpellExport.effects(book, ExportFormat.JSON)
+        assertFalse(json.contains("lastWandId"))
+        assertFalse(json.contains("secret-wand"))
+        assertFalse(SpellExport.effects(book, ExportFormat.CSV).contains("secret-wand"))
+    }
 }
