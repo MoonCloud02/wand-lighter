@@ -1,6 +1,6 @@
 # Grimorio · Parte 2 — Colección (Catálogo, Detalle, Favoritos)
 
-**Fecha:** 2026-12-20 · **Rama:** `feat/grimorio-coleccion`, que se rehace desde `master` **después** de fusionar `feat/community-contributions` (decisión de Miguel: esperar a esa rama, que toca los mismos archivos).
+**Fecha:** 2026-12-20 · **Rama:** `feat/grimorio-coleccion`, desde `master` d8d237a (ya incluye `feat/community-contributions`).
 **Referencia visual:** lienzo «Wand Lighter · Grimorio contemporáneo» (artefacto `89067adc-f6e9-45ca-b592-96475efd8b15`), artboards `Catalogo.dc.html`, `Detalle.dc.html`, `Favoritos.dc.html`. Parte 1: `docs/superpowers/specs/2026-12-20-grimorio-parte1-lanzar-design.md` (tema y piezas en `ui/grimorio/`).
 
 ## Por qué
@@ -15,7 +15,7 @@ Miguel eligió la barra del lienzo: **Lanzar · Colección · Cuaderno**. Hoy la
 
 ## No objetivos
 - Cuaderno: parte 4. La pestaña existe y muestra «Próximamente». «Por describir» sigue en Lanzar.
-- Comunidad (marca «Comunidad · N varitas», descarga del catálogo, envío): parte 6.
+- De la interfaz de comunidad (Task 6 del plan `2026-12-20-community-contributions-app.md`, repartida por decisión de Miguel), esta parte solo trae lo que vive en Colección: la marca «Comunidad · N varitas» y los efectos que solo publicó la comunidad (entran solos por la unión de catálogos). El aviso, el interruptor, el botón de borrar y las etiquetas de envío van en las partes 3 y 4.
 - «Evidencia: Confirmado N veces» e historial de notas con fecha (el lienzo los muestra): no hay datos hasta la parte 6. El lienzo queda como objetivo final; no se edita.
 - Cambiar no gana un grupo «Catálogo»: Colección es el sitio para explorar.
 
@@ -81,7 +81,8 @@ Lanzar (varita) · Colección (libro abierto) · Cuaderno (cuaderno). Cuaderno m
   - Contador: «N efectos observados» sin filtros; «N de M efectos» con filtros.
   - Filas `EffectRow` (miniatura de trazos, nombre, «color · patrón · vibración»), corazón relleno si es favorito. Tocar abre Detalle.
   - Vacío por filtros: «Nada por aquí.» + «Ningún efecto observado coincide. Quita un filtro o prueba otra palabra.» + botón «Quitar filtros».
-  - Nota al pie: «Observado en una sola varita. Nombres propuestos; tu varita puede comportarse distinto.»
+  - Bajo el subtítulo de la fila, `CommunityBadge` (píldora de contorno latón con icono de personas y el plural `community_badge`: «Comunidad · %d varita(s)») cuando `communityBadgeFor(code, lo)` no es null.
+  - Nota al pie: si alguna entrada lleva marca, «La marca Comunidad indica que lo revisamos a partir de lo que describieron varias varitas. Los demás vienen de una sola varita; la tuya puede comportarse distinto.»; si no, «Observado en una sola varita. Nombres propuestos; tu varita puede comportarse distinto.»
   - Búsqueda y filtros viven mientras la pestaña está abierta (no se guardan).
 - **Favoritos:**
   - «Guardados en este teléfono. Tócalo para lanzarlo.»
@@ -100,6 +101,7 @@ Pantalla completa sobre Colección (sin barra inferior), con botón atrás del s
 - Pie: «Anotar» (abre la hoja Describir actual para ese código) y «Usar este efecto» (selecciona `(code, lo)` y va a Lanzar).
   - Describir **no se rellena** con los datos del catálogo: se anota lo que hizo tu varita, no lo esperado (principio de verdad). Si ya tienes entrada, se rellena con la tuya, como hoy.
   - La entrada se guarda con el `(code, lo)` de la fila.
+- Si tiene marca de comunidad, `CommunityBadge` junto a los datos.
 - Nota final: «Nombre propuesto, basado en lo observado en una varita. La luz animada es una guía de color y ritmo, no una reproducción exacta del hardware.» Solo si los datos vienen del catálogo.
 
 ## Lanzar y Cambiar
