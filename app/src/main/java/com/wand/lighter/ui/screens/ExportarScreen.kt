@@ -51,18 +51,18 @@ fun ExportarScreen(state: WandUiState, initialKind: ExportKind, onBack: () -> Un
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    var pending by remember { mutableStateOf("") }
     val saved = stringResource(R.string.export_saved)
     val failed = stringResource(R.string.export_failed)
     val shareFailed = stringResource(R.string.share_failed)
     val csvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri != null) writeExport(uri, pending, context, scope, snackbar, saved, failed)
+        // The current content, not one captured at launch: the activity may be recreated while the picker is open.
+        if (uri != null) content?.let { writeExport(uri, it, context, scope, snackbar, saved, failed) } ?: scope.launch { snackbar.showSnackbar(failed) }
     }
     val jsonLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) writeExport(uri, pending, context, scope, snackbar, saved, failed)
+        // The current content, not one captured at launch: the activity may be recreated while the picker is open.
+        if (uri != null) content?.let { writeExport(uri, it, context, scope, snackbar, saved, failed) } ?: scope.launch { snackbar.showSnackbar(failed) }
     }
-    fun save(text: String) {
-        pending = text
+    fun save() {
         (if (format == ExportFormat.CSV) csvLauncher else jsonLauncher).launch(fileName)
     }
     fun share(text: String) {
@@ -91,7 +91,7 @@ fun ExportarScreen(state: WandUiState, initialKind: ExportKind, onBack: () -> Un
                 FieldLabel(stringResource(R.string.export_what))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ChoiceChip(stringResource(R.string.export_kind_notes), kind == ExportKind.NOTES) { kind = ExportKind.NOTES }
-                    ChoiceChip(stringResource(R.string.export_kind_log), kind == ExportKind.LOG) { kind = ExportKind.LOG }
+                    if (state.advanced) ChoiceChip(stringResource(R.string.export_kind_log), kind == ExportKind.LOG) { kind = ExportKind.LOG }
                 }
                 FieldLabel(stringResource(R.string.export_format))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -143,7 +143,7 @@ fun ExportarScreen(state: WandUiState, initialKind: ExportKind, onBack: () -> Un
             }
             HorizontalDivider(color = WandColors.Rule)
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = { content?.let(::save) }, enabled = content != null, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                OutlinedButton(onClick = ::save, enabled = content != null, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                     Text(stringResource(R.string.export_save))
                 }
                 Button(onClick = { content?.let(::share) }, enabled = content != null, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
