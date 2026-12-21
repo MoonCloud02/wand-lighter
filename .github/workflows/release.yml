@@ -27,6 +27,29 @@ jobs:
             exit 1
           fi
 
+      - name: Check versionCode goes up
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          code=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' app/build.gradle)
+          # Newest other non-draft release; a rerun of this tag must not compare against itself.
+          prev=$(gh release list --exclude-drafts --limit 20 --json tagName --jq '.[].tagName' | grep -vxF "$GITHUB_REF_NAME" | head -n1 || true)
+          if [ -z "$prev" ]; then
+            echo "No earlier release, nothing to compare"
+            exit 0
+          fi
+          if ! gh release download "$prev" --pattern latest.json --output prev.json 2>/dev/null; then
+            echo "$prev has no latest.json, nothing to compare"
+            exit 0
+          fi
+          prev_code=$(jq -r .versionCode prev.json)
+          rm prev.json
+          if [ "$code" -le "$prev_code" ]; then
+            echo "::error::versionCode $code must be higher than $prev_code from $prev, or installed apps will not update"
+            exit 1
+          fi
+
       - name: Restore the signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -45,11 +68,25 @@ jobs:
           WAND_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew testDebugUnitTest assembleRelease
 
-      - name: Name the APK
-        run: cp app/build/outputs/apk/release/app-release.apk "WandLighter-$GITHUB_REF_NAME.apk"
+      - name: Name the APK and write latest.json
+        run: |
+          apk="WandLighter-$GITHUB_REF_NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          # Read by wand-server's GET /v1/app/latest; the app checks size, sha256 and signature before installing.
+          jq -n \
+            --argjson versionCode "$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' app/build.gradle)" \
+            --arg versionName "${GITHUB_REF_NAME#v}" \
+            --arg apkUrl "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$apk" \
+            --arg sha256 "$(sha256sum "$apk" | cut -d' ' -f1)" \
+            --argjson size "$(stat -c%s "$apk")" \
+            --arg notesUrl "https://github.com/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME" \
+            '$ARGS.named' > latest.json
+          cat latest.json
 
       - uses: softprops/action-gh-release@v3
         with:
-          files: WandLighter-${{ github.ref_name }}.apk
+          files: |
+            WandLighter-${{ github.ref_name }}.apk
+            latest.json
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-') }}
