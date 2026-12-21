@@ -174,7 +174,7 @@ fun DescribirScreen(
                     Icon(if (shares) Icons.Rounded.Groups else Icons.Rounded.Lock, contentDescription = null, tint = WandColors.Muted, modifier = Modifier.size(16.dp))
                     Text(
                         stringResource(if (shares) R.string.describir_share_on else R.string.describir_share_off),
-                        color = WandColors.Muted, fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp),
+                        color = WandColors.Muted, fontSize = 12.sp, modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp),
                     )
                     TextButton(onClick = onSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.change), color = WandColors.Gilt) }
                 }
