@@ -89,4 +89,3 @@ jobs:
             WandLighter-${{ github.ref_name }}.apk
             latest.json
           generate_release_notes: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
