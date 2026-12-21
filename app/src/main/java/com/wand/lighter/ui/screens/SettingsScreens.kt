@@ -219,7 +219,7 @@ fun AjustesScreen(
     }
 
     if (languageOpen) {
-        ModalBottomSheet(onDismissRequest = { languageOpen = false }, containerColor = WandColors.Surface, contentColor = WandColors.Ivory) {
+        ModalBottomSheet(onDismissRequest = { languageOpen = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = WandColors.Surface, contentColor = WandColors.Ivory) {
             Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
                 Text(stringResource(R.string.language_sheet_title), style = WandType.display(22))
                 Text(stringResource(R.string.language_sheet_body), color = WandColors.Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp, bottom = 10.dp))
@@ -246,7 +246,7 @@ fun AjustesScreen(
     }
 
     if (confirmErase) {
-        ModalBottomSheet(onDismissRequest = { confirmErase = false }, containerColor = WandColors.Surface, contentColor = WandColors.Ivory) {
+        ModalBottomSheet(onDismissRequest = { confirmErase = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = WandColors.Surface, contentColor = WandColors.Ivory) {
             Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.erase_confirm_title), style = WandType.display(22))
                 Text(stringResource(R.string.erase_confirm_body_one), color = WandColors.Muted)

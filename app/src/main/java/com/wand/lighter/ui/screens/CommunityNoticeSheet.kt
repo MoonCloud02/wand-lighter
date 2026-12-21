@@ -25,7 +25,7 @@ import com.wand.lighter.ui.theme.WandType
 @Composable
 fun CommunityNoticeSheet(onAnswer: (share: Boolean) -> Unit, onDismiss: () -> Unit) {
     val animate = rememberAnimationsEnabled()
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = WandColors.Surface, contentColor = WandColors.Ivory) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = WandColors.Surface, contentColor = WandColors.Ivory) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
             Row(Modifier.padding(top = 4.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 LedStrokes(Color(0xFFF2D36B), LedMode.SEQUENCE, 56.dp, animate)

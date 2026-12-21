@@ -37,6 +37,7 @@ fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int)
     val context = LocalContext.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = com.wand.lighter.ui.theme.WandColors.Surface,
         contentColor = com.wand.lighter.ui.theme.WandColors.Ivory,
     ) {
