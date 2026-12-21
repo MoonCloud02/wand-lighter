@@ -1,6 +1,5 @@
 package com.wand.lighter.community
 
-import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONArray
@@ -27,28 +26,29 @@ class HttpCommunityApi(private val baseUrl: String = "https://wand.miguelluna.cl
 
     override fun submit(o: Observation): SubmitResult = try {
         submitResultFor(post("/v1/observations", submitBody(o)))
-    } catch (_: IOException) {
+    } catch (_: Exception) {
         SubmitResult.RetryLater
     }
 
     override fun forget(installId: String): Boolean = try {
         forgetResultFor(post("/v1/observations/delete", JSONObject().put("installId", installId).toString()))
-    } catch (_: IOException) {
+    } catch (_: Exception) {
         false
     }
 
     override fun fetchCatalog(etag: String?): CatalogFetch {
-        val c = open("/v1/catalog")
+        var c: HttpURLConnection? = null
         return try {
+            c = open("/v1/catalog")
             c.requestMethod = "GET"
             if (etag != null) c.setRequestProperty("If-None-Match", etag)
             val code = c.responseCode
             val body = if (code == 200) c.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8) else ""
             catalogResultFor(code, body, c.getHeaderField("ETag"))
-        } catch (_: IOException) {
+        } catch (_: Exception) {
             CatalogFetch.Failed
         } finally {
-            c.disconnect()
+            c?.disconnect()
         }
     }
 

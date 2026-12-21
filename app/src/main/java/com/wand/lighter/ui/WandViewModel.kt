@@ -22,6 +22,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -170,10 +171,17 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     fun eraseMyContributions() {
         update { it.copy(erase = EraseState.Working) }
         viewModelScope.launch {
-            val ok = withContext(Dispatchers.IO) { community.api.forget(community.ids.installId()) }
-            if (ok) {
-                community.store.forgetAll()
-                Community.cancelSend(getApplication())
+            val ok = try {
+                val forgotten = withContext(Dispatchers.IO) { community.api.forget(community.ids.installId()) }
+                if (forgotten) {
+                    community.store.forgetAll()
+                    Community.cancelSend(getApplication())
+                }
+                forgotten
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                false
             }
             _state.value = _state.value.copy(erase = if (ok) EraseState.Done else EraseState.Failed)
         }

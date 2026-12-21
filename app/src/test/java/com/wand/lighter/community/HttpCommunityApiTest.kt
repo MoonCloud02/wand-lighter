@@ -29,6 +29,18 @@ class HttpCommunityApiTest {
         assertEquals(CatalogFetch.Failed, catalogResultFor(404, "", null))
     }
 
+    @Test fun nonIoFailureIsTreatedAsNetworkFailure() {
+        // file: URLs open a non-HTTP connection, so the cast in open() throws ClassCastException.
+        val api = HttpCommunityApi("file:///wand-lighter-no-such-host")
+        val o = Observation(
+            id = "a", installId = "i", wandId = null, hi = 1, lo = 2, color = null, pattern = null,
+            vibrates = null, name = "n", note = null, observedOn = "2026-12-20", appVersion = "1", locale = "es",
+        )
+        assertEquals(SubmitResult.RetryLater, api.submit(o))
+        assertEquals(false, api.forget("i"))
+        assertEquals(CatalogFetch.Failed, api.fetchCatalog(null))
+    }
+
     @Test fun submitBodyWrapsObservationInArray() {
         val o = Observation(
             id = "a", installId = "i", wandId = null, hi = 1, lo = 2, color = null, pattern = null,
