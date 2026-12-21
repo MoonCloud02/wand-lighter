@@ -1,6 +1,6 @@
 # Grimorio · Parte 2 — Colección (Catálogo, Detalle, Favoritos)
 
-**Fecha:** 2026-12-20 · **Rama:** `feat/grimorio-coleccion` (desde `master` b8115be)
+**Fecha:** 2026-12-20 · **Rama:** `feat/grimorio-coleccion`, que se rehace desde `master` **después** de fusionar `feat/community-contributions` (decisión de Miguel: esperar a esa rama, que toca los mismos archivos).
 **Referencia visual:** lienzo «Wand Lighter · Grimorio contemporáneo» (artefacto `89067adc-f6e9-45ca-b592-96475efd8b15`), artboards `Catalogo.dc.html`, `Detalle.dc.html`, `Favoritos.dc.html`. Parte 1: `docs/superpowers/specs/2026-12-20-grimorio-parte1-lanzar-design.md` (tema y piezas en `ui/grimorio/`).
 
 ## Por qué
@@ -47,8 +47,10 @@ Miguel eligió la barra del lienzo: **Lanzar · Colección · Cuaderno**. Hoy la
   - **Patrón:** secuencia → `sequence`; continuo → `steady`; pulsos → `pulse`; parpadeo → `blink`; pulsos asincrónicos, rebote, mezcla de secuencia y pulsos, «extraño» → `other`.
   - **Vibración:** «No» → false; cualquier vibración → true; «Pendiente confirmar» / «Sin confirmar» → null.
   - `wandCount`: 1 (no se muestra en esta parte).
-- Lectura: `CatalogJson.decode(text): List<CatalogEffect>` en `spells/`. Una entrada mal formada (campos que faltan, color o patrón desconocidos, `hi`/`lo` fuera de byte) se ignora sola; JSON ilegible ⇒ lista vacía. Si dos entradas tienen el mismo `(hi, lo)`, gana la primera.
-- Carga: el ViewModel lee el asset una vez al iniciar y lo pone en el estado (`WandUiState.catalog`, lista inmutable). La parte 6 reemplazará esa lista con el catálogo descargado.
+- **Un solo catálogo en el estado** (acordado con la sesión de comunidad): no se crea un tipo nuevo. Se usa `CommunityCatalog` / `CommunityEffect` / `CommunityCatalogJson.parse` de `com.wand.lighter.community` y el campo existente `WandUiState.communityCatalog`. Al iniciar: `cache.load() ?: CommunityCatalogJson.parse(asset)`; cuando la app descarga el catálogo del servidor, ese reemplaza al incluido.
+  - Límites del lector existente que el archivo debe cumplir: `name` no vacío y ≤ 60 caracteres, `description` ≤ 500, `wandCount` ≥ 0. Entradas mal formadas se ignoran solas.
+  - La marca «Comunidad · N varitas» (`communityBadgeFor`) **no** debe salir para entradas del archivo incluido: son de una sola varita. Pendiente de confirmar con la sesión de comunidad cómo se distingue (p. ej. `wandCount` 0 en el archivo incluido, o saber si el catálogo vino del servidor).
+- Estados de envío: usar `WandUiState.shareStatusFor(code, lo)` (la rama de comunidad los pasa a `(hi, lo)`).
 
 ## Cómo se combina con tu libro
 **El libro pasa a guardar cada efecto por `(HI, LO)`** (decisión de Miguel: el LO cambia el efecto, y la comunidad mapeará combinaciones que nadie ha probado). Esto revierte el «no se reestructura» del diseño de comunidad; el envío sigue siendo `hi = code`, `lo = lo`.
@@ -56,6 +58,7 @@ Miguel eligió la barra del lienzo: **Lanzar · Colección · Cuaderno**. Hoy la
 - Datos guardados: cada fila del JSON ya trae `code` y `lo`, y hoy no puede haber dos con el mismo código, así que se leen sin migración. Dos filas con el mismo `(code, lo)` siguen invalidando el archivo, como hoy con el mismo código.
 - `WandUiState` ya selecciona `(selectedCode, selectedLo)`; «Repetir», «Por describir» y Cambiar listan parejas.
 - La semilla inicial sigue siendo `10/10`.
+- Al cambiar la clave se respetan los campos de la rama de comunidad: `Spell.lastWandId`, `wandId` en `recordCast`/`afterCast`, `SpellBookJson.encode(book, includeWandIds)` y `Observation.fromSpell` en `WandViewModel.describe` (que pasa a buscar por `(code, lo)`).
 
 `effectViewOf(book, catalog, code, lo)` (amplía la de la parte 1):
 1. Si tu libro tiene `(code, lo)` y lo describiste (nombre, color o patrón) ⇒ todo sale de tu entrada.
@@ -103,8 +106,7 @@ Pantalla completa sobre Colección (sin barra inferior), con botón atrás del s
 Pasan a usar `effectViewOf(book, catalog, …)`; nada más cambia. Ejemplo: elegir «Pulsos de atardecer» en Colección ⇒ Lanzar muestra ese nombre y sus trazos naranja en pulsos. «Por describir» sigue listando lo lanzado sin nombre propio, aunque esté en el catálogo: pide lo que hizo **tu** varita.
 
 ## Pruebas
-- `CatalogJson`: decodifica el ejemplo; entrada mal formada ignorada sin perder las demás; JSON ilegible ⇒ vacío; `(hi, lo)` duplicado ⇒ gana la primera.
-- El asset real: se lee desde `src/main/assets/catalog.json`, todas las entradas válidas, ninguna de `27/10` ni `2F/10`, `10/10` presente, al menos 40 entradas.
+- El asset real, leído con `CommunityCatalogJson.parse` desde `src/main/assets/catalog.json`, todas las entradas válidas, ninguna de `27/10` ni `2F/10`, `10/10` presente, al menos 40 entradas.
 - `SpellBook` por `(code, lo)`: lanzar, describir y marcar `88/90` no tocan `88/10`; un JSON guardado de antes se lee igual; `(code, lo)` duplicado invalida el archivo.
 - `effectViewOf` con catálogo: entrada propia descrita gana; propia sin describir ⇒ catálogo; LO distinto ⇒ no mezcla; favorito siempre del libro.
 - `collection`: une catálogo + propios con nombre sin duplicar; orden.
