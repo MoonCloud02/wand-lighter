@@ -76,7 +76,7 @@ Barra superior con atrás y «Ajustes» (Bodoni). Filas como en `P3Ajustes`: ico
 Barra con atrás y «Laboratorio». Texto: «Un código, un toque, una observación. Ajusta los bytes o elige los campos: cada cambio actualiza lo otro.»
 
 - **Qué código edita:** la selección de Lanzar (`selectedCode`, `selectedLo`). Cada cambio llama `selectCode(hi, lo)`, así el siguiente toque con la varita lanza ese código desde cualquier pantalla (como hoy).
-- **Bytes:** dos tarjetas HI y LO con el valor en hex grande y botones − y + (paso de 1, con vuelta 00↔FF). Se reutilizan los `ByteStepButtons` que hoy viven en `SpellDialogs.kt`, movidos a donde los use el Laboratorio, **con la navegación al mismo color en HI tal como hoy** (decisión del autor del diseño: es una función existente que Miguel pidió; el lienzo no la dibuja).
+- **Bytes:** dos tarjetas HI y LO con el valor en hex grande y botones − y + (paso de 1, topes en 00 y FF como hoy). Se reutilizan los `ByteStepButtons` que hoy viven en `SpellDialogs.kt`, movidos a donde los use el Laboratorio, **con la navegación al mismo color en HI tal como hoy** (decisión del autor del diseño: es una función existente que Miguel pidió; el lienzo no la dibuja).
 - **Bits:** franja de 16 bits del código, agrupados y coloreados por campo: TIPO (15–14), VIB (13–12), B (11), COLOR (10–7), DURACIÓN (6–3), 000 (2–0). Solo lectura.
 - **Tarjeta de lo conocido** (con `effectViewOf(book, code, lo, catalog)`):
   - Si lo describiste: tu nombre en verde y «En tu cuaderno: {tu nota}» (o solo el nombre si no hay nota), trazos de tu efecto.
