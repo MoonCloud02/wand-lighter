@@ -4,15 +4,27 @@ import android.app.Application
 import android.nfc.Tag
 import android.nfc.tech.NfcA
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.wand.lighter.BuildConfig
 import com.wand.lighter.Hex
 import com.wand.lighter.R
 import com.wand.lighter.WandPassword
 import com.wand.lighter.cast.RecordingTransceiver
 import com.wand.lighter.cast.WandSession
+import com.wand.lighter.community.Community
+import com.wand.lighter.community.Observation
+import com.wand.lighter.community.fromSpell
 import com.wand.lighter.nfc.NfcATransceiver
 import com.wand.lighter.spells.SpellBook
 import com.wand.lighter.spells.SpellBookJson
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +40,22 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     private val gate = CastGate()
     private val _state = MutableStateFlow(loadState())
     val state: StateFlow<WandUiState> = _state.asStateFlow()
+    private val community = Community.get(app)
+
+    init {
+        viewModelScope.launch {
+            community.store.statuses.collect { statuses -> _state.value = _state.value.copy(shareStatuses = statuses) }
+        }
+        val now = System.currentTimeMillis()
+        if (community.catalog.isDue(now)) {
+            viewModelScope.launch {
+                val fresh = withContext(Dispatchers.IO) { community.catalog.refresh(community.api, now) }
+                if (fresh != null) _state.value = _state.value.copy(communityCatalog = fresh)
+            }
+        }
+        val s = _state.value
+        if (s.shareEnabled && s.shareNoticeSeen) Community.scheduleSend(app)
+    }
 
     fun onTag(tag: Tag) {
         if (!gate.tryEnter(_state.value.riskAccepted)) return
@@ -60,9 +88,10 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
                 } else {
                     _state.value = _state.value.copy(status = CastStatus.Casting)
                     val code = if (nowState.surprise) nowState.selectedCode else nowState.selectedCode
+                    val wandId = community.ids.wandIdFor(uid)
                     val result = WandSession.cast(recorder, uid, source, code, nowState.selectedLo)
                     (result as? com.wand.lighter.cast.CastOutcome.Sent)?.epc?.let(recorder::recordEpc)
-                    _state.value = _state.value.afterCast(result, code, recorder.entries, tagLost = nfcTransceiver.tagLost)
+                    _state.value = _state.value.afterCast(result, code, recorder.entries, tagLost = nfcTransceiver.tagLost, wandId = wandId)
                     persist(_state.value)
                 }
             } catch (_: android.nfc.TagLostException) {
@@ -95,6 +124,23 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
                 selectedCode = code,
             )
         }
+        val s = _state.value
+        if (s.shareEnabled) {
+            val observation = s.book.spells[code]?.let {
+                Observation.fromSpell(
+                    spell = it,
+                    installId = community.ids.installId(),
+                    today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()),
+                    appVersion = BuildConfig.VERSION_NAME.take(20),
+                    locale = Locale.getDefault().language.take(10),
+                    id = UUID.randomUUID().toString(),
+                )
+            }
+            if (observation != null) {
+                community.store.enqueue(observation)
+                Community.scheduleSend(getApplication())
+            }
+        }
     }
     fun setPasswordAuto(value: Boolean) { update { it.copy(passwordAuto = value) } }
     fun setKey(value: String) { update { it.copy(keyText = value) } }
@@ -106,7 +152,34 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleFavorite(code: Int, lo: Int) { update { it.copy(book = it.book.toggleFavorite(code, lo)) } }
     /** Debug builds only (MainActivity): shows a cast state without NFC, for screenshots. */
     fun previewStatus(status: CastStatus) { update { it.copy(status = status) } }
-    fun acceptRisk() { update { it.copy(riskAccepted = true) } }
+    fun acceptRisk(share: Boolean) { update { it.copy(riskAccepted = true, shareNoticeSeen = true, shareEnabled = share) } }
+
+    fun answerCommunityNotice(share: Boolean) {
+        update { it.copy(shareNoticeSeen = true, shareEnabled = share) }
+        if (share) Community.scheduleSend(getApplication()) else community.store.clearQueue()
+    }
+
+    fun setShare(enabled: Boolean) {
+        update { it.copy(shareEnabled = enabled) }
+        if (!enabled) {
+            community.store.clearQueue()
+            Community.cancelSend(getApplication())
+        }
+    }
+
+    fun eraseMyContributions() {
+        update { it.copy(erase = EraseState.Working) }
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) { community.api.forget(community.ids.installId()) }
+            if (ok) {
+                community.store.forgetAll()
+                Community.cancelSend(getApplication())
+            }
+            _state.value = _state.value.copy(erase = if (ok) EraseState.Done else EraseState.Failed)
+        }
+    }
+
+    fun dismissEraseResult() { _state.value = _state.value.copy(erase = EraseState.Idle) }
 
     private inline fun update(transform: (WandUiState) -> WandUiState) {
         _state.value = transform(_state.value)
@@ -128,6 +201,9 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             passwordAuto = prefs.getBoolean("pwdMode", true),
             keyText = prefs.getString("key", Hex.format(WandPassword.DEFAULT_KEY)) ?: Hex.format(WandPassword.DEFAULT_KEY),
             pwdText = prefs.getString("pwd", "") ?: "",
+            shareEnabled = prefs.getBoolean("community_share", true),
+            shareNoticeSeen = prefs.getBoolean("community_notice_seen", false),
+            communityCatalog = Community.get(getApplication()).catalog.load(),
         )
         return state
     }
@@ -143,6 +219,8 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             .putBoolean("surprise", s.surprise)
             .putBoolean("advanced", s.advanced)
             .putBoolean("riskAccepted", s.riskAccepted)
+            .putBoolean("community_share", s.shareEnabled)
+            .putBoolean("community_notice_seen", s.shareNoticeSeen)
             .apply()
     }
 }

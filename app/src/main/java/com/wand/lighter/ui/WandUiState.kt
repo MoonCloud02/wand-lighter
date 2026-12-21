@@ -7,6 +7,9 @@ import com.wand.lighter.BlockReason
 import com.wand.lighter.cast.CastOutcome
 import com.wand.lighter.cast.DiagnosticOutcome
 import com.wand.lighter.cast.LogEntry
+import com.wand.lighter.community.CommunityCatalog
+import com.wand.lighter.community.CommunityEffect
+import com.wand.lighter.community.ShareStatus
 import com.wand.lighter.spells.SpellBook
 
 sealed interface CastStatus {
@@ -22,6 +25,8 @@ sealed interface CastStatus {
     data class DiagnosticPartial(val page: Int) : CastStatus
 }
 
+enum class EraseState { Idle, Working, Done, Failed }
+
 data class WandUiState(
     val book: SpellBook,
     val selectedCode: Int = 0x10,
@@ -35,6 +40,11 @@ data class WandUiState(
     val keyText: String = Hex.format(WandPassword.DEFAULT_KEY),
     val pwdText: String = "",
     val riskAccepted: Boolean = false,
+    val shareEnabled: Boolean = true,
+    val shareNoticeSeen: Boolean = false,
+    val shareStatuses: Map<Int, ShareStatus> = emptyMap(),
+    val communityCatalog: CommunityCatalog? = null,
+    val erase: EraseState = EraseState.Idle,
 ) {
     fun passwordSource(): PasswordSource? = if (passwordAuto) {
         Hex.parse(keyText, 4)?.let { PasswordSource.FromUid(it) }
@@ -90,4 +100,17 @@ data class WandUiState(
         const val MAX_LOG_ENTRIES = 500
         fun initial(book: SpellBook = SpellBook.seed("Patrón con vibración", "Patrón de luz y vibración")): WandUiState = WandUiState(book = book)
     }
+}
+
+val WandUiState.showCommunityNotice: Boolean get() = riskAccepted && !shareNoticeSeen
+
+/** Number of wands that published exactly this (code, lo), or null. */
+fun WandUiState.communityBadgeFor(code: Int, lo: Int): Int? = communityCatalog?.find(code, lo)?.wandCount
+
+/** Published effects the user has not named themselves, most popular first. */
+fun WandUiState.communityOnlyEffects(): List<CommunityEffect> {
+    val own = book.named().map { it.code to it.lo }.toSet()
+    return communityCatalog?.effects.orEmpty()
+        .filter { (it.hi to it.lo) !in own }
+        .sortedWith(compareByDescending<CommunityEffect> { it.wandCount }.thenBy { it.hi }.thenBy { it.lo })
 }

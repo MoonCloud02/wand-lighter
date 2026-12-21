@@ -34,7 +34,7 @@ fun WandApp(vm: WandViewModel) {
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) {
         when {
-            !state.riskAccepted -> AvisoScreen(onAccept = vm::acceptRisk)
+            !state.riskAccepted -> AvisoScreen(onAccept = { vm.acceptRisk(true) })
             showRisk -> AvisoScreen(onAccept = { showRisk = false }, canDismiss = true)
             settingsOpen -> AjustesScreen(
                 state = state,

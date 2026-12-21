@@ -95,4 +95,32 @@ class WandUiStateTest {
         val result = state().afterCast(sent(), 0x3D, listOf(LogEntry(1, "write", "A2 06", "0A")), wandId = "w1")
         assertEquals("w1", result.book.spells.getValue(0x3D).lastWandId)
     }
+
+    private fun eff(hi: Int, lo: Int, wands: Int) = com.wand.lighter.community.CommunityEffect(hi, lo, "e$hi-$lo", null, null, null, null, wands)
+
+    @Test fun showCommunityNoticeOnlyForAcceptedRiskAndUnseenNotice() {
+        assertFalse(state().showCommunityNotice)
+        assertTrue(state().copy(riskAccepted = true).showCommunityNotice)
+        assertFalse(state().copy(riskAccepted = true, shareNoticeSeen = true).showCommunityNotice)
+    }
+
+    @Test fun badgeMatchesOnlyExactHiAndLo() {
+        val s = state().copy(communityCatalog = com.wand.lighter.community.CommunityCatalog(1, listOf(eff(0x89, 0x91, 7))))
+        assertEquals(7, s.communityBadgeFor(0x89, 0x91))
+        assertNull(s.communityBadgeFor(0x89, 0x90))
+    }
+
+    @Test fun communityOnlyEffectsExcludesOwnNamedAndSortsByWands() {
+        val book = SpellBook(mapOf(0x89 to com.wand.lighter.spells.Spell(0x89, 0x90, name = "mine")))
+        val s = state().copy(
+            book = book,
+            communityCatalog = com.wand.lighter.community.CommunityCatalog(1, listOf(eff(0x89, 0x90, 9), eff(0x20, 0x10, 3), eff(0x10, 0x10, 3), eff(0x89, 0x91, 5))),
+        )
+        assertEquals(listOf(0x89 to 0x91, 0x10 to 0x10, 0x20 to 0x10), s.communityOnlyEffects().map { it.hi to it.lo })
+    }
+
+    @Test fun noCatalogMeansNoBadgesAndNoCommunityEffects() {
+        assertNull(state().communityBadgeFor(0x10, 0x10))
+        assertTrue(state().communityOnlyEffects().isEmpty())
+    }
 }
