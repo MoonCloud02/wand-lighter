@@ -1,5 +1,6 @@
 package com.wand.lighter.ui.grimorio
 
+import com.wand.lighter.spells.seededBook
 import com.wand.lighter.community.CommunityCatalog
 import com.wand.lighter.community.CommunityEffect
 import com.wand.lighter.spells.SpellBook
@@ -57,7 +58,7 @@ class EffectViewTest {
     }
 
     @Test fun describedGroupHoldsNamedNeverCast() {
-        val groups = cambiarGroups(SpellBook.seed("n", "x"), "") { "" }
+        val groups = cambiarGroups(seededBook("n", "x"), "") { "" }
         assertEquals(listOf(CambiarGroup.DESCRIBED), groups.map { it.first })
         assertEquals(listOf(0x10), groups.single().second.map { it.code })
     }

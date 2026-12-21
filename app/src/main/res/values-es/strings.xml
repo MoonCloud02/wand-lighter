@@ -3,8 +3,6 @@
     <string name="app_name">Wand Lighter</string>
     <string name="app_title">WAND LIGHTER</string>
     <string name="app_subtitle">Catálogo de hechizos · edición de la comunidad</string>
-    <string name="seed_spell_name">Patrón con vibración</string>
-    <string name="seed_spell_note">Patrón de luz y vibración</string>
     <string name="nav_cast">Lanzar</string>
     <string name="coming_soon">Próximamente</string>
     <string name="settings">Ajustes</string>

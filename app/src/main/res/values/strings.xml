@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Wand Lighter</string><string name="app_title">WAND LIGHTER</string><string name="app_subtitle">Catalog of spells · community edition</string><string name="seed_spell_name">Pattern with vibration</string><string name="seed_spell_note">A light pattern with vibration</string>
+    <string name="app_name">Wand Lighter</string><string name="app_title">WAND LIGHTER</string><string name="app_subtitle">Catalog of spells · community edition</string>
     <string name="nav_cast">Cast</string><string name="coming_soon">Coming soon</string>
     <string name="settings">Settings</string><string name="back">Back</string><string name="surprise">Surprise spell</string><string name="change">Change</string>
     <string name="status_ready">Bring the wand close to cast</string><string name="status_hint">Hold it near the back camera of the phone</string><string name="status_casting">Casting… keep the wand close</string><string name="status_launched">The wand confirmed the cast</string><string name="status_unconfirmed">Not confirmed · keep the wand still and retry</string>

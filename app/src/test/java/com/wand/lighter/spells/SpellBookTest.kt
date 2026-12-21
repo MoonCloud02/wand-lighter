@@ -1,6 +1,7 @@
 package com.wand.lighter.spells
 
 import kotlin.random.Random
+import com.wand.lighter.community.EffectKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertFalse
@@ -8,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SpellBookTest {
-    private fun seed() = SpellBook.seed("Luz", "Ilumina")
+    private fun seed() = seededBook("Luz", "Ilumina")
 
     @Test fun recordCastAddsUnnamedSpellToPorDescribir() {
         val book = seed().recordCast(0x3D, 0x10, 1000)
@@ -207,5 +208,27 @@ class SpellBookTest {
         assertTrue(book[0x10, 0x10]!!.favorite)
         assertEquals("w1", book[0x10, 0x10]?.lastWandId)
         assertEquals(7L, book[0x2A, 0x90]?.lastCastMillis)
+    }
+
+    private fun oldSeed(spell: Spell) = SpellBook(mapOf(EffectKey(0x10, 0x10) to spell))
+
+    @Test fun untouchedSeedIsRemoved() {
+        assertNull(oldSeed(Spell(0x10, name = "Patrón con vibración", note = "Patrón de luz y vibración")).withoutUntouchedSeed()[0x10, 0x10])
+        assertNull(oldSeed(Spell(0x10, name = "Pattern with vibration", note = "A light pattern with vibration")).withoutUntouchedSeed()[0x10, 0x10])
+    }
+
+    @Test fun castSeedKeepsHistoryButLosesSeedText() {
+        val kept = oldSeed(Spell(0x10, name = "Patrón con vibración", note = "Patrón de luz y vibración", lastCastMillis = 5, favorite = true, lastWandId = "w"))
+            .withoutUntouchedSeed()[0x10, 0x10]
+        assertEquals(Spell(0x10, lastCastMillis = 5, favorite = true, lastWandId = "w"), kept)
+    }
+
+    @Test fun editedSeedIsKept() {
+        listOf(
+            Spell(0x10, name = "Mi secuencia", note = "Patrón de luz y vibración"),
+            Spell(0x10, name = "Patrón con vibración", note = "Mi nota"),
+            Spell(0x10, name = "Patrón con vibración", note = "Patrón de luz y vibración", observedColor = "white"),
+            Spell(0x10, name = "Patrón con vibración", note = "Patrón de luz y vibración", vibrates = true),
+        ).forEach { assertEquals(oldSeed(it), oldSeed(it).withoutUntouchedSeed()) }
     }
 }

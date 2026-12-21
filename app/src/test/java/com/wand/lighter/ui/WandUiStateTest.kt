@@ -1,5 +1,6 @@
 package com.wand.lighter.ui
 
+import com.wand.lighter.spells.seededBook
 import com.wand.lighter.BlockReason
 import com.wand.lighter.cast.CastOutcome
 import com.wand.lighter.cast.DiagnosticOutcome
@@ -10,7 +11,7 @@ import com.wand.lighter.spells.key
 import org.junit.Test
 
 class WandUiStateTest {
-    private fun state() = WandUiState.initial(SpellBook.seed("Patrón con vibración", "Patrón de luz y vibración"))
+    private fun state() = WandUiState.initial(seededBook("Patrón con vibración", "Patrón de luz y vibración"))
     private fun sent(confirmed: Boolean = true, code: Int = 0x3D) = CastOutcome.Sent("04 B0", code, 0x10, "3F A5", confirmed)
 
     @Test fun epcTagLossAfterAckKeepsAcknowledgedCastAndHistory() {
@@ -143,4 +144,6 @@ class WandUiStateTest {
         assertFalse(s.isSelected(0x88, 0x10))
         assertFalse(s.copy(surprise = true).isSelected(0x88, 0x90))
     }
+
+    @Test fun freshInstallHasNoNamedSeed() = assertNull(WandUiState.initial().book[0x10, 0x10]?.name)
 }

@@ -98,7 +98,7 @@ data class WandUiState(
 
     companion object {
         const val MAX_LOG_ENTRIES = 500
-        fun initial(book: SpellBook = SpellBook.seed("Patrón con vibración", "Patrón de luz y vibración")): WandUiState = WandUiState(book = book)
+        fun initial(book: SpellBook = SpellBook.EMPTY): WandUiState = WandUiState(book = book)
     }
 }
 

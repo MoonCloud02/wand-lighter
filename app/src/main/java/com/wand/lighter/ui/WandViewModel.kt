@@ -207,11 +207,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun loadState(): WandUiState {
-        val seed = SpellBook.seed(
-            getApplication<Application>().getString(R.string.seed_spell_name),
-            getApplication<Application>().getString(R.string.seed_spell_note),
-        )
-        val book = SpellBookJson.decode(prefs.getString("spells", null), seed)
+        val book = SpellBookJson.decode(prefs.getString("spells", null), SpellBook.EMPTY).withoutUntouchedSeed()
         val state = WandUiState.initial(book).copy(
             selectedCode = prefs.getInt("selectedCode", 0x10).coerceIn(0, 255),
             selectedLo = prefs.getInt("selectedLo", 0x10).coerceIn(0, 255),

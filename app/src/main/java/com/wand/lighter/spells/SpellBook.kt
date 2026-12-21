@@ -95,10 +95,20 @@ data class SpellBook(val spells: Map<EffectKey, Spell>) {
 
     fun named(): List<Spell> = spells.values.filter { it.isNamed }.sortedBy { it.code }
 
+    /** Older versions seeded 10/10 with a generic name; drop that text unless edited, so the catalog describes 10/10. */
+    fun withoutUntouchedSeed(): SpellBook {
+        val s = this[0x10, 0x10] ?: return this
+        val untouched = s.name in SEED_NAMES && s.note in SEED_NOTES &&
+            s.observedColor == null && s.observedPattern == null && s.vibrates == null
+        if (!untouched) return this
+        val cleared = s.copy(name = null, note = null)
+        return SpellBook(if (cleared == Spell(code = 0x10, lo = 0x10)) spells - s.key else spells + (s.key to cleared))
+    }
+
     companion object {
-        fun seed(name10: String, note10: String): SpellBook = SpellBook(
-            mapOf(EffectKey(0x10, 0x10) to Spell(code = 0x10, name = name10, note = note10))
-        )
+        val EMPTY = SpellBook(emptyMap())
+        private val SEED_NAMES = setOf("Patrón con vibración", "Pattern with vibration")
+        private val SEED_NOTES = setOf("Patrón de luz y vibración", "A light pattern with vibration")
     }
 }
 

@@ -26,7 +26,7 @@ class SpellExportTest {
     }
 
     @Test fun selectedFormatReturnsTestedProtocolAndEffectsPayloads() {
-        val book = SpellBook.seed("Name", "Note")
+        val book = seededBook("Name", "Note")
         val entries = listOf(LogEntry(1, "WRITE", "A2 06 6E 10 10 11", "0A"))
 
         assertEquals(SpellExport.logCsv(entries), SpellExport.log(entries, ExportFormat.CSV))
@@ -36,7 +36,7 @@ class SpellExportTest {
     }
 
     @Test fun spellBookJsonPreservesSpellFields() {
-        val book = SpellBook.seed("Pattern", "Light and vibration")
+        val book = seededBook("Pattern", "Light and vibration")
             .recordCast(0x3D, 0x22, 1234)
             .describe(0x3D, 0x22, "Spark, \"bright\"", "Line one\nLine two", "multicolor", "sequence", true)
 
@@ -52,7 +52,7 @@ class SpellExportTest {
     }
 
     @Test fun spellBookCsvEscapesCommasQuotesAndNewlines() {
-        val book = SpellBook.seed("Pattern, \"bright\"", "Line one\nLine two")
+        val book = seededBook("Pattern, \"bright\"", "Line one\nLine two")
         val csv = SpellExport.spellBookCsv(book)
 
         assertTrue(csv.startsWith("code,lo,name,note,lastCastMillis,observedColor,observedPattern,vibrates\r\n"))
