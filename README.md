@@ -34,8 +34,9 @@ Hold your wand against the back of your phone and Wand Lighter sends it the same
 - **Community catalog** of effects other people have seen, reviewed before it is published.
 - **Export** your notes and the NFC log as CSV or JSON.
 - **Safe by design:** the app writes a single page of the chip and refuses chips it does not recognise.
+- **Lab** to try any code byte by byte or field by field, and describe each one as you go.
 - **Advanced mode** with a read-only diagnostic and a full command log.
-- English and Spanish.
+- English and Spanish: follows the phone, or pick one in Settings.
 
 ## Requirements
 
@@ -67,7 +68,7 @@ Use it at your own risk, and keep the wand still while casting.
 
 Describing an effect shares it, anonymously, with the community catalog. You can turn this off in Settings.
 
-**What is sent** when you describe an effect: a random observation id, a random install id (a new one after reinstalling), a random id for each wand, the effect's two bytes, the colour, pattern and vibration you saw, the name and note you wrote, the date (no time), the app version and your language.
+**What is sent** when you describe an effect: a random observation id, a random install id (a new one after reinstalling), a random id for each wand, the effect's two bytes, the colour, pattern and vibration you saw, the name and note you wrote, the date (no time), the app version and the app's language.
 
 **What is never sent:** the wand's UID, password or PACK, or anything derived from them, not even a hash. Casting never uses the network, and the NFC log never leaves your phone unless you export it yourself.
 

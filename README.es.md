@@ -34,8 +34,9 @@ Acerca la varita a la parte trasera del teléfono y Wand Lighter le manda la mis
 - **Catálogo de la comunidad** con los efectos que otras personas han visto, revisado antes de publicarse.
 - **Exporta** tus notas y el registro NFC en CSV o JSON.
 - **Segura por diseño:** la app escribe una sola página del chip y rechaza los chips que no reconoce.
+- **Laboratorio** para probar cualquier código byte a byte o por campos, y describir cada uno sobre la marcha.
 - **Modo avanzado** con un diagnóstico de solo lectura y el registro completo de comandos.
-- En español e inglés.
+- En español e inglés: sigue al teléfono, o elige uno en Ajustes.
 
 ## Requisitos
 
@@ -67,7 +68,7 @@ Mandar un comando equivocado a una etiqueta NFC puede inutilizar la varita para 
 
 Al describir un efecto se comparte, de forma anónima, con el catálogo de la comunidad. Puedes desactivarlo en Ajustes.
 
-**Qué se envía** al describir un efecto: un id aleatorio de observación, un id aleatorio de instalación (uno nuevo al reinstalar), un id aleatorio por varita, los dos bytes del efecto, el color, el patrón y la vibración que viste, el nombre y la nota que escribiste, la fecha (sin hora), la versión de la app y tu idioma.
+**Qué se envía** al describir un efecto: un id aleatorio de observación, un id aleatorio de instalación (uno nuevo al reinstalar), un id aleatorio por varita, los dos bytes del efecto, el color, el patrón y la vibración que viste, el nombre y la nota que escribiste, la fecha (sin hora), la versión de la app y el idioma de la app.
 
 **Qué nunca se envía:** el UID, la contraseña ni el PACK de la varita, ni nada derivado de ellos, ni siquiera un hash. Lanzar nunca usa la red, y el registro NFC no sale del teléfono salvo que tú lo exportes.
 
