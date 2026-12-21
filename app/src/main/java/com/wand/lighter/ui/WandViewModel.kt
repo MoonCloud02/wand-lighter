@@ -41,6 +41,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 class CastGate {
     private val entered = AtomicBoolean(false)
@@ -75,7 +76,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             viewModelScope.launch {
                 withContext(Dispatchers.IO) { community.update.refresh(community.api, now) }
                 // Never replace an in-flight download's phase.
-                _state.value = _state.value.copy(update = currentUpdateUi(_state.value.update))
+                _state.update { it.copy(update = currentUpdateUi(it.update)) }
             }
         }
         val s = _state.value
@@ -228,7 +229,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     private var updateJob: Job? = null
 
     private fun setPhase(phase: UpdatePhase) {
-        _state.value = _state.value.let { it.copy(update = it.update.copy(phase = phase)) }
+        _state.update { it.copy(update = it.update.copy(phase = phase)) }
     }
 
     fun startUpdate() {
@@ -261,9 +262,14 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
                 withContext(NonCancellable + Dispatchers.IO) {
                     File(updateDir(app), "WandLighter-${offer.versionCode}.apk").delete()
                 }
+                // Last write of a cancelled job, so no late progress can leave the UI on a dead download.
+                setPhase(UpdatePhase.Idle)
                 throw e
             }
-            if (!isActive) return@launch
+            if (!isActive) {
+                setPhase(UpdatePhase.Idle)
+                return@launch
+            }
             setPhase(
                 when (result) {
                     is DownloadResult.Ok -> UpdatePhase.Ready(result.file)
@@ -283,7 +289,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     fun hideUpdateNotice() {
         val offer = _state.value.update.offer ?: return
         community.update.hide(offer.versionCode)
-        _state.value = _state.value.let { it.copy(update = it.update.copy(noticeHidden = true)) }
+        _state.update { it.copy(update = it.update.copy(noticeHidden = true)) }
     }
 
     /** The verified APK to install. The phase stays Ready so «Instalar» can be tapped again. */
