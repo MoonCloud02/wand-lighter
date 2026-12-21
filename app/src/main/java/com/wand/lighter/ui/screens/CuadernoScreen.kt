@@ -131,7 +131,9 @@ fun CuadernoScreen(
                     EffectRow(
                         v, selected = false, onClick = { onOpen(v.code, v.lo) },
                         lines = {
-                            Text(effectSubtitle(v, withVibration = true), color = WandColors.Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                            if (v.colorId != null || v.patternId != null || v.vibrates != null) {
+                                Text(effectSubtitle(v, withVibration = true), color = WandColors.Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                            }
                             DescribedMeta(row, row.lastCastMillis?.let { stringResource(R.string.cuaderno_last_cast, time(it)) })
                         },
                     )

@@ -44,11 +44,11 @@ class NotebookTest {
         assertEquals(true, notebookOf(book, null, emptyMap(), sharing = false).pending.single().confirmed)
     }
 
-    @Test fun describedRowShowsOnlyWhatWasObservedNotTheCatalog() {
+    @Test fun describedRowTakesOnlyTheCatalogNameNotItsLook() {
         val catalog = CommunityCatalog(1, listOf(CommunityEffect(0x40, 0x10, "Blanco", null, "white", "sequence", true, 0)))
         val book = empty.recordCast(0x40, 0x10, 5).describe(0x40, 0x10, null, null, null, null, null, atMillis = 6)
         val v = notebookOf(book, catalog, emptyMap(), sharing = false).described.single().view
-        assertNull(v.name)
+        assertEquals("Blanco", v.name)
         assertNull(v.colorId)
         assertNull(v.patternId)
         assertNull(v.vibrates)

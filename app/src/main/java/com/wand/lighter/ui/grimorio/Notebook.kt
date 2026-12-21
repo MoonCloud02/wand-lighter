@@ -13,7 +13,9 @@ data class Notebook(val pending: List<NotebookRow>, val described: List<Notebook
 
 fun notebookOf(book: SpellBook, catalog: CommunityCatalog?, statuses: Map<EffectKey, ShareStatus>, sharing: Boolean): Notebook {
     fun Spell.row(useCatalog: Boolean) = NotebookRow(
-        view = effectViewOf(book, code, lo, if (useCatalog) catalog else null),
+        view = if (useCatalog) effectViewOf(book, code, lo, catalog)
+        // Described: look and summary are only what was observed; the catalog may only lend a name.
+        else effectViewOf(book, code, lo).let { it.copy(name = it.name ?: catalog?.find(code, lo)?.name) },
         lastCastMillis = lastCastMillis,
         confirmed = lastConfirmed,
         status = if (sharing) statuses[key] else null,
