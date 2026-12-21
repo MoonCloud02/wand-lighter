@@ -27,7 +27,7 @@ Miguel eligió la barra del lienzo: **Lanzar · Colección · Cuaderno**. Hoy la
 
 ## Restricciones
 - Las de la parte 1: Kotlin + Compose M3, `minSdk 21`, JDK 17, textos en `values` y `values-es`, objetivos táctiles ≥ 48 dp, todo estático con animaciones desactivadas.
-- Coordinación con la sesión de comunidad: `WandUiState.kt`, `WandViewModel.kt`, `SpellBook.kt` solo con cambios pequeños y aditivos; avisarle del formato del archivo del catálogo y de dónde vive en el estado.
+- Coordinación con la sesión de comunidad: `WandUiState.kt` y `WandViewModel.kt` solo con cambios pequeños y aditivos. `SpellBook.kt` cambia de clave (ver abajo): avisar antes de commitearlo; avisarle del formato del archivo del catálogo y de dónde vive en el estado.
 - Cambios visuales: el lienzo ya tiene estas pantallas; lo que no se implementa (ver No objetivos) no requiere editarlo.
 
 ## Enfoques considerados (origen de los efectos del Catálogo)
@@ -39,7 +39,7 @@ Miguel eligió la barra del lienzo: **Lanzar · Colección · Cuaderno**. Hoy la
 - Archivo `app/src/main/assets/catalog.json`, mismo formato que `GET /v1/catalog` del diseño de comunidad:
   `{"version": 1, "effects": [{"hi": 42, "lo": 16, "name": "…", "description": "…", "color": "yellow", "pattern": "sequence", "vibrates": true, "wandCount": 1}]}`.
   - `color` usa los ids de `SpellMetadata.colorIds`; `pattern` los de `SpellMetadata.patternIds` (steady, pulse, blink, sequence, other); `vibrates` true/false/null.
-- Contenido: una entrada por fila de «Observaciones por código (LO=10)» y de «Observaciones con otros valores de LO» de `color-map.md` (versión del 2026-12-20), **excepto** las filas sin luz visible (`27/10`, `2F/10`) y `10/10` (color y patrón sin clasificar). Unas 50 entradas.
+- Contenido: una entrada por fila de «Observaciones por código (LO=10)» y de «Observaciones con otros valores de LO» de `color-map.md` (versión del 2026-12-20), **excepto** las filas sin luz visible (`27/10`, `2F/10`). Unas 50 entradas. `10/10` entra: blanco, secuencia con la punta mantenida, una vibración (confirmado por Miguel; `color-map.md` actualizado).
 - Reglas de traducción de cada fila:
   - **Nombre** (español, propuesto): patrón + color, distinto entre entradas cuando el patrón observado difiere («Secuencia amarilla», «Rebote amarillo», «Pulsos de atardecer» para `DE`). Si dos entradas observan lo mismo (p. ej. `CA` y `DA`), el nombre puede repetirse; la descripción y el código las distinguen.
   - **Descripción** (español): una o dos frases con lo observado (patrón y vibración tal como dice la fila, p. ej. «Dos vibraciones: a mitad y al terminar»). Sin notas de proceso («CSV de efectos», «confirmaste…»).
@@ -51,18 +51,20 @@ Miguel eligió la barra del lienzo: **Lanzar · Colección · Cuaderno**. Hoy la
 - Carga: el ViewModel lee el asset una vez al iniciar y lo pone en el estado (`WandUiState.catalog`, lista inmutable). La parte 6 reemplazará esa lista con el catálogo descargado.
 
 ## Cómo se combina con tu libro
-Clave de un efecto: `(code, lo)`. El libro guarda una entrada por código con el último LO lanzado.
+**El libro pasa a guardar cada efecto por `(HI, LO)`** (decisión de Miguel: el LO cambia el efecto, y la comunidad mapeará combinaciones que nadie ha probado). Esto revierte el «no se reestructura» del diseño de comunidad; el envío sigue siendo `hi = code`, `lo = lo`.
+- `SpellBook.spells` se indexa por la pareja `(code, lo)`. `recordCast`, `describe`, `toggleFavorite` reciben y respetan el LO; lanzar `88/90` ya no pisa `88/10`.
+- Datos guardados: cada fila del JSON ya trae `code` y `lo`, y hoy no puede haber dos con el mismo código, así que se leen sin migración. Dos filas con el mismo `(code, lo)` siguen invalidando el archivo, como hoy con el mismo código.
+- `WandUiState` ya selecciona `(selectedCode, selectedLo)`; «Repetir», «Por describir» y Cambiar listan parejas.
+- La semilla inicial sigue siendo `10/10`.
 
 `effectViewOf(book, catalog, code, lo)` (amplía la de la parte 1):
-1. Si tu libro tiene ese código **con ese LO** y lo describiste (nombre, color o patrón) ⇒ todo sale de tu entrada (como en la parte 1).
+1. Si tu libro tiene `(code, lo)` y lo describiste (nombre, color o patrón) ⇒ todo sale de tu entrada.
 2. Si no, y el catálogo tiene `(code, lo)` ⇒ nombre, color, patrón, vibración y descripción del catálogo.
 3. Si no ⇒ «Código 2A», trazos desconocidos (parte 1).
-- `favorite` sale de tu libro solo si tu entrada de ese código tiene ese mismo LO.
+- `favorite` sale siempre de tu entrada `(code, lo)`.
 - La nota de tu libro se muestra aparte en Detalle («Tus notas»), aunque los demás campos vengan del catálogo.
 
-**El libro sigue con clave `code`** (decidido en el diseño de comunidad: no se reestructura). Consecuencia aceptada: tu entrada de un código «pertenece» solo a la fila `(code, tu LO)`. Choque real solo si lanzaste a mano un código que en el catálogo tiene otro LO (hoy `89/90`, `88/90`, `81/88`, `4B/38`). En ese caso, en la fila del catálogo con el otro LO el corazón **no aparece** (marcarlo cambiaría tu otra entrada) y «Anotar» tampoco; se muestra con los datos del catálogo. *(Decisión del constructor/Claude.)*
-
-Lista de Colección `collection(book, catalog)`: todas las entradas del catálogo más tus efectos con nombre que no estén en el catálogo con el mismo `(code, lo)`; cada una resuelta con `effectViewOf`. Orden: por nombre mostrado (sin distinguir mayúsculas), luego por código.
+Lista de Colección `collection(book, catalog)`: todas las entradas del catálogo más tus efectos con nombre que no estén en el catálogo con el mismo `(code, lo)`; cada una resuelta con `effectViewOf`. Orden: por nombre mostrado (sin distinguir mayúsculas), luego por código y LO.
 
 ## Barra inferior
 Lanzar (varita) · Colección (libro abierto) · Cuaderno (cuaderno). Cuaderno muestra la pantalla «Próximamente» existente con título «Cuaderno».
@@ -94,7 +96,7 @@ Pantalla completa sobre Colección (sin barra inferior), con botón atrás del s
 - «Tus notas»: tu nota del libro si existe (sin fecha). Si no hay, la sección no aparece.
 - Pie: «Anotar» (abre la hoja Describir actual para ese código) y «Usar este efecto» (selecciona `(code, lo)` y va a Lanzar).
   - Describir **no se rellena** con los datos del catálogo: se anota lo que hizo tu varita, no lo esperado (principio de verdad). Si ya tienes entrada, se rellena con la tuya, como hoy.
-  - Si el código no está en tu libro, la entrada nueva se crea con el LO de la fila (`SpellBook.describe` gana un parámetro `lo` opcional, aditivo; hoy usa 0x10). *(Decisión del constructor/Claude.)*
+  - La entrada se guarda con el `(code, lo)` de la fila.
 - Nota final: «Nombre propuesto, basado en lo observado en una varita. La luz animada es una guía de color y ritmo, no una reproducción exacta del hardware.» Solo si los datos vienen del catálogo.
 
 ## Lanzar y Cambiar
@@ -103,6 +105,7 @@ Pasan a usar `effectViewOf(book, catalog, …)`; nada más cambia. Ejemplo: eleg
 ## Pruebas
 - `CatalogJson`: decodifica el ejemplo; entrada mal formada ignorada sin perder las demás; JSON ilegible ⇒ vacío; `(hi, lo)` duplicado ⇒ gana la primera.
 - El asset real: se lee desde `src/main/assets/catalog.json`, todas las entradas válidas, ninguna de `27/10`, `2F/10`, `10/10`, al menos 40 entradas.
+- `SpellBook` por `(code, lo)`: lanzar, describir y marcar `88/90` no tocan `88/10`; un JSON guardado de antes se lee igual; `(code, lo)` duplicado invalida el archivo.
 - `effectViewOf` con catálogo: entrada propia descrita gana; propia sin describir ⇒ catálogo; LO distinto ⇒ no mezcla; favorito siempre del libro.
 - `collection`: une catálogo + propios con nombre sin duplicar; orden.
 - Filtros y contador (función pura): texto, color, vibración, combinados.
