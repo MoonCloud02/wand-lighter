@@ -34,6 +34,10 @@ fun WandApp(vm: WandViewModel) {
     // Saved as hi * 256 + lo (-1 = closed) so Detalle survives rotation.
     var detailId by rememberSaveable { mutableIntStateOf(-1) }
     val detail = if (detailId < 0) null else EffectKey(detailId shr 8, detailId and 0xFF)
+    // Same hi * 256 + lo encoding; drawn above everything, with its own BackHandler.
+    var describing by rememberSaveable { mutableIntStateOf(-1) }
+    var describeFrom by rememberSaveable { mutableStateOf(DescribeFrom.LANZAR) }
+    val openDescribe = { c: Int, l: Int, f: DescribeFrom -> describing = c * 256 + l; describeFrom = f }
     BackHandler(page != SettingsPage.NONE || showRisk || detail != null) {
         when {
             showRisk -> showRisk = false
@@ -58,7 +62,7 @@ fun WandApp(vm: WandViewModel) {
                 sessionStart = labStart,
                 onBack = { page = SettingsPage.AJUSTES },
                 onSelect = vm::selectCode,
-                onDescribe = { c, l, n, note, color, pattern, vib -> vm.describe(c, l, n, note, color, pattern, vib, select = false) },
+                onDescribe = { c, l -> openDescribe(c, l, DescribeFrom.LAB) },
                 onSettings = { page = SettingsPage.AJUSTES },
                 onPassword = { page = SettingsPage.AJUSTES_PASSWORD },
             )
@@ -117,7 +121,7 @@ fun WandApp(vm: WandViewModel) {
                         onOpenCollection = { destination = Destination.COLLECTION },
                         onSurprise = vm::armSurprise,
                         onSelect = vm::selectCode,
-                        onDescribe = vm::describe,
+                        onDescribe = { c, l -> openDescribe(c, l, DescribeFrom.LANZAR) },
                         onToggleFavorite = vm::toggleFavorite,
                         modifier = Modifier.padding(padding),
                     )
@@ -143,10 +147,29 @@ fun WandApp(vm: WandViewModel) {
                         onBack = { detailId = -1 },
                         onToggleFavorite = vm::toggleFavorite,
                         onUse = use,
-                        onDescribe = { c, l, n, note, color, pattern, vib -> vm.describe(c, l, n, note, color, pattern, vib, select = false) },
+                        onDescribe = { c, l -> openDescribe(c, l, DescribeFrom.DETALLE) },
                     )
                 }
             }
+            }
+        }
+        if (describing >= 0) {
+            val c = describing shr 8
+            val l = describing and 0xFF
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                DescribirScreen(
+                    state = state, code = c, lo = l, from = describeFrom,
+                    onClose = { describing = -1 },
+                    onSave = { n, note, color, pattern, vib -> vm.describe(c, l, n, note, color, pattern, vib, select = describeFrom == DescribeFrom.LANZAR) },
+                    onBack = {
+                        describing = -1
+                        if (describeFrom == DescribeFrom.LANZAR || describeFrom == DescribeFrom.CUADERNO) {
+                            detailId = -1; page = SettingsPage.NONE; destination = Destination.CAST
+                        }
+                    },
+                    onNotebook = { describing = -1; detailId = -1; page = SettingsPage.NONE; destination = Destination.NOTEBOOK },
+                    onSettings = { describing = -1; page = SettingsPage.AJUSTES },
+                )
             }
         }
         }

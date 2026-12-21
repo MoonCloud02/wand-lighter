@@ -31,10 +31,8 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -45,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wand.lighter.Hex
 import com.wand.lighter.R
-import com.wand.lighter.spells.Spell
 import com.wand.lighter.ui.WandUiState
 import com.wand.lighter.ui.communityBadgeFor
 import com.wand.lighter.ui.grimorio.CastKind
@@ -66,14 +63,13 @@ fun DetalleScreen(
     onBack: () -> Unit,
     onToggleFavorite: (Int, Int) -> Unit,
     onUse: (Int, Int) -> Unit,
-    onDescribe: (Int, Int, String, String?, String?, String?, Boolean?) -> Unit,
+    onDescribe: (Int, Int) -> Unit,
 ) {
     val view = effectViewOf(state.book, code, lo, state.communityCatalog)
     val own = state.book[code, lo]
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    var annotate by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -123,21 +119,11 @@ fun DetalleScreen(
                 }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { annotate = true }, modifier = Modifier.weight(1f).heightIn(min = 52.dp), contentPadding = PaddingValues(horizontal = 12.dp)) { Text(stringResource(R.string.detail_annotate)) }
+                OutlinedButton(onClick = { onDescribe(code, lo) }, modifier = Modifier.weight(1f).heightIn(min = 52.dp), contentPadding = PaddingValues(horizontal = 12.dp)) { Text(stringResource(R.string.detail_annotate)) }
                 Button(onClick = { onUse(code, lo) }, modifier = Modifier.weight(2f).heightIn(min = 52.dp), contentPadding = PaddingValues(horizontal = 12.dp)) { Text(stringResource(R.string.detail_use)) }
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 76.dp))
-    }
-    if (annotate) {
-        DescribirSheet(
-            own ?: Spell(code = code, lo = lo),
-            onDismiss = { annotate = false },
-            onSave = { name, note, color, pattern, vibrates ->
-                onDescribe(code, lo, name, note, color, pattern, vibrates)
-                annotate = false
-            },
-        )
     }
 }
 

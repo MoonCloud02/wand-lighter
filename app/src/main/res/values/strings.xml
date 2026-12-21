@@ -6,11 +6,11 @@
     <string name="status_ready">Bring the wand close to cast</string><string name="status_hint">Hold it near the back camera of the phone</string><string name="status_casting">Casting… keep the wand close</string><string name="status_launched">The wand confirmed the cast</string><string name="status_unconfirmed">Not confirmed · keep the wand still and retry</string>
     <string name="status_rejected">Password rejected (%1$s). Check the KEY or manual mode.</string><string name="status_invalid_password">The KEY or password must be exactly 4 hexadecimal bytes.</string><string name="status_moved">The wand moved or stopped responding. Bring it close and try again.</string><string name="status_diag_done">Read-only diagnosis complete.</string><string name="status_diag_partial">Partial diagnosis: could not read page %1$s.</string>
     <string name="block_uid">Unexpected UID length; password was not tried.</string><string name="block_no_version">Could not read chip version; password was not tried.</string><string name="block_unknown_chip">Unrecognized chip (%1$s); password was not tried.</string><string name="block_no_config">Could not read chip configuration; password was not tried.</string><string name="block_auth_limited">AUTHLIM is nonzero (%1$s); password was not tried for safety.</string>
-    <string name="spell_number">No. %1$s</string><string name="spell_unknown_number">No. ??</string><string name="surprise_name">Surprise spell</string><string name="unnamed_spell">Unnamed spell</string><string name="effect_label">Effect.</string><string name="effect_unknown">To be described</string><string name="command_preview">A2 06 6E %1$s %2$s 11</string><string name="launched_stamp">Cast %1$s</string>
+    <string name="spell_unknown_number">No. ??</string><string name="surprise_name">Surprise spell</string><string name="unnamed_spell">Unnamed spell</string><string name="effect_label">Effect.</string><string name="effect_unknown">To be described</string><string name="command_preview">A2 06 6E %1$s %2$s 11</string><string name="launched_stamp">Cast %1$s</string>
     <string name="to_describe">To describe</string><string name="describe">Describe</string><string name="log_empty">No commands logged yet.</string>
-    <string name="change_spell">Change spell</string><string name="other_code">Other code</string><string name="code_hex">Code (2 hex)</string><string name="lo_hex">LO (2 hex)</string><string name="use_code">Use code</string><string name="describe_spell">Describe spell</string><string name="spell_name">Name</string><string name="what_did_it_do">What did it do? (optional)</string><string name="save">Save</string><string name="cancel">Cancel</string>
-    <string name="observed_color">Observed color</string><string name="observation_unknown">Not sure</string><string name="color_none">No light</string><string name="color_red">Red</string><string name="color_orange">Orange</string><string name="color_yellow">Yellow</string><string name="color_green">Green</string><string name="color_cyan">Cyan</string><string name="color_blue">Blue</string><string name="color_purple">Purple</string><string name="color_white">White</string><string name="color_multicolor">Multicolor</string>
-    <string name="observed_pattern">Light pattern</string><string name="pattern_steady">Steady</string><string name="pattern_pulse">Pulse</string><string name="pattern_blink">Blink</string><string name="pattern_sequence">Sequence</string><string name="pattern_other">Other</string><string name="vibration">Vibration</string><string name="vibration_yes">Yes</string><string name="vibration_no">No</string>
+    <string name="change_spell">Change spell</string><string name="other_code">Other code</string><string name="code_hex">Code (2 hex)</string><string name="lo_hex">LO (2 hex)</string><string name="use_code">Use code</string><string name="cancel">Cancel</string>
+    <string name="color_none">No light</string><string name="color_red">Red</string><string name="color_orange">Orange</string><string name="color_yellow">Yellow</string><string name="color_green">Green</string><string name="color_cyan">Cyan</string><string name="color_blue">Blue</string><string name="color_purple">Purple</string><string name="color_white">White</string><string name="color_multicolor">Multicolor</string>
+    <string name="pattern_steady">Steady</string><string name="pattern_pulse">Pulse</string><string name="pattern_blink">Blink</string><string name="pattern_sequence">Sequence</string><string name="pattern_other">Other</string><string name="vibration">Vibration</string>
     <string name="export_saved">Export saved.</string><string name="export_failed">Could not save the export.</string>
     <string name="share_export_title">Share %1$s</string><string name="share_failed">Could not open the share menu.</string>
     <string name="share_protocol_subject">Wand Lighter protocol log %1$s</string><string name="share_effects_subject">Wand Lighter effects %1$s</string>
@@ -255,4 +255,37 @@
     <string name="about_hint">Version %1$s · open source on GitHub</string>
     <string name="current_language_name">English</string>
     <string name="see_full_collection">See the full collection</string>
+    <string name="describir_close">Close without saving</string>
+    <string name="describir_headline">What did your wand do?</string>
+    <string name="describir_subtitle_tail">Tell what you saw, not what you expected; "Not sure" works too.</string>
+    <string name="describir_motion">How the light moved</string>
+    <string name="describir_vibrated">It vibrated</string>
+    <string name="describir_not_vibrated">It did not vibrate</string>
+    <string name="describir_unsure">Not sure</string>
+    <string name="describir_name_label">Name you suggest · optional</string>
+    <string name="describir_note_label">Anything else · optional</string>
+    <string name="describir_note_hint">For example: the tip stayed lit for about 5 seconds</string>
+    <string name="describir_save">Save to my notebook</string>
+    <string name="describir_need_one">Answer at least one question to save.</string>
+    <string name="describir_share_on">Will be shared with the community, without your name</string>
+    <string name="describir_share_off">Saved only on this phone</string>
+    <string name="describir_saved">Saved.</string>
+    <string name="describir_saved_compare">Now you can compare it with what the catalog says.</string>
+    <string name="describir_saved_new">This code is not in the catalog yet: your description helps complete it.</string>
+    <string name="describir_you_saw">You saw</string>
+    <string name="describir_you_noticed">You noticed</string>
+    <string name="describir_map_says">The map says</string>
+    <string name="describir_unanswered">Unanswered</string>
+    <string name="describir_no_data">No data</string>
+    <string name="describir_diff_note">A difference is not a mistake: different wands can behave differently.</string>
+    <string name="describir_queued_title">Queued</string>
+    <string name="describir_queued_body">It is sent as soon as there is a connection. You can keep using the wand.</string>
+    <string name="describir_sent_title">Sent to the community catalog</string>
+    <string name="describir_sent_body">We review it before publishing. If it is published, it will appear in Collection with the Community mark.</string>
+    <string name="describir_failed_title">Could not send</string>
+    <string name="describir_failed_body">The server did not accept it. Your description is still in your notebook.</string>
+    <string name="describir_back_cast">Back to casting</string>
+    <string name="describir_back_effect">Back to the effect</string>
+    <string name="describir_back_lab">Back to the lab</string>
+    <string name="describir_notebook">See my notebook</string>
 </resources>
