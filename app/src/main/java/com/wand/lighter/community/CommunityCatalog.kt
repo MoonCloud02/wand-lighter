@@ -39,23 +39,26 @@ object CommunityCatalogJson {
         o ?: return null
         val hi = byte(o, "hi") ?: return null
         val lo = byte(o, "lo") ?: return null
-        val name = o.optString("name", "")
+        val name = o.stringOrNull("name") ?: return null
         if (name.isBlank() || name.length > MAX_NAME) return null
         val wandCount = o.optInt("wandCount", -1)
         if (wandCount < 0) return null
-        val color = o.optString("color", "").takeIf { it in SpellMetadata.colorIds }
-        val pattern = o.optString("pattern", "").takeIf { it in SpellMetadata.patternIds }
+        val color = o.stringOrNull("color")?.takeIf { it in SpellMetadata.colorIds }
+        val pattern = o.stringOrNull("pattern")?.takeIf { it in SpellMetadata.patternIds }
         return CommunityEffect(
             hi = hi,
             lo = lo,
             name = name,
-            description = o.optString("description", "").takeIf { it.isNotEmpty() }?.take(MAX_DESCRIPTION),
+            description = o.stringOrNull("description")?.takeIf { it.isNotEmpty() }?.take(MAX_DESCRIPTION),
             color = color,
             pattern = pattern,
             vibrates = if (o.has("vibrates") && !o.isNull("vibrates")) o.optBoolean("vibrates") else null,
             wandCount = wandCount,
         )
     }
+
+    // Android's optString turns JSON null into the text "null" and numbers into text, so read by type.
+    private fun JSONObject.stringOrNull(key: String): String? = opt(key) as? String
 
     private fun byte(o: JSONObject, key: String): Int? =
         if (o.has(key)) o.optInt(key, -1).takeIf { it in 0..255 } else null

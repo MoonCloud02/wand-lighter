@@ -46,6 +46,36 @@ class CommunityCatalogTest {
         assertNull(e.pattern)
     }
 
+    // The live server sends JSON null for absent fields; Android's optString would read it as the text "null".
+    @Test fun jsonNullFieldsAreAbsent() {
+        val e = CommunityCatalogJson.parse(
+            body(1, eff(1, 1, ""","description":null,"color":null,"pattern":null,"vibrates":null""")),
+        )!!.find(1, 1)!!
+        assertEquals(CommunityEffect(1, 1, "Lumos", null, null, null, null, 3), e)
+    }
+
+    @Test fun nullOrNonStringNameSkipsEntry() {
+        val c = CommunityCatalogJson.parse(
+            body(
+                1,
+                """{"hi":1,"lo":1,"name":null,"wandCount":1}""",
+                """{"hi":1,"lo":2,"name":5,"wandCount":1}""",
+                """{"hi":1,"lo":3,"wandCount":1}""",
+                eff(2, 2),
+            ),
+        )!!
+        assertEquals(listOf(2 to 2), c.effects.map { it.hi to it.lo })
+    }
+
+    @Test fun nonStringOptionalFieldsBecomeNull() {
+        val e = CommunityCatalogJson.parse(
+            body(1, eff(1, 1, ""","description":7,"color":true,"pattern":{}""")),
+        )!!.find(1, 1)!!
+        assertNull(e.description)
+        assertNull(e.color)
+        assertNull(e.pattern)
+    }
+
     @Test fun notJsonOrNoEffectsArrayIsRejected() {
         assertNull(CommunityCatalogJson.parse("nope"))
         assertNull(CommunityCatalogJson.parse("""{"version":1}"""))
