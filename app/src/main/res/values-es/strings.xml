@@ -39,8 +39,6 @@
     <string name="other_code">Otro código</string>
     <string name="code_hex">Código (2 hex)</string>
     <string name="lo_hex">LO (2 hex)</string>
-    <string name="hi_value">HI · %1$s</string>
-    <string name="lo_value">LO · %1$s</string>
     <string name="use_code">Usar código</string>
     <string name="describe_spell">Describir hechizo</string>
     <string name="spell_name">Nombre</string>
@@ -267,4 +265,25 @@
     <string name="export_preview">Vista previa · %1$s</string>
     <string name="export_save">Guardar archivo</string>
     <string name="export_share">Compartir…</string>
+    <string name="lab_title">Laboratorio</string>
+    <string name="lab_intro">Un código, un toque, una observación. Ajusta los bytes o elige los campos: cada cambio actualiza lo otro.</string>
+    <string name="lab_known_mine">En tu cuaderno: %1$s</string>
+    <string name="lab_known_catalog">Del catálogo. Repetirlo sirve para confirmar; tu varita puede comportarse distinto.</string>
+    <string name="lab_unknown_title">Sin observaciones · %1$s</string>
+    <string name="lab_unknown_body">Nadie lo ha descrito aún. Una respuesta del chip no dice qué hará la luz.</string>
+    <string name="lab_fields">Campos</string>
+    <string name="lab_will_send">Se enviará</string>
+    <string name="lab_page6_only">· solo página 6</string>
+    <string name="lab_session_title">Esta sesión</string>
+    <string name="lab_session_hint">Lo que lanzaste desde que abriste el laboratorio. Toca uno para describirlo.</string>
+    <string name="lab_described">Descrito</string>
+    <string name="lab_to_describe">Por describir</string>
+    <string name="lab_bits_description">Bits del código %1$s: %2$s</string>
+    <string name="lab_bits_type">TIPO</string>
+    <string name="lab_bits_vib">VIB</string>
+    <string name="lab_bits_bright">B</string>
+    <string name="lab_bits_color">COLOR</string>
+    <string name="lab_bits_duration">DURACIÓN</string>
+    <string name="lab_bits_reserved">000</string>
+    <string name="cambiar_lab_hint">Para elegir HI y LO byte a byte, usa Ajustes › Laboratorio.</string>
 </resources>

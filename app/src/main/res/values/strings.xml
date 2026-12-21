@@ -8,7 +8,7 @@
     <string name="block_uid">Unexpected UID length; password was not tried.</string><string name="block_no_version">Could not read chip version; password was not tried.</string><string name="block_unknown_chip">Unrecognized chip (%1$s); password was not tried.</string><string name="block_no_config">Could not read chip configuration; password was not tried.</string><string name="block_auth_limited">AUTHLIM is nonzero (%1$s); password was not tried for safety.</string>
     <string name="spell_number">No. %1$s</string><string name="spell_unknown_number">No. ??</string><string name="surprise_name">Surprise spell</string><string name="unnamed_spell">Unnamed spell</string><string name="effect_label">Effect.</string><string name="effect_unknown">To be described</string><string name="command_preview">A2 06 6E %1$s %2$s 11</string><string name="launched_stamp">Cast %1$s</string>
     <string name="to_describe">To describe</string><string name="describe">Describe</string><string name="log_empty">No commands logged yet.</string>
-    <string name="change_spell">Change spell</string><string name="other_code">Other code</string><string name="code_hex">Code (2 hex)</string><string name="lo_hex">LO (2 hex)</string><string name="hi_value">HI · %1$s</string><string name="lo_value">LO · %1$s</string><string name="use_code">Use code</string><string name="describe_spell">Describe spell</string><string name="spell_name">Name</string><string name="what_did_it_do">What did it do? (optional)</string><string name="save">Save</string><string name="cancel">Cancel</string>
+    <string name="change_spell">Change spell</string><string name="other_code">Other code</string><string name="code_hex">Code (2 hex)</string><string name="lo_hex">LO (2 hex)</string><string name="use_code">Use code</string><string name="describe_spell">Describe spell</string><string name="spell_name">Name</string><string name="what_did_it_do">What did it do? (optional)</string><string name="save">Save</string><string name="cancel">Cancel</string>
     <string name="observed_color">Observed color</string><string name="observation_unknown">Not sure</string><string name="color_none">No light</string><string name="color_red">Red</string><string name="color_orange">Orange</string><string name="color_yellow">Yellow</string><string name="color_green">Green</string><string name="color_cyan">Cyan</string><string name="color_blue">Blue</string><string name="color_purple">Purple</string><string name="color_white">White</string><string name="color_multicolor">Multicolor</string>
     <string name="observed_pattern">Light pattern</string><string name="pattern_steady">Steady</string><string name="pattern_pulse">Pulse</string><string name="pattern_blink">Blink</string><string name="pattern_sequence">Sequence</string><string name="pattern_other">Other</string><string name="vibration">Vibration</string><string name="vibration_yes">Yes</string><string name="vibration_no">No</string>
     <string name="export_saved">Export saved.</string><string name="export_failed">Could not save the export.</string>
@@ -186,4 +186,25 @@
     <string name="export_preview">Preview · %1$s</string>
     <string name="export_save">Save file</string>
     <string name="export_share">Share…</string>
+    <string name="lab_title">Lab</string>
+    <string name="lab_intro">One code, one tap, one observation. Adjust the bytes or pick the fields: each change updates the other.</string>
+    <string name="lab_known_mine">In your notebook: %1$s</string>
+    <string name="lab_known_catalog">From the catalog. Casting it again helps confirm it; your wand may behave differently.</string>
+    <string name="lab_unknown_title">No observations · %1$s</string>
+    <string name="lab_unknown_body">Nobody has described it yet. A reply from the chip doesn\'t tell what the light will do.</string>
+    <string name="lab_fields">Fields</string>
+    <string name="lab_will_send">Will send</string>
+    <string name="lab_page6_only">· page 6 only</string>
+    <string name="lab_session_title">This session</string>
+    <string name="lab_session_hint">What you cast since you opened the lab. Tap one to describe it.</string>
+    <string name="lab_described">Described</string>
+    <string name="lab_to_describe">To describe</string>
+    <string name="lab_bits_description">Bits of code %1$s: %2$s</string>
+    <string name="lab_bits_type">TYPE</string>
+    <string name="lab_bits_vib">VIB</string>
+    <string name="lab_bits_bright">B</string>
+    <string name="lab_bits_color">COLOR</string>
+    <string name="lab_bits_duration">DURATION</string>
+    <string name="lab_bits_reserved">000</string>
+    <string name="cambiar_lab_hint">To pick HI and LO byte by byte, use Settings › Lab.</string>
 </resources>
