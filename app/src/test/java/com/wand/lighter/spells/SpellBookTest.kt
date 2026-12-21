@@ -96,4 +96,40 @@ class SpellBookTest {
         val random = Random(42)
         repeat(1_000) { assertTrue(surpriseCode(random) in 0..255) }
     }
+
+    @Test fun toggleFavoriteCreatesEntryForUncastCode() {
+        val spell = SpellBook(emptyMap()).toggleFavorite(0x2A, 0x10).spells.getValue(0x2A)
+        assertTrue(spell.favorite)
+        assertEquals(null, spell.lastCastMillis)
+        assertEquals(0x10, spell.lo)
+    }
+
+    @Test fun toggleFavoriteTwiceClears() {
+        val book = SpellBook(emptyMap()).toggleFavorite(0x2A, 0x10).toggleFavorite(0x2A, 0x10)
+        assertEquals(false, book.spells.getValue(0x2A).favorite)
+    }
+
+    @Test fun recordCastKeepsFavorite() {
+        val book = SpellBook(emptyMap()).toggleFavorite(0x2A, 0x10).recordCast(0x2A, 0x10, 5)
+        assertTrue(book.spells.getValue(0x2A).favorite)
+    }
+
+    @Test fun describeKeepsFavorite() {
+        val book = SpellBook(emptyMap()).toggleFavorite(0x2A, 0x10).describe(0x2A, "x", null)
+        assertTrue(book.spells.getValue(0x2A).favorite)
+    }
+
+    @Test fun jsonRoundTripKeepsFavorite() {
+        val book = seed().toggleFavorite(0x2A, 0x10)
+        val back = SpellBookJson.decode(SpellBookJson.encode(book), SpellBook(emptyMap()))
+        assertTrue(back.spells.getValue(0x2A).favorite)
+        assertEquals(false, back.spells.getValue(0x10).favorite)
+    }
+
+    @Test fun decodesLegacyJsonWithoutFavorite() {
+        val legacy = """{"spells":[{"code":16,"lo":16,"name":"A","note":null,"lastCastMillis":null}]}"""
+        val back = SpellBookJson.decode(legacy, SpellBook(emptyMap()))
+        assertEquals("A", back.spells.getValue(0x10).name)
+        assertEquals(false, back.spells.getValue(0x10).favorite)
+    }
 }

@@ -11,6 +11,7 @@ data class Spell(
     val observedColor: String? = null,
     val observedPattern: String? = null,
     val vibrates: Boolean? = null,
+    val favorite: Boolean = false,
 ) {
     init {
         require(observedColor == null || observedColor in SpellMetadata.colorIds) { "Unknown observed color ID" }
@@ -39,6 +40,7 @@ data class SpellBook(val spells: Map<Int, Spell>) {
             observedColor = old?.observedColor,
             observedPattern = old?.observedPattern,
             vibrates = old?.vibrates,
+            favorite = old?.favorite ?: false,
         )))
     }
 
@@ -61,7 +63,15 @@ data class SpellBook(val spells: Map<Int, Spell>) {
             observedColor = observedColor,
             observedPattern = observedPattern,
             vibrates = vibrates,
+            favorite = old?.favorite ?: false,
         )))
+    }
+
+    fun toggleFavorite(code: Int, lo: Int): SpellBook {
+        require(code in 0..0xFF) { "Spell code must be a byte" }
+        require(lo in 0..0xFF) { "Spell LO must be a byte" }
+        val old = spells[code] ?: Spell(code = code, lo = lo)
+        return copy(spells = spells + (code to old.copy(favorite = !old.favorite)))
     }
 
     fun porDescribir(): List<Spell> = spells.values

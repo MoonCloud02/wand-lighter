@@ -103,6 +103,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     fun setAdvanced(value: Boolean) { update { it.copy(advanced = value) } }
     fun armDiagnostic() { update { it.copy(diagnoseNext = true, status = CastStatus.Ready) } }
     fun clearLog() { update { it.copy(log = emptyList()) } }
+    fun toggleFavorite(code: Int, lo: Int) { update { it.copy(book = it.book.toggleFavorite(code, lo)) } }
     fun acceptRisk() { update { it.copy(riskAccepted = true) } }
 
     private inline fun update(transform: (WandUiState) -> WandUiState) {

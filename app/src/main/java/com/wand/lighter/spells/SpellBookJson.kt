@@ -18,6 +18,7 @@ object SpellBookJson {
                 putNullable("observedColor", spell.observedColor)
                 putNullable("observedPattern", spell.observedPattern)
                 putNullable("vibrates", spell.vibrates)
+                put("favorite", spell.favorite)
             })
         }
         root.put("spells", rows)
@@ -40,7 +41,8 @@ object SpellBookJson {
                 val observedColor = if (row.has("observedColor")) row.nullableString("observedColor") else null
                 val observedPattern = if (row.has("observedPattern")) row.nullableString("observedPattern") else null
                 val vibrates = if (row.has("vibrates")) row.nullableBoolean("vibrates") else null
-                require(decoded.put(code, Spell(code, lo, name, note, lastCast, observedColor, observedPattern, vibrates)) == null)
+                val favorite = if (row.has("favorite")) row.get("favorite").also { require(it is Boolean) } as Boolean else false
+                require(decoded.put(code, Spell(code, lo, name, note, lastCast, observedColor, observedPattern, vibrates, favorite)) == null)
             }
             SpellBook(decoded)
         } catch (_: Exception) {
