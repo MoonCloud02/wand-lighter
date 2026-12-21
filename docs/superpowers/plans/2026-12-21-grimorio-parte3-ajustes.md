@@ -6,7 +6,7 @@
 
 **Architecture:** Pure helpers (command bytes, lab session, bit groups, export text, share state, language tags) get unit tests. Compose screens (`AjustesScreen`, `LaboratorioScreen`, `ExportarScreen`) consume them and are wired in `WandApp` through one saveable enum. Language uses `LocaleManager` on API 33+ and an `attachBaseContext` override below 33, with no new dependencies.
 
-**Tech Stack:** Kotlin, Jetpack Compose Material 3 (BOM 2025.01.00), material-icons-extended, JUnit 4, minSdk 21, JDK 17.
+**Tech Stack:** Kotlin 2.5.0 built by AGP 9.5.3 (Gradle 9.9.4), Jetpack Compose Material 3 (BOM 2025.01.00), material-icons-extended, JUnit 4, minSdk 21, JDK 17.
 
 **Spec:** `docs/superpowers/specs/2026-12-21-grimorio-parte3-ajustes-design.md`
 
@@ -16,7 +16,7 @@
 
 ## Global Constraints
 
-- Kotlin + Compose M3, `minSdk 21`, JDK 17, no new dependencies.
+- Kotlin + Compose M3, `minSdk 21`, JDK 17, no new dependencies. Do not touch `build.gradle` files beyond what a task names. Unit tests see Android's org.json: use `keys()` and `get()`, never `keySet()` or `similar()`.
 - Every user-facing text goes in `app/src/main/res/values/strings.xml` (English) and `values-es/strings.xml` (Spanish copy exactly as the spec gives it).
 - Touch targets ≥ 48 dp. Everything is still with animations off (`rememberAnimationsEnabled`).
 - Only page 6 is written. Diagnostics only read. No sweeps: one tap, one code.
