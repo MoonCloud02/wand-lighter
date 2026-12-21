@@ -44,5 +44,14 @@ class AppReleaseTest {
     @Test fun rejectsEmptyName() = assertNull(AppReleaseJson.parse(json(name = "\"\"")))
     @Test fun rejectsNotesOnAnotherRepo() =
         assertNull(AppReleaseJson.parse(json(notesUrl = "\"${notes.replace("wand-lighter", "other")}\"")))
+    @Test fun rejectsDotSegmentsInApkUrl() =
+        assertNull(AppReleaseJson.parse(json(url = "\"${AppReleaseJson.APK_PREFIX}../../../../x/y/releases/download/v/a.apk\"")))
+    @Test fun rejectsEncodedQueryFragmentOrBackslashInApkUrl() {
+        for (bad in listOf("%2e%2e", "?x=1", "#f", "\\\\")) {
+            assertNull(bad, AppReleaseJson.parse(json(url = "\"${apk.replace("v2.0-alpha2/", "v2.0-alpha2/$bad")}\"")))
+        }
+    }
+    @Test fun rejectsDotSegmentsInNotesUrl() =
+        assertNull(AppReleaseJson.parse(json(notesUrl = "\"https://github.com/MoonCloud02/wand-lighter/releases/../../other/x\"")))
     @Test fun rejectsMalformedJson() = assertNull(AppReleaseJson.parse("{not json"))
 }

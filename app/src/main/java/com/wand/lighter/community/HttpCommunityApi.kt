@@ -30,6 +30,25 @@ internal fun latestResultFor(code: Int, body: String, etag: String?): LatestFetc
     else -> LatestFetch.Failed
 }
 
+private const val MAX_LATEST_BODY = 4096
+
+/** A real /v1/app/latest body is about 400 bytes; anything past the cap is not one. */
+internal fun readSmallBody(input: java.io.InputStream): String? {
+    val bytes = input.readNBytesCompat(MAX_LATEST_BODY + 1)
+    return if (bytes.size > MAX_LATEST_BODY) null else bytes.toString(Charsets.UTF_8)
+}
+
+private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val buf = ByteArray(1024)
+    while (out.size() < max) {
+        val n = read(buf, 0, minOf(buf.size, max - out.size()))
+        if (n < 0) break
+        out.write(buf, 0, n)
+    }
+    return out.toByteArray()
+}
+
 class HttpCommunityApi(private val baseUrl: String = "https://wand.miguelluna.cloud") : CommunityApi {
 
     override fun submit(o: Observation): SubmitResult = try {
@@ -67,7 +86,8 @@ class HttpCommunityApi(private val baseUrl: String = "https://wand.miguelluna.cl
             c.requestMethod = "GET"
             if (etag != null) c.setRequestProperty("If-None-Match", etag)
             val code = c.responseCode
-            val body = if (code == 200) c.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8) else ""
+            val body = if (code == 200) c.inputStream.use(::readSmallBody) else ""
+            if (body == null) return LatestFetch.Failed
             latestResultFor(code, body, c.getHeaderField("ETag"))
         } catch (_: Exception) {
             LatestFetch.Failed

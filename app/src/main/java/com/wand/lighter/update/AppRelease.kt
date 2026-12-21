@@ -17,6 +17,7 @@ object AppReleaseJson {
     private const val NOTES_PREFIX = "https://github.com/MoonCloud02/wand-lighter/releases/"
     private const val MAX_NAME = 20
     private const val MAX_SIZE = 200L * 1024 * 1024
+    private val urlTricks = Regex("""\.\.|[%?#\\]""")
     private val sha256 = Regex("[0-9a-f]{64}")
 
     /** Same rules the server enforces; anything else counts as "no release". */
@@ -26,12 +27,12 @@ object AppReleaseJson {
         val name = o.opt("versionName") as? String ?: return null
         if (name.isEmpty() || name.length > MAX_NAME || name.any { it.isISOControl() }) return null
         val apkUrl = o.opt("apkUrl") as? String ?: return null
-        if (!apkUrl.startsWith(APK_PREFIX) || !apkUrl.endsWith(".apk")) return null
+        if (!apkUrl.startsWith(APK_PREFIX) || !apkUrl.endsWith(".apk") || urlTricks.containsMatchIn(apkUrl)) return null
         val hash = o.opt("sha256") as? String ?: return null
         if (!sha256.matches(hash)) return null
         val size = o.wholeNumber("size")?.takeIf { it in 1..MAX_SIZE } ?: return null
         val notesUrl = o.opt("notesUrl") as? String ?: return null
-        if (!notesUrl.startsWith(NOTES_PREFIX)) return null
+        if (!notesUrl.startsWith(NOTES_PREFIX) || urlTricks.containsMatchIn(notesUrl)) return null
         return AppRelease(code.toInt(), name, apkUrl, hash, size, notesUrl)
     }
 

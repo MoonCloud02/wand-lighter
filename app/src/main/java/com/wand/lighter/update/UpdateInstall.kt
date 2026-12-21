@@ -9,12 +9,8 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import java.io.File
 
-/** Where the APK is downloaded; the FileProvider serves cacheDir/updates (API 24+). */
-fun updateDir(context: Context): File {
-    val base = if (Build.VERSION.SDK_INT >= 24) context.cacheDir
-    else context.externalCacheDir ?: context.cacheDir
-    return File(base, "updates").also { it.mkdirs() }
-}
+/** Where the APK is downloaded; private to the app, served to the installer by the FileProvider. */
+fun updateDir(context: Context): File = File(context.cacheDir, "updates").also { it.mkdirs() }
 
 /** The archive is this app, at [expectedCode], signed with the same certificates as the installed one. */
 @Suppress("DEPRECATION")
@@ -22,7 +18,9 @@ fun signedLikeMe(context: Context, apk: File, expectedCode: Int): Boolean = try 
     val pm = context.packageManager
     val modern = Build.VERSION.SDK_INT >= 28
     val flags = if (modern) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
-    val archive = pm.getPackageArchiveInfo(apk.path, flags)
+    // Android 9-10 only collect archive certificates when GET_SIGNATURES is set; 11+ accept either.
+    val archiveFlags = if (modern) flags or PackageManager.GET_SIGNATURES else flags
+    val archive = pm.getPackageArchiveInfo(apk.path, archiveFlags)
     if (archive == null || archive.packageName != context.packageName) {
         false
     } else {
@@ -53,13 +51,9 @@ fun unknownSourcesIntent(context: Context): Intent =
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
 fun installIntent(context: Context, apk: File): Intent {
-    val intent = Intent(Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    return if (Build.VERSION.SDK_INT >= 24) {
-        val uri = FileProvider.getUriForFile(context, context.packageName + ".updates", apk)
-        intent.setDataAndType(uri, APK_MIME).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    } else {
-        intent.setDataAndType(Uri.fromFile(apk), APK_MIME)
-    }
+    val uri = FileProvider.getUriForFile(context, context.packageName + ".updates", apk)
+    return Intent(Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        .setDataAndType(uri, APK_MIME).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 }
 
 private const val APK_MIME = "application/vnd.android.package-archive"
