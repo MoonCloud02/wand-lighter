@@ -122,6 +122,7 @@ fun WandApp(vm: WandViewModel) {
                         onSurprise = vm::armSurprise,
                         onSelect = vm::selectCode,
                         onDescribe = { c, l -> openDescribe(c, l, DescribeFrom.LANZAR) },
+                        onOpenNotebook = { destination = Destination.NOTEBOOK },
                         onToggleFavorite = vm::toggleFavorite,
                         modifier = Modifier.padding(padding),
                     )
@@ -134,7 +135,14 @@ fun WandApp(vm: WandViewModel) {
                             modifier = Modifier.padding(padding),
                         )
                     }
-                    Destination.NOTEBOOK -> ProximamenteScreen(stringResource(R.string.nav_notebook), Modifier.padding(padding))
+                    Destination.NOTEBOOK -> CuadernoScreen(
+                        state = state,
+                        onDescribe = { c, l -> openDescribe(c, l, DescribeFrom.CUADERNO) },
+                        onOpen = { c, l -> detailId = c * 256 + l },
+                        onExport = { page = SettingsPage.EXPORT_NOTES },
+                        onBrowse = { destination = Destination.COLLECTION },
+                        modifier = Modifier.padding(padding),
+                    )
                 }
             }
             // Drawn over the Scaffold so Colección keeps its tab, filters and scroll on back.

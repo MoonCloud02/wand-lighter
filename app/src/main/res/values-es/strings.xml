@@ -4,7 +4,6 @@
     <string name="app_title">WAND LIGHTER</string>
     <string name="app_subtitle">Catálogo de hechizos · edición de la comunidad</string>
     <string name="nav_cast">Lanzar</string>
-    <string name="coming_soon">Próximamente</string>
     <string name="settings">Ajustes</string>
     <string name="back">Atrás</string>
     <string name="surprise">Hechizo sorpresa</string>
@@ -352,4 +351,24 @@
     <string name="describir_back_effect">Volver al efecto</string>
     <string name="describir_back_lab">Volver al laboratorio</string>
     <string name="describir_notebook">Ver mi cuaderno</string>
+    <string name="cuaderno_intro_share">Cada efecto que lanzas queda aquí, una vez. Lo que describes se comparte con la comunidad, sin tu nombre.</string>
+    <string name="cuaderno_intro_local">Cada efecto que lanzas queda aquí, una vez. Lo que describes se guarda solo en este teléfono.</string>
+    <string name="cuaderno_filter_pending">Por describir · %d</string>
+    <string name="cuaderno_filter_done">Descritos</string>
+    <string name="cuaderno_pending_hint">Descríbelos mientras lo recuerdas.</string>
+    <string name="cuaderno_last_cast">Último toque %s</string>
+    <string name="cuaderno_responded">La varita respondió</string>
+    <string name="cuaderno_unconfirmed">Sin confirmar</string>
+    <string name="cuaderno_status_queued">En cola</string>
+    <string name="cuaderno_status_sent">Enviado</string>
+    <string name="cuaderno_status_failed">No se pudo enviar</string>
+    <string name="cuaderno_foot">Si la varita no respondió al último toque, el código aparece «sin confirmar»: descríbelo solo si viste algo.</string>
+    <string name="cuaderno_empty">Aún no has lanzado ningún efecto.</string>
+    <string name="cuaderno_choose">Elegir un efecto</string>
+    <string name="lanzar_notebook_hint">Descríbelos en tu cuaderno</string>
+    <string name="lanzar_notebook_open">Abrir</string>
+    <plurals name="lanzar_notebook_count">
+        <item quantity="one">%d efecto por describir</item>
+        <item quantity="other">%d efectos por describir</item>
+    </plurals>
 </resources>

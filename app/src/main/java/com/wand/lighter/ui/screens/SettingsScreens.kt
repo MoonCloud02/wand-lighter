@@ -317,13 +317,3 @@ fun AvisoScreen(onAccept: () -> Unit, canDismiss: Boolean = false) {
         }
     }
 }
-
-@Composable
-fun ProximamenteScreen(title: String, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.headlineSmall)
-            Text(stringResource(R.string.coming_soon))
-        }
-    }
-}

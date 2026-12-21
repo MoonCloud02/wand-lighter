@@ -6,6 +6,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Coffee
@@ -38,6 +46,7 @@ fun LanzarScreen(
     onSurprise: () -> Unit,
     onSelect: (Int, Int) -> Unit,
     onDescribe: (Int, Int) -> Unit,
+    onOpenNotebook: () -> Unit,
     onToggleFavorite: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -120,10 +129,23 @@ fun LanzarScreen(
                 }
             }
         }
-        if (state.book.porDescribir().isNotEmpty()) {
-            item { Text(stringResource(R.string.to_describe), style = WandType.display(19), color = WandColors.Ivory) }
-            items(state.book.porDescribir(), key = { "${it.code}/${it.lo}" }) { spell ->
-                EffectRow(effectViewOf(state.book, spell.code, spell.lo, state.communityCatalog), selected = false, onClick = { onDescribe(spell.code, spell.lo) }, action = stringResource(R.string.describe))
+        val pending = state.book.porDescribir().size
+        if (pending > 0) item {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    .border(1.dp, WandColors.Rule, RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable(onClick = onOpenNotebook)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Icon(Icons.Rounded.EditNote, contentDescription = null, tint = WandColors.Gilt, modifier = Modifier.size(22.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(pluralStringResource(R.plurals.lanzar_notebook_count, pending, pending), color = WandColors.Ivory, fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.lanzar_notebook_hint), color = WandColors.Muted, fontSize = 13.sp)
+                }
+                Text(stringResource(R.string.lanzar_notebook_open) + " →", color = WandColors.Gilt, fontWeight = FontWeight.Medium, fontSize = 14.sp)
             }
         }
         item {
