@@ -79,14 +79,14 @@
         <item>Shorter</item>
     </string-array>
     <string-array name="command_reserved_names">
+        <item>None</item>
         <item>Normal</item>
-        <item>Test</item>
-        <item>Test</item>
-        <item>Test</item>
-        <item>Test</item>
-        <item>Test</item>
-        <item>Test</item>
-        <item>Test</item>
+        <item>Unconfirmed</item>
+        <item>Unconfirmed</item>
+        <item>Unconfirmed</item>
+        <item>Unconfirmed</item>
+        <item>Unconfirmed</item>
+        <item>Unconfirmed</item>
     </string-array>
     <string name="command_fields_title">Code fields</string>
     <string name="command_field_type">Type</string>
@@ -94,9 +94,16 @@
     <string name="command_field_brightness">Brightness</string>
     <string name="command_field_color">Color</string>
     <string name="command_field_duration">Duration</string>
-    <string name="command_field_reserved">Bits 2–0</string>
+    <string name="command_field_reserved">Variant (bits 2–0)</string>
+    <string name="command_field_bottom_color">Bottom color</string>
+    <string name="command_bottom_same">Same as top</string>
+    <string name="command_fields_variant_note">With a variant, the bottom field becomes the color of the bottom two LED pairs. \"Same as top\" keeps all four in the main color. Each variant changes duration, vibration and effect; only 1 is confirmed.</string>
+    <string name="command_top_chip">Top: %1$s</string>
+    <string name="command_bottom_chip">Bottom: %1$s</string>
+    <string name="lab_bits_bottom">BOTTOM</string>
+    <string name="lab_bits_variant">VARIANT</string>
     <string name="command_fields_unconfirmed">Durations and color names come from Reddit; not yet confirmed on your wand.</string>
-    <string name="command_fields_speed_hint">In waves and flashes this field has not vibrated in your tests; it seems to change speed.</string>
+    <string name="command_fields_vibration_hint">In waves and flashes, vibration only works with a variant (bits 2–0 not 0).</string>
     <string name="cast_ready_title">Ready · bring the wand close</string>
     <string name="cast_ready_body">Rest it on the back of the phone and hold it still for a second.</string>
     <string name="cast_reading_title">Reading… don\'t move it</string>

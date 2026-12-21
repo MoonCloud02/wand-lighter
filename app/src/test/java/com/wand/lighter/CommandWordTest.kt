@@ -2,6 +2,8 @@ package com.wand.lighter
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class CommandWordTest {
@@ -41,5 +43,33 @@ class CommandWordTest {
         assertThrows(IllegalArgumentException::class.java) { f(4, 0, 0, 0, 0) }
         assertThrows(IllegalArgumentException::class.java) { CommandWord.withField(0, 0, CommandField.COLOR, 16) }
         assertThrows(IllegalArgumentException::class.java) { CommandWord.withField(0, 0, CommandField.RESERVED, -1) }
+    }
+
+    @Test fun turningAVariantOnLinksTheBottomColorToTheTop() {
+        val red = f(1, 0, 1, 1, 2)
+        val withVariant = red.edit(CommandField.RESERVED, 1)
+        assertEquals(1, withVariant.duration)
+        assertTrue(withVariant.bottomLinked)
+        assertEquals(0x48 to 0x89, CommandWord.encode(withVariant))
+    }
+
+    @Test fun changingVariantKeepsAnExistingBottomColor() {
+        val split = f(1, 0, 1, 1, 2, 1)
+        assertEquals(2, split.edit(CommandField.RESERVED, 3).duration)
+    }
+
+    @Test fun linkedBottomFollowsTheTopColorAndSplitOneStays() {
+        val linked = f(1, 0, 1, 1, 1, 1)
+        assertEquals(2, linked.edit(CommandField.COLOR, 2).duration)
+        val split = f(1, 0, 1, 1, 2, 1)
+        val moved = split.edit(CommandField.COLOR, 4)
+        assertEquals(2, moved.duration)
+        assertFalse(moved.bottomLinked)
+    }
+
+    @Test fun withoutVariantColorAndDurationAreIndependent() {
+        val plain = f(1, 0, 1, 1, 1)
+        assertFalse(plain.bottomLinked)
+        assertEquals(1, plain.edit(CommandField.COLOR, 3).duration)
     }
 }

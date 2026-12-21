@@ -34,6 +34,9 @@ import androidx.compose.ui.unit.dp
 import com.wand.lighter.CommandField
 import com.wand.lighter.CommandWord
 import com.wand.lighter.R
+import com.wand.lighter.bottomLinked
+import com.wand.lighter.edit
+import com.wand.lighter.hasVariant
 import com.wand.lighter.ui.theme.WandColors
 
 /**
@@ -49,7 +52,7 @@ fun CommandFieldsEditor(
 ) {
     val fields = CommandWord.decode(hi, lo)
     val select: (CommandField, Int) -> Unit = { field, value ->
-        val (newHi, newLo) = CommandWord.withField(hi, lo, field, value)
+        val (newHi, newLo) = CommandWord.encode(fields.edit(field, value))
         onChange(newHi, newLo)
     }
     val rows = listOf(
@@ -57,28 +60,47 @@ fun CommandFieldsEditor(
         CommandField.BRIGHTNESS to CommandField.COLOR,
         CommandField.DURATION to CommandField.RESERVED,
     )
+    val colorNames = stringArrayResource(R.array.command_color_names)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.command_fields_title), style = MaterialTheme.typography.titleSmall)
         rows.forEach { (left, right) ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 listOf(left, right).forEach { field ->
-                    FieldDropdown(
-                        field = field,
-                        selected = fields[field],
-                        onSelect = { select(field, it) },
-                        modifier = Modifier.weight(1f),
-                    )
+                    if (field == CommandField.DURATION && fields.hasVariant) {
+                        // With a variant, bits 6–3 color the bottom pairs; option 0 links them to the main color.
+                        val same = stringResource(R.string.command_bottom_same)
+                        FieldDropdown(
+                            label = stringResource(R.string.command_field_bottom_color),
+                            options = listOf(same) + colorNames.mapIndexed { i, n -> optionLabel(i, n) },
+                            selected = if (fields.bottomLinked) 0 else fields.duration + 1,
+                            showDot = true,
+                            dot = colorSwatchArgb(fields.duration),
+                            onSelect = { select(CommandField.DURATION, if (it == 0) fields.color else it - 1) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        val names = stringArrayResource(namesRes(field))
+                        FieldDropdown(
+                            label = stringResource(labelRes(field)),
+                            options = names.mapIndexed { i, n -> optionLabel(i, n) },
+                            selected = fields[field],
+                            showDot = field == CommandField.COLOR,
+                            dot = colorSwatchArgb(fields.color),
+                            onSelect = { select(field, it) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
         }
         Text(
-            stringResource(R.string.command_fields_unconfirmed),
+            stringResource(if (fields.hasVariant) R.string.command_fields_variant_note else R.string.command_fields_unconfirmed),
             style = MaterialTheme.typography.labelSmall,
             color = WandColors.Muted,
         )
-        if (showsSpeedHint(fields)) {
+        if (showsVibrationHint(fields)) {
             Text(
-                stringResource(R.string.command_fields_speed_hint),
+                stringResource(R.string.command_fields_vibration_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = WandColors.Gilt,
             )
@@ -109,24 +131,25 @@ private fun labelRes(field: CommandField): Int = when (field) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FieldDropdown(
-    field: CommandField,
+    label: String,
+    options: List<String>,
     selected: Int,
+    showDot: Boolean,
+    dot: Long?,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val names = stringArrayResource(namesRes(field))
-    val label = stringResource(labelRes(field))
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = modifier) {
         OutlinedTextField(
-            value = optionLabel(selected, names[selected]),
+            value = options[selected],
             onValueChange = {},
             readOnly = true,
             singleLine = false,
             maxLines = 2,
             label = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (field == CommandField.COLOR) ColorDot(colorSwatchArgb(selected))
+                    if (showDot) ColorDot(dot)
                     Text(label)
                 }
             },
@@ -145,9 +168,9 @@ private fun FieldDropdown(
             modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable),
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            names.forEachIndexed { index, name ->
+            options.forEachIndexed { index, option ->
                 DropdownMenuItem(
-                    text = { Text(optionLabel(index, name)) },
+                    text = { Text(option) },
                     onClick = {
                         expanded = false
                         onSelect(index)
@@ -161,7 +184,7 @@ private fun FieldDropdown(
 
 /** Decorative dot; the color name is always in the field text. Null (IR, no light) draws an empty ring. */
 @Composable
-private fun ColorDot(argb: Long?) {
+internal fun ColorDot(argb: Long?) {
     val base = Modifier.size(10.dp)
     if (argb != null) {
         Box(base.background(Color(argb), CircleShape))

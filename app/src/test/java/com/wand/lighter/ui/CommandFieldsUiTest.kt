@@ -32,11 +32,12 @@ class CommandFieldsUiTest {
     }
 
     @Test fun speedHintOnlyForWavesAndFlashesWithVibrationBits() {
-        assertTrue(showsSpeedHint(CommandWord.decode(0x5D, 0x10)))
-        assertTrue(showsSpeedHint(CommandWord.decode(0xDE, 0x10)))
-        assertFalse(showsSpeedHint(CommandWord.decode(0x4B, 0x38)))
-        assertFalse(showsSpeedHint(CommandWord.decode(0x1A, 0x10)))
-        assertFalse(showsSpeedHint(CommandWord.decode(0xAA, 0x10)))
+        assertTrue(showsVibrationHint(CommandWord.decode(0x5D, 0x10)))
+        assertTrue(showsVibrationHint(CommandWord.decode(0xDE, 0x10)))
+        assertFalse(showsVibrationHint(CommandWord.decode(0x4B, 0x38)))
+        assertFalse(showsVibrationHint(CommandWord.decode(0x1A, 0x10)))
+        assertFalse(showsVibrationHint(CommandWord.decode(0xAA, 0x10)))
+        assertFalse(showsVibrationHint(CommandWord.decode(0x58, 0x87)))
     }
 
     @Test fun optionLabelPrefixesTheIndex() {

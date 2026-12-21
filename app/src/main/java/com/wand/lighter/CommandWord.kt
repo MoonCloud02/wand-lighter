@@ -69,3 +69,19 @@ object CommandWord {
     fun withField(hi: Int, lo: Int, field: CommandField, value: Int): Pair<Int, Int> =
         encode(decode(hi, lo).with(field, value))
 }
+
+/** Bits 2–0 ≠ 0 picks a variant; then bits 6–3 stop being the duration and color the bottom two LED pairs. */
+val CommandFields.hasVariant: Boolean get() = reserved != 0
+
+/** With a variant, the bottom pairs follow the main color while bits 6–3 equal it. Nothing is stored: it is re-derived. */
+val CommandFields.bottomLinked: Boolean get() = hasVariant && duration == color
+
+/** Lab edits: turning a variant on links the bottom color to the top one, and a linked bottom follows the top color. */
+fun CommandFields.edit(field: CommandField, value: Int): CommandFields {
+    val next = with(field, value)
+    return when {
+        field == CommandField.RESERVED && !hasVariant && next.hasVariant -> next.copy(duration = next.color)
+        field == CommandField.COLOR && bottomLinked -> next.copy(duration = value)
+        else -> next
+    }
+}

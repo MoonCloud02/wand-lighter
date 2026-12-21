@@ -27,6 +27,13 @@ import androidx.compose.ui.unit.sp
 import com.wand.lighter.CommandField
 import com.wand.lighter.Hex
 import com.wand.lighter.R
+import androidx.compose.ui.res.stringArrayResource
+import com.wand.lighter.ui.colorSwatchArgb
+import com.wand.lighter.ui.ColorDot
+import com.wand.lighter.hasVariant
+import com.wand.lighter.bottomLinked
+import com.wand.lighter.CommandWord
+import com.wand.lighter.CommandFields
 import com.wand.lighter.WandProtocol
 import com.wand.lighter.spells.Spell
 import com.wand.lighter.ui.CommandFieldsEditor
@@ -72,7 +79,7 @@ fun LaboratorioScreen(
                     onSelect = { onSelect(it, lo) },
                 )
                 BitStrip(hi, lo, Modifier.padding(top = 12.dp))
-                KnownCard(effectViewOf(state.book, hi, lo, state.communityCatalog), Modifier.padding(top = 16.dp))
+                KnownCard(effectViewOf(state.book, hi, lo, state.communityCatalog), CommandWord.decode(hi, lo), Modifier.padding(top = 16.dp))
                 CommandFieldsEditor(hi = hi, lo = lo, onChange = onSelect, modifier = Modifier.padding(top = 22.dp))
                 Text(stringResource(R.string.lab_will_send), color = WandColors.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
                 Column(
@@ -142,19 +149,20 @@ private val groupColors = mapOf(
     CommandField.COLOR to Color(0xFFF0A582), CommandField.DURATION to Color(0xFF9CC0F5), CommandField.RESERVED to Color(0xFFB3A1BB),
 )
 
-private fun groupLabel(field: CommandField): Int = when (field) {
+private fun groupLabel(field: CommandField, variant: Boolean): Int = when (field) {
     CommandField.TYPE -> R.string.lab_bits_type
     CommandField.VIBRATION -> R.string.lab_bits_vib
     CommandField.BRIGHTNESS -> R.string.lab_bits_bright
     CommandField.COLOR -> R.string.lab_bits_color
-    CommandField.DURATION -> R.string.lab_bits_duration
-    CommandField.RESERVED -> R.string.lab_bits_reserved
+    CommandField.DURATION -> if (variant) R.string.lab_bits_bottom else R.string.lab_bits_duration
+    CommandField.RESERVED -> if (variant) R.string.lab_bits_variant else R.string.lab_bits_reserved
 }
 
 @Composable
 private fun BitStrip(hi: Int, lo: Int, modifier: Modifier = Modifier) {
     val groups = bitGroups(hi, lo)
-    val labels = groups.map { stringResource(groupLabel(it.field)) }
+    val variant = CommandWord.decode(hi, lo).hasVariant
+    val labels = groups.map { stringResource(groupLabel(it.field, variant)) }
     val description = stringResource(
         R.string.lab_bits_description, "${Hex.byte(hi)}/${Hex.byte(lo)}",
         groups.zip(labels).joinToString(", ") { (g, l) -> l + " " + g.bits.joinToString("") },
@@ -183,20 +191,38 @@ private fun BitStrip(hi: Int, lo: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun KnownCard(view: EffectView, modifier: Modifier = Modifier) {
+private fun KnownCard(view: EffectView, fields: CommandFields, modifier: Modifier = Modifier) {
     val mine = view.described && !view.fromCatalog
     val known = view.described
+    // A variant with its own bottom color: both halves come from the code's palette, lit even when not yet described.
+    val split = fields.hasVariant && !fields.bottomLinked
+    fun swatch(index: Int) = colorSwatchArgb(index)?.let { Color(it) } ?: WandColors.Muted
     Row(
         modifier.fillMaxWidth().background(WandColors.Surface, RoundedCornerShape(16.dp)).border(1.dp, WandColors.Rule, RoundedCornerShape(16.dp)).padding(18.dp),
         horizontalArrangement = Arrangement.spacedBy(18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LedStrokes(if (known) effectColor(view) else WandColors.Muted, if (known) ledModeOf(view) else LedMode.UNKNOWN, 64.dp, animate = false)
+        if (split) {
+            LedStrokes(swatch(fields.color), if (known) ledModeOf(view) else LedMode.STEADY, 64.dp, animate = false, bottomColor = swatch(fields.duration))
+        } else {
+            LedStrokes(if (known) effectColor(view) else WandColors.Muted, if (known) ledModeOf(view) else LedMode.UNKNOWN, 64.dp, animate = false)
+        }
         Column(Modifier.weight(1f)) {
             Text(
                 if (known) effectName(view) else stringResource(R.string.lab_unknown_title, "${Hex.byte(view.code)}/${Hex.byte(view.lo)}"),
                 color = if (known) WandColors.Ok else WandColors.Ivory, fontWeight = FontWeight.SemiBold,
             )
+            if (split) {
+                val names = stringArrayResource(R.array.command_color_names)
+                Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    listOf(R.string.command_top_chip to fields.color, R.string.command_bottom_chip to fields.duration).forEach { (label, index) ->
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ColorDot(colorSwatchArgb(index))
+                            Text(stringResource(label, names[index]), color = WandColors.Ivory, style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+            }
             val body = when {
                 mine -> view.note?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.lab_known_mine, it) }
                 known -> stringResource(R.string.lab_known_catalog)

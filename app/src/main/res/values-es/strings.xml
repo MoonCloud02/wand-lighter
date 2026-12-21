@@ -140,14 +140,14 @@
         <item>Más corta</item>
     </string-array>
     <string-array name="command_reserved_names">
+        <item>Ninguna</item>
         <item>Normal</item>
-        <item>Prueba</item>
-        <item>Prueba</item>
-        <item>Prueba</item>
-        <item>Prueba</item>
-        <item>Prueba</item>
-        <item>Prueba</item>
-        <item>Prueba</item>
+        <item>Sin confirmar</item>
+        <item>Sin confirmar</item>
+        <item>Sin confirmar</item>
+        <item>Sin confirmar</item>
+        <item>Sin confirmar</item>
+        <item>Sin confirmar</item>
     </string-array>
     <string name="command_fields_title">Campos del código</string>
     <string name="command_field_type">Tipo</string>
@@ -155,9 +155,16 @@
     <string name="command_field_brightness">Brillo</string>
     <string name="command_field_color">Color</string>
     <string name="command_field_duration">Duración</string>
-    <string name="command_field_reserved">Bits 2–0</string>
+    <string name="command_field_reserved">Variante (bits 2–0)</string>
+    <string name="command_field_bottom_color">Color de abajo</string>
+    <string name="command_bottom_same">Igual que arriba</string>
+    <string name="command_fields_variant_note">Con una variante, el campo de abajo pasa a ser el color de los dos pares de LED de abajo. «Igual que arriba» deja los cuatro del color principal. Cada variante cambia duración, vibración y efecto; solo la 1 está confirmada.</string>
+    <string name="command_top_chip">Arriba: %1$s</string>
+    <string name="command_bottom_chip">Abajo: %1$s</string>
+    <string name="lab_bits_bottom">ABAJO</string>
+    <string name="lab_bits_variant">VARIANTE</string>
     <string name="command_fields_unconfirmed">Duraciones y nombres de color vienen de Reddit; aún sin confirmar en tu varita.</string>
-    <string name="command_fields_speed_hint">En ondas y destellos este campo no ha vibrado en tus pruebas; parece cambiar la velocidad.</string>
+    <string name="command_fields_vibration_hint">En ondas y destellos la vibración solo funciona con una variante (bits 2–0 distintos de 0).</string>
     <string name="cast_ready_title">Listo · acerca la varita</string>
     <string name="cast_ready_body">Apóyala en la parte trasera del teléfono y mantenla quieta un segundo.</string>
     <string name="cast_reading_title">Leyendo… no la muevas</string>
