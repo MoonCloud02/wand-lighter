@@ -61,9 +61,8 @@ fun WandApp(vm: WandViewModel) {
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) {
         when {
-            // Task 6 drops noticeShown = false once AvisoScreen shows the community block.
-            !state.riskAccepted -> AvisoScreen(onAccept = { vm.acceptRisk(true, noticeShown = false) })
-            showRisk -> AvisoScreen(onAccept = { showRisk = false }, canDismiss = true)
+            !state.riskAccepted -> PrimerUsoScreen(onFinish = { share -> vm.acceptRisk(share); destination = Destination.COLLECTION })
+            showRisk -> AvisoScreen(onClose = { showRisk = false })
             page == SettingsPage.LAB -> LaboratorioScreen(
                 state = state,
                 sessionStart = labStart,

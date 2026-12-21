@@ -16,7 +16,7 @@
     <string name="share_protocol_subject">Wand Lighter protocol log %1$s</string><string name="share_effects_subject">Wand Lighter effects %1$s</string>
     <string name="password_auto">Automatic</string><string name="password_manual">Manual</string><string name="key_hex">KEY (4 hex bytes)</string><string name="password_hex">Password (4 hex bytes)</string><string name="default_key">Default</string><string name="advanced_mode">Advanced mode</string>
     <string name="safe_mode">Safe mode</string><string name="safe_rule_one">Only chip page 6 is written.</string><string name="safe_rule_two">The password is tried only with an NTAG I2C plus chip.</string><string name="safe_rule_three">The password is never tried when AUTHLIM is nonzero.</string><string name="safe_rule_four">Diagnosis only reads and never writes.</string>
-    <string name="risk_title">Before you start</string><string name="risk_intro">This app sends NFC commands to a compatible interactive wand.</string><string name="risk_point_one">Only page 6 is written, but a wrong command could damage or disable the tag.</string><string name="risk_point_two">The app checks the chip model and password attempt protection before sending a password.</string><string name="risk_point_three">Use this app at your own risk and keep the wand still while casting.</string><string name="risk_accept_label">I understand the risk</string><string name="start">Start</string><string name="close">Close</string>
+    <string name="risk_title">Before you start</string><string name="risk_intro">This app sends NFC commands to a compatible interactive wand.</string><string name="risk_point_one">Only page 6 is written, but a wrong command could damage or disable the tag.</string><string name="risk_point_two">The app checks the chip model and password attempt protection before sending a password.</string><string name="risk_point_three">Use this app at your own risk and keep the wand still while casting.</string><string name="close">Close</string>
     <string name="hi_short">HI</string>
     <string name="lo_short">LO</string>
     <string name="byte_decrement">Decrease %1$s by 1 byte</string>
@@ -321,4 +321,41 @@
     <string name="privacy_url">https://github.com/MoonCloud02/wand-lighter/blob/master/PRIVACY.md</string>
     <string name="terms_link">Read the terms of use</string>
     <string name="privacy_link">What data is saved</string>
+    <string name="fr_step">Step %1$d of %2$d</string>
+    <string name="fr_lang_title">Which language?</string>
+    <string name="fr_lang_hint">You can change it later in Settings.</string>
+    <string name="fr_lang_group">Language</string>
+    <string name="fr_continue">Continue</string>
+    <string name="fr_what_title">Light your wand from your phone.</string>
+    <string name="fr_what_body">Pick an effect, rest the wand and note what it does. No account; lighting it needs no internet.</string>
+    <string name="fr_need_title">You need</string>
+    <string name="fr_need_nfc">An Android phone with NFC</string>
+    <string name="fr_need_wand">A second-generation interactive wand</string>
+    <string name="fr_need_chip">Only some chip revisions are verified. If yours is not, the app will not write anything.</string>
+    <string name="fr_independent">Independent community project. It is not the official app of the maker or the park.</string>
+    <string name="fr_risk_title">Before the first tap</string>
+    <string name="fr_risk_body">The app writes to the wand\'s memory. A mistake can leave it unusable, so it does the bare minimum.</string>
+    <string name="fr_never_title">What the app never does</string>
+    <string name="fr_never_body">Write outside the effects area · guess passwords · carry on if the chip is unknown or limits attempts.</string>
+    <string name="fr_terms_check">I accept the terms of use</string>
+    <string name="fr_risk_check">I understand there is a risk and I choose to continue.</string>
+    <string name="fr_check_both">Tick both boxes to continue.</string>
+    <string name="fr_draft">Terms are a draft, pending review.</string>
+    <string name="fr_share_title">Let\'s build the catalog together.</string>
+    <string name="fr_share_body">When you describe what your wand did, that description reaches the community catalog. That way, together, we learn what each code does.</string>
+    <string name="fr_share_sent">Sent: the code, what you ticked and the name or note you write.</string>
+    <string name="fr_share_never">Never: your name, an account, your location or your wand\'s chip data.</string>
+    <string name="fr_share_review">We review it before publishing. Taps you do not describe never leave the phone.</string>
+    <string name="fr_share_note">You can change it any time in Settings › Community.</string>
+    <string name="fr_share_yes">Got it, share</string>
+    <string name="fr_share_no">Don\'t share my descriptions</string>
+    <string name="fr_hold_title">Rest it and keep still.</string>
+    <string name="fr_antenna">The antenna is usually in the middle of the back, but it varies by model. Search slowly.</string>
+    <string name="fr_hold_1">Turn on NFC</string>
+    <string name="fr_hold_1_hint">In the phone\'s quick settings.</string>
+    <string name="fr_hold_2">Rest the wand on the back</string>
+    <string name="fr_hold_2_hint">Hold both firmly; one hand is enough for the rest.</string>
+    <string name="fr_hold_3">Still until the app responds</string>
+    <string name="fr_hold_3_hint">About a second. Then watch for light and vibration.</string>
+    <string name="fr_finish">Choose my first effect</string>
 </resources>

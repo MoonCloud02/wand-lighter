@@ -165,8 +165,8 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleFavorite(code: Int, lo: Int) { update { it.copy(book = it.book.toggleFavorite(code, lo)) } }
     /** Debug builds only (MainActivity): shows a cast state without NFC, for screenshots. */
     fun previewStatus(status: CastStatus) { update { it.copy(status = status) } }
-    fun acceptRisk(share: Boolean, noticeShown: Boolean = true) {
-        update { it.copy(riskAccepted = true, shareNoticeSeen = noticeShown, shareEnabled = share) }
+    fun acceptRisk(share: Boolean) {
+        update { it.copy(riskAccepted = true, shareNoticeSeen = true, shareEnabled = share) }
     }
 
     fun answerCommunityNotice(share: Boolean) = setShare(share)
