@@ -96,6 +96,16 @@ class CommunityStoreTest {
         )
     }
 
+    @Test fun forgetDropsOnlyThatEffectsStatus() {
+        val kv = MemoryKeyValue()
+        val s = CommunityStore(kv)
+        s.enqueue(obs("a", 1)); s.enqueue(obs("b", 2))
+        s.markSent(listOf("a", "b"))
+        s.forget(EffectKey(1, 1))
+        assertEquals(mapOf(EffectKey(2, 1) to ShareStatus.SENT), s.statuses.value)
+        assertEquals(mapOf(EffectKey(2, 1) to ShareStatus.SENT), CommunityStore(kv).statuses.value)
+    }
+
     @Test fun oldFormatStoredStatusesYieldNoStatusesWithoutCrashing() {
         val kv = MemoryKeyValue()
         kv.putString("statuses", "{\"137\":{\"id\":\"a\",\"status\":\"SENT\"}}")

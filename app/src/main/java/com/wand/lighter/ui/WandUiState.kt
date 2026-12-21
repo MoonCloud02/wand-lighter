@@ -104,9 +104,10 @@ data class WandUiState(
 
 val WandUiState.showCommunityNotice: Boolean get() = riskAccepted && !shareNoticeSeen
 
-/** Number of wands that published exactly this (code, lo), or null. */
+/** Share status of the last save of this (code, lo), or null if it was never shared. */
 fun WandUiState.shareStatusFor(code: Int, lo: Int): ShareStatus? = shareStatuses[com.wand.lighter.community.EffectKey(code, lo)]
 
+/** Number of wands that published exactly this (code, lo), or null. */
 fun WandUiState.communityBadgeFor(code: Int, lo: Int): Int? = communityCatalog?.find(code, lo)?.wandCount
 
 /** Published effects the user has not named themselves, most popular first. */

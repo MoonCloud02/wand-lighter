@@ -12,6 +12,7 @@ import com.wand.lighter.WandPassword
 import com.wand.lighter.cast.RecordingTransceiver
 import com.wand.lighter.cast.WandSession
 import com.wand.lighter.community.Community
+import com.wand.lighter.community.EffectKey
 import com.wand.lighter.community.Observation
 import com.wand.lighter.community.fromSpell
 import com.wand.lighter.nfc.NfcATransceiver
@@ -55,7 +56,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         val s = _state.value
-        if (s.shareEnabled && s.shareNoticeSeen) Community.scheduleSend(app)
+        if (s.shareEnabled && s.shareNoticeSeen && community.store.next() != null) Community.scheduleSend(app)
     }
 
     fun onTag(tag: Tag) {
@@ -89,8 +90,9 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
                 } else {
                     _state.value = _state.value.copy(status = CastStatus.Casting)
                     val code = if (nowState.surprise) nowState.selectedCode else nowState.selectedCode
-                    val wandId = community.ids.wandIdFor(uid)
                     val result = WandSession.cast(recorder, uid, source, code, nowState.selectedLo)
+                    // Only a tag that took the cast is a wand; other NfcA tags get no id.
+                    val wandId = if (result is com.wand.lighter.cast.CastOutcome.Sent) community.ids.wandIdFor(uid) else null
                     (result as? com.wand.lighter.cast.CastOutcome.Sent)?.epc?.let(recorder::recordEpc)
                     _state.value = _state.value.afterCast(result, code, recorder.entries, tagLost = nfcTransceiver.tagLost, wandId = wandId)
                     persist(_state.value)
@@ -126,21 +128,23 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
         val s = _state.value
-        if (s.shareEnabled) {
-            val observation = s.book.spells[code]?.let {
-                Observation.fromSpell(
-                    spell = it,
-                    installId = community.ids.installId(),
-                    today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()),
-                    appVersion = BuildConfig.VERSION_NAME.take(20),
-                    locale = Locale.getDefault().language.take(10),
-                    id = UUID.randomUUID().toString(),
-                )
-            }
-            if (observation != null) {
-                community.store.enqueue(observation)
-                Community.scheduleSend(getApplication())
-            }
+        val spell = s.book.spells[code] ?: return
+        val observation = if (s.shareEnabled && s.shareNoticeSeen) {
+            Observation.fromSpell(
+                spell = spell,
+                installId = community.ids.installId(),
+                today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()),
+                appVersion = BuildConfig.VERSION_NAME.take(20),
+                locale = Locale.getDefault().language.take(10),
+                id = UUID.randomUUID().toString(),
+            )
+        } else null
+        if (observation != null) {
+            community.store.enqueue(observation)
+            Community.scheduleSend(getApplication())
+        } else {
+            // Kept on the phone only: an older save's «Enviado» no longer describes this one.
+            community.store.forget(EffectKey(code, spell.lo))
         }
     }
     fun setPasswordAuto(value: Boolean) { update { it.copy(passwordAuto = value) } }
@@ -153,7 +157,9 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleFavorite(code: Int, lo: Int) { update { it.copy(book = it.book.toggleFavorite(code, lo)) } }
     /** Debug builds only (MainActivity): shows a cast state without NFC, for screenshots. */
     fun previewStatus(status: CastStatus) { update { it.copy(status = status) } }
-    fun acceptRisk(share: Boolean) { update { it.copy(riskAccepted = true, shareNoticeSeen = true, shareEnabled = share) } }
+    fun acceptRisk(share: Boolean, noticeShown: Boolean = true) {
+        update { it.copy(riskAccepted = true, shareNoticeSeen = noticeShown, shareEnabled = share) }
+    }
 
     fun answerCommunityNotice(share: Boolean) {
         update { it.copy(shareNoticeSeen = true, shareEnabled = share) }

@@ -60,6 +60,11 @@ class CommunityStore(private val kv: KeyValueStore) {
         persist()
     }
 
+    /** Drops the status of [key], e.g. after a save that was kept on the phone only. */
+    @Synchronized fun forget(key: EffectKey) {
+        if (entries.remove(key) != null) persist()
+    }
+
     @Synchronized fun forgetAll() {
         queue.clear()
         entries.clear()
