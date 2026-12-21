@@ -21,7 +21,8 @@ import com.wand.lighter.ui.theme.WandTheme
 
 private enum class Destination { CAST, COLLECTION, NOTEBOOK }
 
-private enum class SettingsPage { NONE, AJUSTES, LAB, EXPORT_NOTES, EXPORT_LOG }
+/** AJUSTES_PASSWORD is Ajustes opened by a password error, with the password controls unfolded. */
+private enum class SettingsPage { NONE, AJUSTES, AJUSTES_PASSWORD, LAB, EXPORT_NOTES, EXPORT_LOG }
 
 @Composable
 fun WandApp(vm: WandViewModel) {
@@ -36,7 +37,7 @@ fun WandApp(vm: WandViewModel) {
     BackHandler(page != SettingsPage.NONE || showRisk || detail != null) {
         when {
             showRisk -> showRisk = false
-            page == SettingsPage.AJUSTES -> page = SettingsPage.NONE
+            page == SettingsPage.AJUSTES || page == SettingsPage.AJUSTES_PASSWORD -> page = SettingsPage.NONE
             page != SettingsPage.NONE -> page = SettingsPage.AJUSTES
             else -> detailId = -1
         }
@@ -59,13 +60,14 @@ fun WandApp(vm: WandViewModel) {
                 onSelect = vm::selectCode,
                 onDescribe = { c, l, n, note, color, pattern, vib -> vm.describe(c, l, n, note, color, pattern, vib, select = false) },
                 onSettings = { page = SettingsPage.AJUSTES },
+                onPassword = { page = SettingsPage.AJUSTES_PASSWORD },
             )
             page == SettingsPage.EXPORT_NOTES || page == SettingsPage.EXPORT_LOG -> ExportarScreen(
                 state = state,
                 initialKind = if (page == SettingsPage.EXPORT_LOG) ExportKind.LOG else ExportKind.NOTES,
                 onBack = { page = SettingsPage.AJUSTES },
             )
-            page == SettingsPage.AJUSTES -> AjustesScreen(
+            page == SettingsPage.AJUSTES || page == SettingsPage.AJUSTES_PASSWORD -> AjustesScreen(
                 state = state,
                 onBack = { page = SettingsPage.NONE },
                 onAuto = vm::setPasswordAuto,
@@ -80,6 +82,7 @@ fun WandApp(vm: WandViewModel) {
                 onShare = vm::setShare,
                 onErase = vm::eraseMyContributions,
                 onEraseShown = vm::dismissEraseResult,
+                focusPassword = page == SettingsPage.AJUSTES_PASSWORD,
             )
             else -> Box {
             Scaffold(
@@ -110,6 +113,8 @@ fun WandApp(vm: WandViewModel) {
                     Destination.CAST -> LanzarScreen(
                         state = state,
                         onSettings = { page = SettingsPage.AJUSTES },
+                        onPassword = { page = SettingsPage.AJUSTES_PASSWORD },
+                        onOpenCollection = { destination = Destination.COLLECTION },
                         onSurprise = vm::armSurprise,
                         onSelect = vm::selectCode,
                         onDescribe = vm::describe,

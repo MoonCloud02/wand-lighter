@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -34,7 +35,7 @@ import com.wand.lighter.ui.theme.WandColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int) -> Unit) {
+fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int) -> Unit, onOpenCollection: () -> Unit) {
     var codeText by remember { mutableStateOf("") }
     var query by remember { mutableStateOf("") }
     val context = LocalContext.current
@@ -82,6 +83,11 @@ fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int)
                     color = WandColors.Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 16.dp),
                 )
             }
+            TextButton(
+                onClick = onOpenCollection,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
+            ) { Text(stringResource(R.string.see_full_collection)) }
             if (state.advanced) {
                 Text(stringResource(R.string.other_code), style = MaterialTheme.typography.titleMedium)
                 OutlinedTextField(
@@ -106,11 +112,11 @@ fun DescribirSheet(
     onDismiss: () -> Unit,
     onSave: (String, String?, String?, String?, Boolean?) -> Unit,
 ) {
-    var name by remember { mutableStateOf(spell.name.orEmpty()) }
-    var note by remember { mutableStateOf(spell.note.orEmpty()) }
-    var color by remember { mutableStateOf(spell.observedColor) }
-    var pattern by remember { mutableStateOf(spell.observedPattern) }
-    var vibrates by remember { mutableStateOf(spell.vibrates) }
+    var name by rememberSaveable { mutableStateOf(spell.name.orEmpty()) }
+    var note by rememberSaveable { mutableStateOf(spell.note.orEmpty()) }
+    var color by rememberSaveable { mutableStateOf(spell.observedColor) }
+    var pattern by rememberSaveable { mutableStateOf(spell.observedPattern) }
+    var vibrates by rememberSaveable { mutableStateOf(spell.vibrates) }
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = com.wand.lighter.ui.theme.WandColors.Ivory,
         unfocusedTextColor = com.wand.lighter.ui.theme.WandColors.Ivory,

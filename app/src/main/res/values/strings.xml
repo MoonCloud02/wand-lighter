@@ -253,4 +253,6 @@
     <string name="support_hint">Buy me a coffee on Ko-fi · ko-fi.com/miguelluna02</string>
     <string name="about_title">About Wand Lighter</string>
     <string name="about_hint">Version %1$s · open source on GitHub</string>
+    <string name="current_language_name">English</string>
+    <string name="see_full_collection">See the full collection</string>
 </resources>

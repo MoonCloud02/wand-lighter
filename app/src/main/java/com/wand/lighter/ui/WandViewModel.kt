@@ -5,6 +5,7 @@ import android.nfc.Tag
 import android.nfc.tech.NfcA
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.wand.lighter.AppLanguages
 import com.wand.lighter.BuildConfig
 import com.wand.lighter.Hex
 import com.wand.lighter.R
@@ -62,7 +63,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         val s = _state.value
-        if (s.shareEnabled && s.shareNoticeSeen && community.store.next() != null) Community.scheduleSend(app)
+        if (s.sharing && community.store.next() != null) Community.scheduleSend(app)
     }
 
     fun onTag(tag: Tag) {
@@ -136,13 +137,13 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
         }
         val s = _state.value
         val spell = s.book[code, lo] ?: return
-        val observation = if (s.shareEnabled && s.shareNoticeSeen) {
+        val observation = if (s.sharing) {
             Observation.fromSpell(
                 spell = spell,
                 installId = community.ids.installId(),
                 today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()),
                 appVersion = BuildConfig.VERSION_NAME.take(20),
-                locale = Locale.getDefault().language.take(10),
+                locale = AppLanguages.current(getApplication()).languageOr(Locale.getDefault().language).take(10),
                 id = UUID.randomUUID().toString(),
             )
         } else null

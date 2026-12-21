@@ -33,9 +33,9 @@ import com.wand.lighter.R
 import com.wand.lighter.spells.ExportKind
 import com.wand.lighter.ui.EraseState
 import com.wand.lighter.ui.WandUiState
+import com.wand.lighter.ui.sharing
 import com.wand.lighter.ui.theme.WandColors
 import com.wand.lighter.ui.theme.WandType
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,13 +54,14 @@ fun AjustesScreen(
     onShare: (Boolean) -> Unit,
     onErase: () -> Unit,
     onEraseShown: () -> Unit,
+    focusPassword: Boolean = false,
 ) {
     val activity = LocalContext.current as Activity
     val uriHandler = LocalUriHandler.current
     val language = remember { AppLanguages.current(activity) }
     var languageOpen by rememberSaveable { mutableStateOf(false) }
     var confirmErase by rememberSaveable { mutableStateOf(false) }
-    var manualOpen by rememberSaveable { mutableStateOf(false) }
+    var manualOpen by rememberSaveable { mutableStateOf(focusPassword) }
     val snackbar = remember { SnackbarHostState() }
     val working = stringResource(R.string.erase_working)
     val done = stringResource(R.string.erase_done)
@@ -89,7 +90,7 @@ fun AjustesScreen(
             SectionLabel(R.string.settings_general)
             SettingRow(
                 Icons.Rounded.Translate, stringResource(R.string.language_title),
-                if (language == AppLanguage.SYSTEM) stringResource(R.string.language_system_current, systemLanguageName()) else languageLabel(language),
+                if (language == AppLanguage.SYSTEM) stringResource(R.string.language_system_current, stringResource(R.string.current_language_name)) else languageLabel(language),
                 onClick = { languageOpen = true },
             )
 
@@ -124,9 +125,9 @@ fun AjustesScreen(
             SectionLabel(R.string.settings_community)
             SettingRow(
                 Icons.Rounded.Groups, stringResource(R.string.share_title),
-                stringResource(if (state.shareEnabled) R.string.share_on_hint else R.string.share_off_hint),
-                modifier = Modifier.toggleable(value = state.shareEnabled, role = Role.Switch, onValueChange = onShare),
-            ) { Switch(checked = state.shareEnabled, onCheckedChange = null) }
+                stringResource(if (state.sharing) R.string.share_on_hint else R.string.share_off_hint),
+                modifier = Modifier.toggleable(value = state.sharing, role = Role.Switch, onValueChange = onShare),
+            ) { Switch(checked = state.sharing, onCheckedChange = null) }
             SettingRow(
                 Icons.Rounded.DeleteOutline, stringResource(R.string.erase_title), stringResource(R.string.erase_hint),
                 onClick = { confirmErase = true }, enabled = state.erase != EraseState.Working,
@@ -199,12 +200,6 @@ private fun languageLabel(lang: AppLanguage): String = stringResource(
         AppLanguage.EN -> R.string.language_en
     },
 )
-
-/** The phone's language, named in itself («Español», «English»). */
-private fun systemLanguageName(): String {
-    val locale = Locale.getDefault()
-    return locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }
-}
 
 @Composable
 private fun SectionLabel(text: Int) {

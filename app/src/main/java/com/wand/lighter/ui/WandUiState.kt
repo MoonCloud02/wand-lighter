@@ -104,6 +104,9 @@ data class WandUiState(
 
 val WandUiState.showCommunityNotice: Boolean get() = riskAccepted && !shareNoticeSeen
 
+/** Descriptions leave the phone only once the community notice was answered with sharing on. */
+val WandUiState.sharing: Boolean get() = shareEnabled && shareNoticeSeen
+
 /** Any answer to «compartir» (notice or Ajustes switch) also counts as having seen the notice. */
 fun WandUiState.withShare(enabled: Boolean): WandUiState = copy(shareEnabled = enabled, shareNoticeSeen = true)
 

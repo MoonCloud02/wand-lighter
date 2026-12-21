@@ -11,6 +11,9 @@ import java.util.Locale
 enum class AppLanguage(val tag: String) {
     SYSTEM(""), ES("es"), EN("en");
 
+    /** The chosen language, or [fallback] (the phone's) when following the phone. */
+    fun languageOr(fallback: String): String = tag.ifEmpty { fallback }
+
     companion object {
         fun fromTag(tag: String?): AppLanguage {
             val language = tag?.substringBefore('-')?.substringBefore('_')

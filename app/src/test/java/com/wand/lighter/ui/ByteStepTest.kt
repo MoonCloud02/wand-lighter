@@ -7,7 +7,7 @@ import com.wand.lighter.spells.Spell
 import com.wand.lighter.spells.SpellBook
 import com.wand.lighter.spells.key
 
-class ByteSliderValueTest {
+class ByteStepTest {
     @Test fun stepByteMovesByOneAndClampsAtBothEnds() {
         assertEquals(9, stepByte(10, -1))
         assertEquals(11, stepByte(10, 1))

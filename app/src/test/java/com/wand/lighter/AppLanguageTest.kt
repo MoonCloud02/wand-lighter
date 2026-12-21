@@ -11,4 +11,10 @@ class AppLanguageTest {
         assertEquals(AppLanguage.SYSTEM, AppLanguage.fromTag(null))
         assertEquals(AppLanguage.SYSTEM, AppLanguage.fromTag("fr"))
     }
+
+    @Test fun observationLanguageIsTheAppsChoiceOrTheFallback() {
+        assertEquals("es", AppLanguage.ES.languageOr("fr"))
+        assertEquals("en", AppLanguage.EN.languageOr("es"))
+        assertEquals("fr", AppLanguage.SYSTEM.languageOr("fr"))
+    }
 }

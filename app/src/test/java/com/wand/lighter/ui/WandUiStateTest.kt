@@ -159,4 +159,11 @@ class WandUiStateTest {
         assertTrue(s.shareEnabled)
         assertTrue(s.shareNoticeSeen)
     }
+
+    @Test fun sharingNeedsTheNoticeAnswered() {
+        val unanswered = WandUiState.initial().copy(riskAccepted = true, shareNoticeSeen = false, shareEnabled = true)
+        assertFalse(unanswered.sharing)
+        assertTrue(unanswered.copy(shareNoticeSeen = true).sharing)
+        assertFalse(unanswered.copy(shareNoticeSeen = true, shareEnabled = false).sharing)
+    }
 }

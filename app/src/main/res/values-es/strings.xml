@@ -327,4 +327,6 @@
     <string name="support_hint">Invítame un café en Ko-fi · ko-fi.com/miguelluna02</string>
     <string name="about_title">Acerca de Wand Lighter</string>
     <string name="about_hint">Versión %1$s · código abierto en GitHub</string>
+    <string name="current_language_name">Español</string>
+    <string name="see_full_collection">Ver la colección completa</string>
 </resources>

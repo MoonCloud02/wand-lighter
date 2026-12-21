@@ -45,7 +45,9 @@ fun ExportarScreen(state: WandUiState, initialKind: ExportKind, onBack: () -> Un
     var kind by rememberSaveable { mutableStateOf(initialKind) }
     var format by rememberSaveable { mutableStateOf(ExportFormat.CSV) }
     var unredacted by rememberSaveable { mutableStateOf(false) }
-    val content = SpellExport.content(kind, format, state.book, state.log, unredacted && kind == ExportKind.LOG)
+    val content = remember(kind, format, unredacted, state.book, state.log) {
+        SpellExport.content(kind, format, state.book, state.log, unredacted && kind == ExportKind.LOG)
+    }
     val fileName = remember(kind, format) { SpellExport.fileName(kind, format, System.currentTimeMillis()) }
 
     val context = LocalContext.current

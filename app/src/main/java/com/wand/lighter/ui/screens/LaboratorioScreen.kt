@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,11 +46,14 @@ fun LaboratorioScreen(
     onSelect: (Int, Int) -> Unit,
     onDescribe: (Int, Int, String, String?, String?, String?, Boolean?) -> Unit,
     onSettings: () -> Unit,
+    onPassword: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val hi = state.selectedCode
     val lo = state.selectedLo
-    var describe by remember { mutableStateOf<Spell?>(null) }
+    // Saved as hi * 256 + lo (-1 = closed) so the sheet survives rotation.
+    var describeKey by rememberSaveable { mutableIntStateOf(-1) }
+    val describe = if (describeKey < 0) null else state.book[describeKey shr 8, describeKey and 0xFF] ?: Spell(describeKey shr 8, describeKey and 0xFF)
     val animate = rememberAnimationsEnabled()
     val presentation = castPresentation(state.status, hi)
     val session = labSession(state.book, sessionStart)
@@ -87,7 +91,11 @@ fun LaboratorioScreen(
                 Box(Modifier.padding(top = 14.dp)) {
                     if (presentation.kind == CastKind.ERROR) {
                         ErrorCard(presentation, onRecovery = { r ->
-                            if (r == Recovery.DESCRIBE) describe = state.book[hi, lo] ?: Spell(hi, lo) else onSettings()
+                            when (r) {
+                                Recovery.DESCRIBE -> describeKey = hi * 256 + lo
+                                Recovery.PASSWORD -> onPassword()
+                                Recovery.SETTINGS -> onSettings()
+                            }
                         })
                     } else StatusLine(presentation, animate)
                 }
@@ -96,16 +104,16 @@ fun LaboratorioScreen(
                     Text(stringResource(R.string.lab_session_hint), color = WandColors.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp))
                 }
             }
-            items(session, key = { "${it.code}/${it.lo}" }) { spell -> SessionRow(spell) { describe = spell } }
+            items(session, key = { "${it.code}/${it.lo}" }) { spell -> SessionRow(spell) { describeKey = spell.code * 256 + spell.lo } }
         }
     }
     describe?.let { spell ->
         DescribirSheet(
             spell,
-            onDismiss = { describe = null },
+            onDismiss = { describeKey = -1 },
             onSave = { name, note, color, pattern, vibrates ->
                 onDescribe(spell.code, spell.lo, name, note, color, pattern, vibrates)
-                describe = null
+                describeKey = -1
             },
         )
     }
@@ -181,7 +189,8 @@ private fun BitStrip(hi: Int, lo: Int, modifier: Modifier = Modifier) {
                         }
                     }
                 }
-                Text(label, color = color, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.fillMaxWidth())
+                // Unbounded so a long label at a large font overflows its narrow group instead of clipping.
+                Text(label, color = color, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth().wrapContentWidth(unbounded = true))
             }
         }
     }
