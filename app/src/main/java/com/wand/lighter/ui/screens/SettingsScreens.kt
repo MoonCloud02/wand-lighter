@@ -4,9 +4,11 @@ import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -126,7 +128,12 @@ fun AjustesScreen(
                     onUpdate = { if (canInstall(activity)) onStartUpdate() else permissionOpen = true },
                     onNotes = { runCatching { uriHandler.openUri(offer.notesUrl) } },
                     onCancel = onCancelUpdate,
-                    onInstall = { onConsumeReady()?.let { apk -> runCatching { activity.startActivity(installIntent(activity, apk)) } } },
+                    onInstall = {
+                        val apk = onConsumeReady()
+                        // The file is gone: the user asked for the install, so download again.
+                        if (apk == null) { if (canInstall(activity)) onStartUpdate() else permissionOpen = true }
+                        else runCatching { activity.startActivity(installIntent(activity, apk)) }
+                    },
                 )
             }
             SectionLabel(R.string.settings_general)
@@ -187,12 +194,13 @@ fun AjustesScreen(
     }
 
     if (permissionOpen) {
-        ModalBottomSheet(onDismissRequest = { permissionOpen = false }, containerColor = WandColors.Surface, contentColor = WandColors.Ivory) {
+        ModalBottomSheet(onDismissRequest = { permissionOpen = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = WandColors.Surface, contentColor = WandColors.Ivory) {
             Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.update_perm_title), style = WandType.display(22))
                 Text(stringResource(R.string.update_perm_body), color = WandColors.Muted)
                 Text(stringResource(R.string.update_perm_steps), color = WandColors.Muted)
                 Button(
+                    colors = ButtonDefaults.buttonColors(containerColor = WandColors.Gilt, contentColor = WandColors.GiltText),
                     onClick = {
                         permissionOpen = false
                         awaitingPermission = true
@@ -282,7 +290,7 @@ private fun UpdateCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Icon(Icons.Rounded.FileDownload, contentDescription = null, tint = WandColors.Gilt, modifier = Modifier.size(24.dp))
             Column {
-                Text(stringResource(R.string.update_card_title, offer.versionName), color = WandColors.Ivory, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.update_card_title, offer.versionName), color = WandColors.Ivory, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                 val mb = Math.max(1L, Math.round(offer.size / 1_000_000.0))
                 if (phase == UpdatePhase.Idle) {
                     Text(stringResource(R.string.update_card_body, BuildConfig.VERSION_NAME, mb.toInt()), color = WandColors.Muted, style = MaterialTheme.typography.bodyMedium)
@@ -291,7 +299,7 @@ private fun UpdateCard(
         }
         when (phase) {
             UpdatePhase.Idle -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(onClick = onUpdate, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.update_now)) }
+                Button(onClick = onUpdate, colors = ButtonDefaults.buttonColors(containerColor = WandColors.Gilt, contentColor = WandColors.GiltText), modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.update_now)) }
                 OutlinedButton(
                     onClick = onNotes,
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = WandColors.Gilt),
@@ -300,7 +308,9 @@ private fun UpdateCard(
             }
             is UpdatePhase.Downloading -> {
                 val text = stringResource(R.string.update_downloading, phase.pct)
-                Text(text, color = WandColors.Muted, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                // Announced once per phase; the progress bar carries the changing percentage.
+                val announce = stringResource(R.string.update_downloading_a11y)
+                Text(text, color = WandColors.Muted, modifier = Modifier.semantics { contentDescription = announce; liveRegion = LiveRegionMode.Polite })
                 LinearProgressIndicator(progress = { phase.pct / 100f }, modifier = Modifier.fillMaxWidth(), color = WandColors.Gilt, trackColor = WandColors.Rule)
                 TextButton(onClick = onCancel, colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt), modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.cancel)) }
             }
@@ -310,11 +320,11 @@ private fun UpdateCard(
             }
             is UpdatePhase.Ready -> {
                 Text(stringResource(R.string.update_ready), color = WandColors.Muted, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                Button(onClick = onInstall, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.update_install)) }
+                Button(onClick = onInstall, colors = ButtonDefaults.buttonColors(containerColor = WandColors.Gilt, contentColor = WandColors.GiltText), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.update_install)) }
             }
             UpdatePhase.NetError -> {
                 Text(stringResource(R.string.update_net_error), color = WandColors.Muted, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                Button(onClick = onUpdate, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.retry)) }
+                Button(onClick = onUpdate, colors = ButtonDefaults.buttonColors(containerColor = WandColors.Gilt, contentColor = WandColors.GiltText), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.retry)) }
             }
             UpdatePhase.Mismatch -> {
                 Text(stringResource(R.string.update_mismatch), color = WandColors.Muted, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })

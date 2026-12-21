@@ -371,11 +371,12 @@
     <string name="update_card_body">You have %1$s · %2$d MB from GitHub</string>
     <string name="update_now">Update</string>
     <string name="update_notes">What\'s new</string>
+    <string name="update_downloading_a11y">Downloading update</string>
     <string name="update_downloading">Downloading… %1$d%%</string>
     <string name="update_verifying">Checking that it is the official version…</string>
     <string name="update_ready">Downloaded and checked. Android will ask you to confirm the install.</string>
     <string name="update_install">Install</string>
-    <string name="update_net_error">Couldn\'t download. Check your connection and try again.</string>
+    <string name="update_net_error">Couldn\'t download. Check your connection and free space, then try again.</string>
     <string name="update_mismatch">The file doesn\'t match the published version, so it wasn\'t installed. Your app is unchanged.</string>
     <string name="update_view_release">See the release on GitHub</string>
     <string name="update_perm_title">Allow the update to install</string>

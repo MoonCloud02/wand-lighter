@@ -29,6 +29,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wand.lighter.Hex
@@ -78,10 +79,10 @@ fun LanzarScreen(
             }
             state.update.offer?.takeIf { state.showUpdateNotice }?.let { offer ->
                 Row(
-                    Modifier.fillMaxWidth().padding(bottom = 10.dp).heightIn(min = 56.dp)
+                    Modifier.fillMaxWidth().padding(bottom = 18.dp).heightIn(min = 56.dp)
                         .border(1.dp, WandColors.Rule, RoundedCornerShape(14.dp))
                         .clip(RoundedCornerShape(14.dp))
-                        .clickable(onClick = onSettings)
+                        .clickable(role = Role.Button, onClick = onSettings)
                         .padding(start = 14.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
