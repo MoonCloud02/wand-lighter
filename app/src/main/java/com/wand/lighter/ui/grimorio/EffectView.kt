@@ -78,7 +78,9 @@ fun cambiarGroups(
     val all = book.spells.values
     val favorites = all.filter { it.favorite }.sortedBy { it.code }
     val recent = all.filter { !it.favorite && it.lastCastMillis != null }.sortedWith(newestFirst).take(20)
-    val described = all.filter { !it.favorite && it.lastCastMillis == null && it.isNamed }.sortedBy { it.code }
+    val recentCodes = recent.map { it.code }.toSet()
+    // Named spells pushed out of the recent list stay reachable here.
+    val described = all.filter { !it.favorite && it.code !in recentCodes && it.isNamed }.sortedBy { it.code }
     return listOf(CambiarGroup.FAVORITES to favorites, CambiarGroup.RECENT to recent, CambiarGroup.DESCRIBED to described)
         .map { (group, spells) -> group to spells.map { it.view() }.filter(::matches) }
         .filter { it.second.isNotEmpty() }

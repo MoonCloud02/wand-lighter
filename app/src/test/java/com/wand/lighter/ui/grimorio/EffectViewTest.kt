@@ -66,4 +66,12 @@ class EffectViewTest {
         assertTrue(cambiarGroups(book, "azul") { "Azul" }.isNotEmpty())
         assertTrue(cambiarGroups(book, "zzz") { "Azul" }.isEmpty())
     }
+
+    @Test fun namedSpellBeyondRecentLimitStaysReachable() {
+        var book = empty.recordCast(0x01, 0x10, 1).describe(0x01, "Mi favorito sin corazón", null)
+        for (code in 0x40 until 0x40 + 25) book = book.recordCast(code, 0x10, 100L + code)
+        val groups = cambiarGroups(book, "") { it.name ?: "" }.toMap()
+        assertEquals(listOf(0x01), groups.getValue(CambiarGroup.DESCRIBED).map { it.code })
+        assertEquals(listOf(0x01), cambiarGroups(book, "corazón") { it.name ?: "" }.flatMap { it.second }.map { it.code })
+    }
 }

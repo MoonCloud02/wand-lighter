@@ -240,4 +240,5 @@
     <string name="group_described">DESCRITOS</string>
     <string name="search_no_match">Nada coincide con «%1$s». Busca un color (azul, rojo…) o un patrón (pulsos, continuo).</string>
     <string name="cambiar_empty">Aún no hay efectos guardados. Prueba Sorpresa o lanza uno.</string>
+    <string name="cast_invalid_title">Contraseña no válida</string>
 </resources>

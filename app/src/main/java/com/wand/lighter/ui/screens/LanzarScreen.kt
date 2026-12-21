@@ -93,6 +93,7 @@ fun LanzarScreen(
             }
             if (presentation.kind == CastKind.ERROR) {
                 ErrorCard(presentation, onRecovery = { r ->
+                    // Presentation only shows DESCRIBE for an Unconfirmed of the shown code.
                     if (r == Recovery.DESCRIBE) describe = state.book.spells[state.selectedCode] ?: Spell(state.selectedCode, state.selectedLo)
                     else onSettings()
                 })
@@ -104,7 +105,8 @@ fun LanzarScreen(
                 kind = presentation.kind,
                 ackAtMillis = presentation.ackAtMillis,
                 showCode = state.advanced && !state.surprise,
-                onToggleFavorite = { onToggleFavorite(state.selectedCode, state.selectedLo) },
+                // Hidden while a surprise is armed: the heart would reveal or silently change the hidden code.
+                onToggleFavorite = if (state.surprise) null else ({ onToggleFavorite(state.selectedCode, state.selectedLo) }),
                 animate = animate,
             )
         }
@@ -145,7 +147,7 @@ fun LanzarScreen(
         if (state.advanced) item { RegistroCard(state.log, state.book, onClearLog) }
         item {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                TextButton(onClick = { uriHandler.openUri(KOFI_URL) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = { runCatching { uriHandler.openUri(KOFI_URL) } }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(Icons.Rounded.Coffee, contentDescription = null, tint = WandColors.Muted, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.kofi_support), color = WandColors.Muted, style = MaterialTheme.typography.bodySmall)

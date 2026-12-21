@@ -136,4 +136,5 @@
     <string name="group_described">DESCRIBED</string>
     <string name="search_no_match">Nothing matches “%1$s”. Try a color (blue, red…) or a pattern (pulses, steady).</string>
     <string name="cambiar_empty">No saved effects yet. Try Surprise or cast one.</string>
+    <string name="cast_invalid_title">Invalid password</string>
 </resources>

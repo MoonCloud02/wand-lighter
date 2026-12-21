@@ -342,7 +342,7 @@ fun EffectHero(
     kind: CastKind,
     ackAtMillis: Long?,
     showCode: Boolean,
-    onToggleFavorite: () -> Unit,
+    onToggleFavorite: (() -> Unit)?,
     animate: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -366,7 +366,7 @@ fun EffectHero(
                 Box(Modifier.size(10.dp).background(color, CircleShape))
                 Text(effectSubtitle(view, withVibration = false), color = SoftIvory, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 if (showCode) Badge(view.codeLabel, WandColors.Muted, mono = true)
-                IconButton(onClick = onToggleFavorite) {
+                if (onToggleFavorite != null) IconButton(onClick = onToggleFavorite) {
                     Icon(
                         if (view.favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                         contentDescription = stringResource(if (view.favorite) R.string.favorite_remove else R.string.favorite_add),

@@ -44,4 +44,15 @@ class CastPresentationTest {
         assertEquals(CastKind.ERROR, p.kind)
         assertNull(p.recovery)
     }
+
+    @Test fun unconfirmedForOtherCodeIsReady() {
+        assertEquals(CastKind.READY, castPresentation(CastStatus.Unconfirmed(0x2A), shownCode = 0x21).kind)
+        assertEquals(CastKind.ERROR, castPresentation(CastStatus.Unconfirmed(0x2A), shownCode = 0x2A).kind)
+    }
+
+    @Test fun invalidPasswordHasOwnMessage() {
+        val p = castPresentation(CastStatus.InvalidPassword(true), 0x10)
+        assertEquals(R.string.cast_invalid_title, p.title)
+        assertEquals(R.string.status_invalid_password, p.body)
+    }
 }

@@ -28,13 +28,15 @@ fun castPresentation(status: CastStatus, shownCode: Int): CastPresentation = whe
     is CastStatus.Launched ->
         if (status.code != shownCode) ready
         else CastPresentation(CastKind.ACK, R.string.cast_ack_title, R.string.cast_ack_body, ackAtMillis = status.atMillis)
-    is CastStatus.Unconfirmed -> CastPresentation(CastKind.ERROR, R.string.cast_noack_title, R.string.cast_noack_body, Recovery.DESCRIBE)
+    is CastStatus.Unconfirmed ->
+        if (status.code != shownCode) ready
+        else CastPresentation(CastKind.ERROR, R.string.cast_noack_title, R.string.cast_noack_body, Recovery.DESCRIBE)
     CastStatus.Moved -> CastPresentation(CastKind.ERROR, R.string.cast_lost_title, R.string.cast_lost_body)
     is CastStatus.Blocked ->
         if (status.reason == BlockReason.AUTH_LIMITED) CastPresentation(CastKind.ERROR, R.string.cast_locked_title, R.string.cast_locked_body, Recovery.SETTINGS)
         else CastPresentation(CastKind.ERROR, R.string.cast_unknown_title, R.string.cast_unknown_body, Recovery.SETTINGS)
-    is CastStatus.Rejected, is CastStatus.InvalidPassword ->
-        CastPresentation(CastKind.ERROR, R.string.cast_rejected_title, R.string.cast_rejected_body, Recovery.PASSWORD)
+    is CastStatus.Rejected -> CastPresentation(CastKind.ERROR, R.string.cast_rejected_title, R.string.cast_rejected_body, Recovery.PASSWORD)
+    is CastStatus.InvalidPassword -> CastPresentation(CastKind.ERROR, R.string.cast_invalid_title, R.string.status_invalid_password, Recovery.PASSWORD)
     is CastStatus.DiagnosticDone -> CastPresentation(CastKind.READY, R.string.status_diag_done, R.string.cast_ready_body)
     is CastStatus.DiagnosticPartial ->
         CastPresentation(CastKind.READY, R.string.status_diag_partial, R.string.cast_ready_body, titleArg = Hex.byte(status.page))
