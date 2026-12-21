@@ -257,7 +257,7 @@
     <string name="see_full_collection">See the full collection</string>
     <string name="describir_close">Close without saving</string>
     <string name="describir_headline">What did your wand do?</string>
-    <string name="describir_subtitle_tail">Tell what you saw, not what you expected; "Not sure" works too.</string>
+    <string name="describir_subtitle_tail">Tell what you saw, not what you expected; \"Not sure\" works too.</string>
     <string name="describir_motion">How the light moved</string>
     <string name="describir_vibrated">It vibrated</string>
     <string name="describir_not_vibrated">It did not vibrate</string>

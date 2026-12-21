@@ -114,7 +114,7 @@ fun DescribirScreen(
                 Text("$head. ${stringResource(R.string.describir_subtitle_tail)}", color = WandColors.Muted, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 8.dp))
                 Group(stringResource(R.string.detail_color)) {
                     COLOR_IDS.forEach { id ->
-                        Chip(stringResource(colorLabelRes(id)!!), color == id, dot = swatchArgb(id)?.let(::Color)) { color = if (color == id) "" else id }
+                        Chip(stringResource(colorLabelRes(id)!!), color == id, dot = swatchArgb(id)?.takeIf { id != "multicolor" }?.let(::Color)) { color = if (color == id) "" else id }
                     }
                     Chip(stringResource(R.string.describir_unsure), color == UNSURE) { color = if (color == UNSURE) "" else UNSURE }
                 }
@@ -181,7 +181,10 @@ fun DescribirScreen(
             }
         } else {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                val picked = EffectView(code, lo, null, color.takeIf { it.isNotEmpty() && it != UNSURE }, pattern.takeIf { it.isNotEmpty() && it != UNSURE }, null, null, false)
+                val pickedColor = color.takeIf { it.isNotEmpty() && it != UNSURE }
+                // A lit color with no pattern answer shows steady, so the hero keeps the picked color.
+                val pickedPattern = pattern.takeIf { it.isNotEmpty() && it != UNSURE } ?: "steady".takeIf { pickedColor != null && pickedColor != "none" }
+                val picked = EffectView(code, lo, null, pickedColor, pickedPattern, null, null, false)
                 Box(Modifier.fillMaxWidth().padding(top = 28.dp), contentAlignment = Alignment.Center) {
                     LedStrokes(swatchArgb(picked.colorId)?.let(::Color) ?: WandColors.Muted, ledModeOf(picked), 96.dp, rememberAnimationsEnabled())
                 }
