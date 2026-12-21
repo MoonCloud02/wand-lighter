@@ -1,0 +1,118 @@
+# Grimorio · Parte 2 — Colección (Catálogo, Detalle, Favoritos)
+
+**Fecha:** 2026-12-20 · **Rama:** `feat/grimorio-coleccion` (desde `master` b8115be)
+**Referencia visual:** lienzo «Wand Lighter · Grimorio contemporáneo» (artefacto `89067adc-f6e9-45ca-b592-96475efd8b15`), artboards `Catalogo.dc.html`, `Detalle.dc.html`, `Favoritos.dc.html`. Parte 1: `docs/superpowers/specs/2026-12-20-grimorio-parte1-lanzar-design.md` (tema y piezas en `ui/grimorio/`).
+
+## Por qué
+Miguel eligió la barra del lienzo: **Lanzar · Colección · Cuaderno**. Hoy la app tiene Lanzar · Catálogo · Favoritos, y Catálogo y Favoritos son pantallas «Próximamente». Colección es donde se exploran los efectos conocidos y se guardan los favoritos. Para que sirva desde la primera instalación, la app trae un **catálogo inicial** con lo que Miguel ya observó en su varita (`color-map.md`). Cuando exista el catálogo comunitario (parte 6, servidor en otra sesión), lo reemplaza con el mismo formato.
+
+## Objetivos
+1. Barra inferior Lanzar · Colección · Cuaderno.
+2. Catálogo inicial empaquetado en la app, con el formato de `GET /v1/catalog`.
+3. Colección con dos pestañas: **Catálogo** (buscar, filtrar, abrir detalle) y **Favoritos** (lanzar, quitar con deshacer).
+4. **Detalle** de un efecto: ficha, datos observados, tu nota, «Anotar» y «Usar este efecto».
+5. Lanzar y Cambiar muestran el nombre y los trazos del catálogo cuando el efecto elegido no tiene descripción propia.
+
+## No objetivos
+- Cuaderno: parte 4. La pestaña existe y muestra «Próximamente». «Por describir» sigue en Lanzar.
+- Comunidad (marca «Comunidad · N varitas», descarga del catálogo, envío): parte 6.
+- «Evidencia: Confirmado N veces» e historial de notas con fecha (el lienzo los muestra): no hay datos hasta la parte 6. El lienzo queda como objetivo final; no se edita.
+- Cambiar no gana un grupo «Catálogo»: Colección es el sitio para explorar.
+
+## Antiobjetivos
+- Inventar atributos: cada entrada del catálogo es una observación real de `color-map.md`; nada se deduce del formato HI:LO ni de «familias». Las predicciones del documento no entran.
+- Decir que tu varita hará lo mismo: el catálogo se presenta como «observado en una sola varita».
+- Sobrescribir lo que describiste: tu nombre y tu nota siempre ganan.
+- Romper los invariantes de PRODUCT.md (solo página 6, etc.). Esta parte no toca el protocolo.
+
+## Restricciones
+- Las de la parte 1: Kotlin + Compose M3, `minSdk 21`, JDK 17, textos en `values` y `values-es`, objetivos táctiles ≥ 48 dp, todo estático con animaciones desactivadas.
+- Coordinación con la sesión de comunidad: `WandUiState.kt`, `WandViewModel.kt`, `SpellBook.kt` solo con cambios pequeños y aditivos; avisarle del formato del archivo del catálogo y de dónde vive en el estado.
+- Cambios visuales: el lienzo ya tiene estas pantallas; lo que no se implementa (ver No objetivos) no requiere editarlo.
+
+## Enfoques considerados (origen de los efectos del Catálogo)
+- **A. Solo tu libro.** Simple, pero una instalación nueva ve un catálogo casi vacío.
+- **B. Catálogo inicial empaquetado (elegido por Miguel).** Los efectos de `color-map.md` en un archivo con el formato de `/v1/catalog`; tus efectos con nombre se suman encima. La parte 6 solo cambia de dónde sale el archivo.
+- **C. Esperar al servidor.** Colección vacía hasta la parte 6.
+
+## Catálogo inicial
+- Archivo `app/src/main/assets/catalog.json`, mismo formato que `GET /v1/catalog` del diseño de comunidad:
+  `{"version": 1, "effects": [{"hi": 42, "lo": 16, "name": "…", "description": "…", "color": "yellow", "pattern": "sequence", "vibrates": true, "wandCount": 1}]}`.
+  - `color` usa los ids de `SpellMetadata.colorIds`; `pattern` los de `SpellMetadata.patternIds` (steady, pulse, blink, sequence, other); `vibrates` true/false/null.
+- Contenido: una entrada por fila de «Observaciones por código (LO=10)» y de «Observaciones con otros valores de LO» de `color-map.md` (versión del 2026-12-20), **excepto** las filas sin luz visible (`27/10`, `2F/10`) y `10/10` (color y patrón sin clasificar). Unas 50 entradas.
+- Reglas de traducción de cada fila:
+  - **Nombre** (español, propuesto): patrón + color, distinto entre entradas cuando el patrón observado difiere («Secuencia amarilla», «Rebote amarillo», «Pulsos de atardecer» para `DE`). Si dos entradas observan lo mismo (p. ej. `CA` y `DA`), el nombre puede repetirse; la descripción y el código las distinguen.
+  - **Descripción** (español): una o dos frases con lo observado (patrón y vibración tal como dice la fila, p. ej. «Dos vibraciones: a mitad y al terminar»). Sin notas de proceso («CSV de efectos», «confirmaste…»).
+  - **Color:** el primero que nombra la fila → id. «Rojo/rosado» → `red`; «Rosado/morado» → `purple`; «Naranja pálido/rosado» → `orange`; varias zonas de color distintas («Rosado, punta amarilla/blanca», «Blanco azulado en la base, más blanco en la punta», «Naranja en la punta, más rosado hacia abajo») → `multicolor`.
+  - **Patrón:** secuencia → `sequence`; continuo → `steady`; pulsos → `pulse`; parpadeo → `blink`; pulsos asincrónicos, rebote, mezcla de secuencia y pulsos, «extraño» → `other`.
+  - **Vibración:** «No» → false; cualquier vibración → true; «Pendiente confirmar» / «Sin confirmar» → null.
+  - `wandCount`: 1 (no se muestra en esta parte).
+- Lectura: `CatalogJson.decode(text): List<CatalogEffect>` en `spells/`. Una entrada mal formada (campos que faltan, color o patrón desconocidos, `hi`/`lo` fuera de byte) se ignora sola; JSON ilegible ⇒ lista vacía. Si dos entradas tienen el mismo `(hi, lo)`, gana la primera.
+- Carga: el ViewModel lee el asset una vez al iniciar y lo pone en el estado (`WandUiState.catalog`, lista inmutable). La parte 6 reemplazará esa lista con el catálogo descargado.
+
+## Cómo se combina con tu libro
+Clave de un efecto: `(code, lo)`. El libro guarda una entrada por código con el último LO lanzado.
+
+`effectViewOf(book, catalog, code, lo)` (amplía la de la parte 1):
+1. Si tu libro tiene ese código **con ese LO** y lo describiste (nombre, color o patrón) ⇒ todo sale de tu entrada (como en la parte 1).
+2. Si no, y el catálogo tiene `(code, lo)` ⇒ nombre, color, patrón, vibración y descripción del catálogo.
+3. Si no ⇒ «Código 2A», trazos desconocidos (parte 1).
+- `favorite` sale de tu libro solo si tu entrada de ese código tiene ese mismo LO.
+- La nota de tu libro se muestra aparte en Detalle («Tus notas»), aunque los demás campos vengan del catálogo.
+
+**El libro sigue con clave `code`** (decidido en el diseño de comunidad: no se reestructura). Consecuencia aceptada: tu entrada de un código «pertenece» solo a la fila `(code, tu LO)`. Choque real solo si lanzaste a mano un código que en el catálogo tiene otro LO (hoy `89/90`, `88/90`, `81/88`, `4B/38`). En ese caso, en la fila del catálogo con el otro LO el corazón **no aparece** (marcarlo cambiaría tu otra entrada) y «Anotar» tampoco; se muestra con los datos del catálogo. *(Decisión del constructor/Claude.)*
+
+Lista de Colección `collection(book, catalog)`: todas las entradas del catálogo más tus efectos con nombre que no estén en el catálogo con el mismo `(code, lo)`; cada una resuelta con `effectViewOf`. Orden: por nombre mostrado (sin distinguir mayúsculas), luego por código.
+
+## Barra inferior
+Lanzar (varita) · Colección (libro abierto) · Cuaderno (cuaderno). Cuaderno muestra la pantalla «Próximamente» existente con título «Cuaderno».
+
+## Colección
+- Barra superior: «Colección» (Bodoni). Pestañas Material: «Catálogo» y «Favoritos · N» (N = cantidad de favoritos).
+- **Catálogo:**
+  - Campo de búsqueda redondo «Nombre, color o patrón». Busca en nombre, color, patrón (textos del idioma del teléfono) y código, sin distinguir mayúsculas.
+  - Chips de color en fila horizontal: «Todos» + los colores presentes en la lista, en el orden de `SpellMetadata.colorIds`, con punto de color.
+  - Chip «Solo con vibración» (solo `vibrates == true`).
+  - Contador: «N efectos observados» sin filtros; «N de M efectos» con filtros.
+  - Filas `EffectRow` (miniatura de trazos, nombre, «color · patrón · vibración»), corazón relleno si es favorito. Tocar abre Detalle.
+  - Vacío por filtros: «Nada por aquí.» + «Ningún efecto observado coincide. Quita un filtro o prueba otra palabra.» + botón «Quitar filtros».
+  - Nota al pie: «Observado en una sola varita. Nombres propuestos; tu varita puede comportarse distinto.»
+  - Búsqueda y filtros viven mientras la pestaña está abierta (no se guardan).
+- **Favoritos:**
+  - «Guardados en este teléfono. Tócalo para lanzarlo.»
+  - Filas con los favoritos (resueltos con `effectViewOf`), orden por nombre. Tocar ⇒ selecciona ese `(code, lo)` y va a Lanzar.
+  - Corazón a la derecha ⇒ quita el favorito y muestra snackbar «Quitado: <nombre>» con «Deshacer» (vuelve a marcarlo).
+  - Vacío: corazón grande, «Tus favoritos viven aquí.», «Toca el corazón de un efecto para tenerlo a un toque, incluso sin conexión.», botón «Explorar el catálogo» (cambia a la pestaña Catálogo).
+- Al marcar como favorito un efecto del catálogo que no está en tu libro se crea su entrada con ese LO (comportamiento de la parte 1).
+
+## Detalle
+Pantalla completa sobre Colección (sin barra inferior), con botón atrás del sistema.
+- Barra: volver · corazón (snackbar «Guardado en favoritos» / «Quitado de favoritos», con «Deshacer» al quitar).
+- Ficha: `EffectHero` sin sello ni estado (punto + «color · patrón», nombre grande, trazos animados, descripción, vibración).
+- Datos: Color, Luz (patrón), Vibración («Vibra», «No observada», o «Sin confirmar» si null).
+- Avanzado: HI / LO y comando `A2 06 6E HI LO 11` en monoespaciada.
+- «Tus notas»: tu nota del libro si existe (sin fecha). Si no hay, la sección no aparece.
+- Pie: «Anotar» (abre la hoja Describir actual para ese código) y «Usar este efecto» (selecciona `(code, lo)` y va a Lanzar).
+  - Describir **no se rellena** con los datos del catálogo: se anota lo que hizo tu varita, no lo esperado (principio de verdad). Si ya tienes entrada, se rellena con la tuya, como hoy.
+  - Si el código no está en tu libro, la entrada nueva se crea con el LO de la fila (`SpellBook.describe` gana un parámetro `lo` opcional, aditivo; hoy usa 0x10). *(Decisión del constructor/Claude.)*
+- Nota final: «Nombre propuesto, basado en lo observado en una varita. La luz animada es una guía de color y ritmo, no una reproducción exacta del hardware.» Solo si los datos vienen del catálogo.
+
+## Lanzar y Cambiar
+Pasan a usar `effectViewOf(book, catalog, …)`; nada más cambia. Ejemplo: elegir «Pulsos de atardecer» en Colección ⇒ Lanzar muestra ese nombre y sus trazos naranja en pulsos. «Por describir» sigue listando lo lanzado sin nombre propio, aunque esté en el catálogo: pide lo que hizo **tu** varita.
+
+## Pruebas
+- `CatalogJson`: decodifica el ejemplo; entrada mal formada ignorada sin perder las demás; JSON ilegible ⇒ vacío; `(hi, lo)` duplicado ⇒ gana la primera.
+- El asset real: se lee desde `src/main/assets/catalog.json`, todas las entradas válidas, ninguna de `27/10`, `2F/10`, `10/10`, al menos 40 entradas.
+- `effectViewOf` con catálogo: entrada propia descrita gana; propia sin describir ⇒ catálogo; LO distinto ⇒ no mezcla; favorito siempre del libro.
+- `collection`: une catálogo + propios con nombre sin duplicar; orden.
+- Filtros y contador (función pura): texto, color, vibración, combinados.
+- Lista de favoritos (función pura): solo favoritos, resueltos y ordenados.
+
+## Idioma del catálogo
+Nombres y descripciones del catálogo solo en español (aprobado por Miguel), igual que hará el catálogo comunitario. Con el teléfono en inglés se ven en español; la búsqueda encuentra el texto en español y las etiquetas de color y patrón del idioma del teléfono.
+
+## Lo que queda al constructor
+- Estructura de navegación (estado en `WandApp`, como hoy), nombres de funciones y archivos, reparto en tareas.
+- Redacción exacta de los nombres y descripciones del catálogo, siguiendo las reglas de arriba.
+- Textos en inglés de las cadenas nuevas.
+- Si las piezas de la parte 1 necesitan un parámetro más (p. ej. `EffectHero` sin estado de lanzamiento), añadirlo sin cambiar su uso en Lanzar.
