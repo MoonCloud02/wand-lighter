@@ -11,6 +11,8 @@ import com.wand.lighter.community.CommunityCatalog
 import com.wand.lighter.community.CommunityEffect
 import com.wand.lighter.community.ShareStatus
 import com.wand.lighter.spells.SpellBook
+import com.wand.lighter.update.AppRelease
+import java.io.File
 
 sealed interface CastStatus {
     data object Ready : CastStatus
@@ -26,6 +28,22 @@ sealed interface CastStatus {
 }
 
 enum class EraseState { Idle, Working, Done, Failed }
+
+sealed interface UpdatePhase {
+    data object Idle : UpdatePhase
+    data class Downloading(val pct: Int) : UpdatePhase
+    data object Verifying : UpdatePhase
+    data class Ready(val file: File) : UpdatePhase
+    data object NetError : UpdatePhase
+    data object Mismatch : UpdatePhase
+}
+
+data class UpdateUi(
+    val offer: AppRelease? = null,
+    val phase: UpdatePhase = UpdatePhase.Idle,
+    val noticeHidden: Boolean = false,
+    val checkedOk: Boolean = false,
+)
 
 data class WandUiState(
     val book: SpellBook,
@@ -45,6 +63,7 @@ data class WandUiState(
     val shareStatuses: Map<com.wand.lighter.community.EffectKey, ShareStatus> = emptyMap(),
     val communityCatalog: CommunityCatalog? = null,
     val erase: EraseState = EraseState.Idle,
+    val update: UpdateUi = UpdateUi(),
 ) {
     fun passwordSource(): PasswordSource? = if (passwordAuto) {
         Hex.parse(keyText, 4)?.let { PasswordSource.FromUid(it) }
@@ -101,6 +120,8 @@ data class WandUiState(
         fun initial(book: SpellBook = SpellBook.EMPTY): WandUiState = WandUiState(book = book)
     }
 }
+
+val WandUiState.showUpdateNotice: Boolean get() = update.offer != null && !update.noticeHidden
 
 val WandUiState.showCommunityNotice: Boolean get() = riskAccepted && !shareNoticeSeen
 

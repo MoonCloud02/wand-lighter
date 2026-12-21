@@ -21,6 +21,14 @@ import com.wand.lighter.community.fromSpell
 import com.wand.lighter.nfc.NfcATransceiver
 import com.wand.lighter.spells.SpellBook
 import com.wand.lighter.spells.SpellBookJson
+import com.wand.lighter.update.DownloadResult
+import com.wand.lighter.update.downloadRelease
+import com.wand.lighter.update.signedLikeMe
+import com.wand.lighter.update.updateDir
+import java.io.File
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.isActive
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -60,6 +68,14 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             viewModelScope.launch {
                 val fresh = withContext(Dispatchers.IO) { community.catalog.refresh(community.api, now) }
                 if (fresh != null) _state.value = _state.value.copy(communityCatalog = fresh.plus(bundled))
+            }
+        }
+        _state.value = _state.value.copy(update = currentUpdateUi(_state.value.update))
+        if (community.update.isDue(now)) {
+            viewModelScope.launch {
+                withContext(Dispatchers.IO) { community.update.refresh(community.api, now) }
+                // Never replace an in-flight download's phase.
+                _state.value = _state.value.copy(update = currentUpdateUi(_state.value.update))
             }
         }
         val s = _state.value
@@ -198,6 +214,84 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             }
             _state.value = _state.value.copy(erase = if (ok) EraseState.Done else EraseState.Failed)
         }
+    }
+
+    private fun currentUpdateUi(previous: UpdateUi): UpdateUi {
+        val offer = community.update.offer(BuildConfig.VERSION_CODE)
+        return previous.copy(
+            offer = offer,
+            noticeHidden = offer != null && community.update.hiddenCode() == offer.versionCode,
+            checkedOk = community.update.checkedOk(),
+        )
+    }
+
+    private var updateJob: Job? = null
+
+    private fun setPhase(phase: UpdatePhase) {
+        _state.value = _state.value.let { it.copy(update = it.update.copy(phase = phase)) }
+    }
+
+    fun startUpdate() {
+        val offer = _state.value.update.offer ?: return
+        // isCompleted, not isActive: a cancelled job still cleans up its file before it ends.
+        if (updateJob?.isCompleted == false) return
+        val app = getApplication<Application>()
+        setPhase(UpdatePhase.Downloading(0))
+        val job = viewModelScope.launch {
+            var last = 0
+            val result = try {
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        val r = downloadRelease(offer, updateDir(app), { pct ->
+                            if (pct != last && isActive) {
+                                last = pct
+                                setPhase(UpdatePhase.Downloading(pct))
+                            }
+                        }, isCancelled = { !isActive })
+                        if (r is DownloadResult.Ok) {
+                            if (!isActive) throw CancellationException()
+                            setPhase(UpdatePhase.Verifying)
+                            if (signedLikeMe(app, r.file, offer.versionCode)) r
+                            else { r.file.delete(); DownloadResult.Mismatch }
+                        } else r
+                    }.onFailure { if (it is CancellationException) throw it }.getOrDefault(DownloadResult.NetError)
+                }
+            } catch (e: CancellationException) {
+                // Whatever is left of a cancelled download goes away.
+                withContext(NonCancellable + Dispatchers.IO) {
+                    File(updateDir(app), "WandLighter-${offer.versionCode}.apk").delete()
+                }
+                throw e
+            }
+            if (!isActive) return@launch
+            setPhase(
+                when (result) {
+                    is DownloadResult.Ok -> UpdatePhase.Ready(result.file)
+                    DownloadResult.NetError -> UpdatePhase.NetError
+                    DownloadResult.Mismatch -> UpdatePhase.Mismatch
+                },
+            )
+        }
+        updateJob = job
+    }
+
+    fun cancelUpdate() {
+        updateJob?.cancel()
+        setPhase(UpdatePhase.Idle)
+    }
+
+    fun hideUpdateNotice() {
+        val offer = _state.value.update.offer ?: return
+        community.update.hide(offer.versionCode)
+        _state.value = _state.value.let { it.copy(update = it.update.copy(noticeHidden = true)) }
+    }
+
+    /** The verified APK to install. The phase stays Ready so «Instalar» can be tapped again. */
+    fun consumeReady(): File? {
+        val phase = _state.value.update.phase as? UpdatePhase.Ready ?: return null
+        if (phase.file.exists()) return phase.file
+        setPhase(UpdatePhase.Idle)
+        return null
     }
 
     fun dismissEraseResult() { _state.value = _state.value.copy(erase = EraseState.Idle) }

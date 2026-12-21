@@ -16,6 +16,7 @@ class Community private constructor(context: Context) {
     val store = CommunityStore(kv)
     val api: CommunityApi = HttpCommunityApi()
     val catalog = CatalogCache(kv)
+    val update = com.wand.lighter.update.UpdateCheck(kv)
 
     companion object {
         private const val WORK_NAME = "community-send"
