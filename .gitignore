@@ -12,3 +12,11 @@ dist/
 .playwright-mcp/
 .impeccable/mocks/
 .impeccable/questions/
+
+# Firma de release: nunca al repositorio
+*.jks
+*.keystore
+
+# Espacios de trabajo locales
+.worktrees/
+.superpowers/

@@ -16,9 +16,25 @@ android {
         versionName '2.0-alpha1'
     }
 
+    // The release workflow passes the signing key through environment variables; local release builds stay unsigned.
+    def releaseKeystore = System.getenv('WAND_KEYSTORE')
+    signingConfigs {
+        release {
+            if (releaseKeystore) {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv('WAND_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('WAND_KEY_ALIAS')
+                keyPassword System.getenv('WAND_KEY_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            if (releaseKeystore) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
