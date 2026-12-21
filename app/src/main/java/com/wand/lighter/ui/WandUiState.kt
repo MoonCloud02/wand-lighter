@@ -6,6 +6,7 @@ import com.wand.lighter.WandPassword
 import com.wand.lighter.BlockReason
 import com.wand.lighter.cast.CastOutcome
 import com.wand.lighter.cast.DiagnosticOutcome
+import com.wand.lighter.cast.DiagnosticSnapshot
 import com.wand.lighter.cast.LogEntry
 import com.wand.lighter.community.CommunityCatalog
 import com.wand.lighter.community.CommunityEffect
@@ -21,7 +22,8 @@ sealed interface CastStatus {
     data class Rejected(val pwd: String, val auto: Boolean) : CastStatus
     data class InvalidPassword(val auto: Boolean) : CastStatus
     data object Moved : CastStatus
-    data class DiagnosticDone(val pack: String?) : CastStatus
+    /** [changedPages] is null on the first complete diagnostic, which only saves the comparison baseline. */
+    data class DiagnosticDone(val pack: String?, val changedPages: Set<Int>? = null) : CastStatus
     data class DiagnosticPartial(val page: Int) : CastStatus
 }
 
@@ -35,6 +37,7 @@ data class WandUiState(
     val status: CastStatus = CastStatus.Ready,
     val advanced: Boolean = false,
     val diagnoseNext: Boolean = false,
+    val diagnosticBaseline: DiagnosticSnapshot? = null,
     val log: List<LogEntry> = emptyList(),
     val passwordAuto: Boolean = true,
     val keyText: String = Hex.format(WandPassword.DEFAULT_KEY),
@@ -87,13 +90,17 @@ data class WandUiState(
 
     fun afterDiagnostic(outcome: DiagnosticOutcome, entries: List<LogEntry>): WandUiState {
         val newLog = (log + entries).takeLast(MAX_LOG_ENTRIES)
+        val snapshot = if (outcome is DiagnosticOutcome.Done) DiagnosticSnapshot.fromEntries(entries) else null
         val nextStatus = when (outcome) {
-            is DiagnosticOutcome.Done -> CastStatus.DiagnosticDone(outcome.pack)
+            is DiagnosticOutcome.Done -> CastStatus.DiagnosticDone(
+                outcome.pack,
+                snapshot?.let { current -> diagnosticBaseline?.let(current::changedPages) },
+            )
             is DiagnosticOutcome.Partial -> CastStatus.DiagnosticPartial(outcome.failedPage)
             is DiagnosticOutcome.NoAuth -> CastStatus.Blocked(outcome.reason, outcome.detail)
             is DiagnosticOutcome.Rejected -> CastStatus.Rejected(outcome.pwd, passwordAuto)
         }
-        return copy(status = nextStatus, log = newLog, diagnoseNext = false)
+        return copy(status = nextStatus, log = newLog, diagnoseNext = false, diagnosticBaseline = snapshot ?: diagnosticBaseline)
     }
 
     companion object {
