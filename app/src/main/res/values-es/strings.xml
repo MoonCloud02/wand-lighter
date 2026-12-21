@@ -371,4 +371,13 @@
         <item quantity="one">%d efecto por describir</item>
         <item quantity="other">%d efectos por describir</item>
     </plurals>
+    <string name="notice_label">NOVEDAD</string>
+    <string name="notice_title">Construyamos el catálogo juntos.</string>
+    <string name="notice_body_one">Desde esta versión, lo que describes en «¿Qué hizo tu varita?» llega al catálogo de la comunidad: el código, lo que marcas y el nombre o la nota que escribas.</string>
+    <string name="notice_body_two">Nunca se envía tu nombre, una cuenta, tu ubicación ni los datos del chip. Lo revisamos antes de publicarlo. Lo que ya tenías en tu cuaderno no se envía; solo lo que describas desde ahora.</string>
+    <string name="notice_accept">Entendido, compartir</string>
+    <string name="notice_decline">No compartir</string>
+    <string name="notice_foot">Puedes cambiarlo en Ajustes › Comunidad.</string>
+    <string name="notice_snack_yes">Listo. Lo que describas desde ahora se compartirá.</string>
+    <string name="notice_snack_no">No se compartirá nada. Tus descripciones se quedan aquí.</string>
 </resources>

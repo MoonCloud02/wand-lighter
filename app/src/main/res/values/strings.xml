@@ -308,4 +308,13 @@
         <item quantity="one">%d effect to describe</item>
         <item quantity="other">%d effects to describe</item>
     </plurals>
+    <string name="notice_label">NEW</string>
+    <string name="notice_title">Let\'s build the catalog together.</string>
+    <string name="notice_body_one">From this version on, what you describe in “What did your wand do?” goes to the community catalog: the code, what you mark and any name or note you write.</string>
+    <string name="notice_body_two">Your name, an account, your location or the chip data are never sent. We review it before publishing. What was already in your notebook is not sent; only what you describe from now on.</string>
+    <string name="notice_accept">Got it, share</string>
+    <string name="notice_decline">Don\'t share</string>
+    <string name="notice_foot">You can change this in Settings › Community.</string>
+    <string name="notice_snack_yes">Done. What you describe from now on will be shared.</string>
+    <string name="notice_snack_no">Nothing will be shared. Your descriptions stay here.</string>
 </resources>

@@ -10,6 +10,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -18,6 +19,7 @@ import com.wand.lighter.community.EffectKey
 import com.wand.lighter.spells.ExportKind
 import com.wand.lighter.ui.screens.*
 import com.wand.lighter.ui.theme.WandTheme
+import kotlinx.coroutines.launch
 
 private enum class Destination { CAST, COLLECTION, NOTEBOOK }
 
@@ -37,6 +39,11 @@ fun WandApp(vm: WandViewModel) {
     // Same hi * 256 + lo encoding; drawn above everything, with its own BackHandler.
     var describing by rememberSaveable { mutableIntStateOf(-1) }
     var describeFrom by rememberSaveable { mutableStateOf(DescribeFrom.LANZAR) }
+    var noticeClosed by rememberSaveable { mutableStateOf(false) }
+    val noticeSnackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val noticeYes = stringResource(R.string.notice_snack_yes)
+    val noticeNo = stringResource(R.string.notice_snack_no)
     val openDescribe = { c: Int, l: Int, f: DescribeFrom -> describing = c * 256 + l; describeFrom = f }
     BackHandler(page != SettingsPage.NONE || showRisk || detail != null) {
         when {
@@ -145,6 +152,7 @@ fun WandApp(vm: WandViewModel) {
                     )
                 }
             }
+            SnackbarHost(noticeSnackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp))
             // Drawn over the Scaffold so Colección keeps its tab, filters and scroll on back.
             detail?.let { key ->
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -160,6 +168,15 @@ fun WandApp(vm: WandViewModel) {
                 }
             }
             }
+        }
+        if (state.showCommunityNotice && !noticeClosed && page == SettingsPage.NONE && !showRisk && describing < 0) {
+            CommunityNoticeSheet(
+                onAnswer = { share ->
+                    vm.answerCommunityNotice(share)
+                    scope.launch { noticeSnackbar.showSnackbar(if (share) noticeYes else noticeNo) }
+                },
+                onDismiss = { noticeClosed = true },
+            )
         }
         if (describing >= 0) {
             val c = describing shr 8
