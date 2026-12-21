@@ -199,4 +199,19 @@ class WandProtocolTest {
         val auth = WandProtocol.authenticate(wand, myUid, defaultKey) as AuthResult.Ok
         WandProtocol.writeEffect(wand, auth, hi = 0x100, lo = 0x10)
     }
+
+    // ---------- page-6 write builder ----------
+
+    @Test
+    fun page6WriteBuildsTheOnlyWriteCommand() {
+        assertArrayEquals(byteArrayOf(0xA2.toByte(), 0x06, 0x6E, 0x4B, 0x38, 0x11), WandProtocol.page6Write(0x4B, 0x38))
+    }
+
+    @Test
+    fun effectWritesAreBaseThenEffect() {
+        val w = WandProtocol.effectWrites(0xFF, 0x10)
+        assertEquals(2, w.size)
+        assertArrayEquals(WandProtocol.page6Write(0, 0), w[0])
+        assertArrayEquals(WandProtocol.page6Write(0xFF, 0x10), w[1])
+    }
 }

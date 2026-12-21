@@ -93,13 +93,22 @@ object WandProtocol {
      */
     fun writeEffect(t: Transceiver, @Suppress("UNUSED_PARAMETER") auth: AuthResult.Ok, hi: Int, lo: Int): Boolean {
         require(hi in 0..0xFF && lo in 0..0xFF) { "HI y LO deben estar entre 00 y FF" }
-        writePage6(t, 0x00, 0x00, "WRITE p6 base")
-        return writePage6(t, hi.toByte(), lo.toByte(), "WRITE p6 efecto")
+        val (base, effect) = effectWrites(hi, lo)
+        writePage6(t, base, "WRITE p6 base")
+        return writePage6(t, effect, "WRITE p6 efecto")
     }
 
+    /** Las escrituras de [writeEffect], en orden: base 00 00 y luego el efecto. */
+    fun effectWrites(hi: Int, lo: Int): List<ByteArray> = listOf(page6Write(0, 0), page6Write(hi, lo))
+
     /** Unico constructor de comandos WRITE (A2) de la app: la pagina va fija en 6. */
-    private fun writePage6(t: Transceiver, hi: Byte, lo: Byte, label: String): Boolean {
-        val resp = t.send(byteArrayOf(0xA2.toByte(), EFFECT_PAGE, 0x6E, hi, lo, 0x11), label)
+    fun page6Write(hi: Int, lo: Int): ByteArray {
+        require(hi in 0..0xFF && lo in 0..0xFF) { "HI y LO deben estar entre 00 y FF" }
+        return byteArrayOf(0xA2.toByte(), EFFECT_PAGE, 0x6E, hi.toByte(), lo.toByte(), 0x11)
+    }
+
+    private fun writePage6(t: Transceiver, command: ByteArray, label: String): Boolean {
+        val resp = t.send(command, label)
         return resp != null && resp.size == 1 && resp[0] == ACK
     }
 }
