@@ -12,25 +12,29 @@ object SpellExport {
         ExportFormat.JSON -> logJson(entries, redactSensitive)
     }
 
-    /** What Exportar shows and writes; null when there is nothing to export (an empty log). */
-    fun content(kind: ExportKind, format: ExportFormat, book: SpellBook, log: List<LogEntry>, unredacted: Boolean): String? = when (kind) {
-        ExportKind.NOTES -> effects(book, format)
+    /**
+     * What Exportar shows and writes; null when there is nothing to export (an empty log).
+     * [includeCodes] false drops HI and LO: the preview outside advanced mode shows no codes.
+     */
+    fun content(kind: ExportKind, format: ExportFormat, book: SpellBook, log: List<LogEntry>, unredacted: Boolean, includeCodes: Boolean = true): String? = when (kind) {
+        ExportKind.NOTES -> effects(book, format, includeCodes)
         ExportKind.LOG -> if (log.isEmpty()) null else log(log, format, redactSensitive = !unredacted)
     }
 
     fun fileName(kind: ExportKind, format: ExportFormat, millis: Long): String =
         "wand-lighter-${if (kind == ExportKind.LOG) "log" else "effects"}-$millis.${format.name.lowercase(Locale.ROOT)}"
 
-    fun effects(book: SpellBook, format: ExportFormat): String = when (format) {
-        ExportFormat.CSV -> spellBookCsv(book)
-        ExportFormat.JSON -> spellBookJson(book)
+    fun effects(book: SpellBook, format: ExportFormat, includeCodes: Boolean = true): String = when (format) {
+        ExportFormat.CSV -> spellBookCsv(book, includeCodes)
+        ExportFormat.JSON -> spellBookJson(book, includeCodes)
     }
 
     /** Encodes the effect book using the same stable fields as local persistence, minus the private wand ids. */
-    fun spellBookJson(book: SpellBook): String = SpellBookJson.encode(book, includeWandIds = false)
+    fun spellBookJson(book: SpellBook, includeCodes: Boolean = true): String = SpellBookJson.encode(book, includeWandIds = false, includeCodes = includeCodes)
 
-    fun spellBookCsv(book: SpellBook): String = buildString {
-        appendCsvRow(listOf("code", "lo", "name", "note", "lastCastMillis", "observedColor", "observedPattern", "vibrates"))
+    fun spellBookCsv(book: SpellBook, includeCodes: Boolean = true): String = buildString {
+        val codes = if (includeCodes) 0 else 2
+        appendCsvRow(listOf("code", "lo", "name", "note", "lastCastMillis", "observedColor", "observedPattern", "vibrates").drop(codes))
         // A code that is only a favorite has nothing observed to export.
         book.spells.values.sortedWith(compareBy({ it.code }, { it.lo })).filter { it.copy(lastWandId = null) != Spell(code = it.code, lo = it.lo, favorite = it.favorite) }.forEach { spell ->
             appendCsvRow(
@@ -43,7 +47,7 @@ object SpellExport {
                     spell.observedColor,
                     spell.observedPattern,
                     spell.vibrates?.toString(),
-                )
+                ).drop(codes)
             )
         }
     }

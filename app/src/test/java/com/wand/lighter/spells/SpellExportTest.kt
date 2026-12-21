@@ -167,4 +167,16 @@ class SpellExportTest {
         assertEquals("wand-lighter-log-5.json", SpellExport.fileName(ExportKind.LOG, ExportFormat.JSON, 5))
         assertEquals("wand-lighter-effects-5.csv", SpellExport.fileName(ExportKind.NOTES, ExportFormat.CSV, 5))
     }
+
+    @Test fun notesWithoutCodesHideHiAndLo() {
+        val book = SpellBook(listOf(Spell(code = 0xA7, lo = 0x10, name = "Azul", lastCastMillis = 1L)).associateBy { it.key })
+        val csv = SpellExport.content(ExportKind.NOTES, ExportFormat.CSV, book, emptyList(), unredacted = false, includeCodes = false)!!
+        assertTrue(csv.startsWith("name,note,"))
+        assertFalse(csv.contains("A7"))
+        val row = JSONObject(SpellExport.content(ExportKind.NOTES, ExportFormat.JSON, book, emptyList(), unredacted = false, includeCodes = false)!!)
+            .getJSONArray("spells").getJSONObject(0)
+        assertFalse(row.has("code"))
+        assertFalse(row.has("lo"))
+        assertEquals("Azul", row.get("name"))
+    }
 }

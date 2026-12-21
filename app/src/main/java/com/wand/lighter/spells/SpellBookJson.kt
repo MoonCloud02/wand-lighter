@@ -5,13 +5,15 @@ import org.json.JSONObject
 
 /** Compact local persistence format. Unknown or malformed data is discarded as a whole. */
 object SpellBookJson {
-    fun encode(book: SpellBook, includeWandIds: Boolean = true): String {
+    fun encode(book: SpellBook, includeWandIds: Boolean = true, includeCodes: Boolean = true): String {
         val root = JSONObject()
         val rows = JSONArray()
         book.spells.values.sortedWith(compareBy({ it.code }, { it.lo })).forEach { spell ->
             rows.put(JSONObject().apply {
-                put("code", spell.code)
-                put("lo", spell.lo)
+                if (includeCodes) {
+                    put("code", spell.code)
+                    put("lo", spell.lo)
+                }
                 putNullable("name", spell.name)
                 putNullable("note", spell.note)
                 putNullable("lastCastMillis", spell.lastCastMillis)
