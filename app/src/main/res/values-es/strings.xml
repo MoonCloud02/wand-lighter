@@ -266,7 +266,6 @@
     <string name="lab_known_catalog">Del catálogo. Repetirlo sirve para confirmar; tu varita puede comportarse distinto.</string>
     <string name="lab_unknown_title">Sin observaciones · %1$s</string>
     <string name="lab_unknown_body">Nadie lo ha descrito aún. Una respuesta del chip no dice qué hará la luz.</string>
-    <string name="lab_fields">Campos</string>
     <string name="lab_will_send">Se enviará</string>
     <string name="lab_page6_only">· solo página 6</string>
     <string name="lab_session_title">Esta sesión</string>

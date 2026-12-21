@@ -192,7 +192,6 @@
     <string name="lab_known_catalog">From the catalog. Casting it again helps confirm it; your wand may behave differently.</string>
     <string name="lab_unknown_title">No observations · %1$s</string>
     <string name="lab_unknown_body">Nobody has described it yet. A reply from the chip doesn\'t tell what the light will do.</string>
-    <string name="lab_fields">Fields</string>
     <string name="lab_will_send">Will send</string>
     <string name="lab_page6_only">· page 6 only</string>
     <string name="lab_session_title">This session</string>

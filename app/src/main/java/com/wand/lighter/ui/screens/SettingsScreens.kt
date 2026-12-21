@@ -209,7 +209,7 @@ private fun systemLanguageName(): String {
 @Composable
 private fun SectionLabel(text: Int) {
     Text(
-        stringResource(text), color = WandColors.GiltText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp,
+        stringResource(text), color = WandColors.Gilt, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 4.dp),
     )
 }

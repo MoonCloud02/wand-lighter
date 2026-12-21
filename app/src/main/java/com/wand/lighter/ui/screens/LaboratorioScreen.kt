@@ -73,8 +73,7 @@ fun LaboratorioScreen(
                 )
                 BitStrip(hi, lo, Modifier.padding(top = 12.dp))
                 KnownCard(effectViewOf(state.book, hi, lo, state.communityCatalog), Modifier.padding(top = 16.dp))
-                Text(stringResource(R.string.lab_fields), style = WandType.display(19), color = WandColors.Ivory, modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
-                CommandFieldsEditor(hi = hi, lo = lo, onChange = onSelect)
+                CommandFieldsEditor(hi = hi, lo = lo, onChange = onSelect, modifier = Modifier.padding(top = 22.dp))
                 Text(stringResource(R.string.lab_will_send), color = WandColors.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
                 Column(
                     Modifier.fillMaxWidth().background(Color(0xFF1D1524), RoundedCornerShape(12.dp))
@@ -163,7 +162,7 @@ private fun BitStrip(hi: Int, lo: Int, modifier: Modifier = Modifier) {
     val groups = bitGroups(hi, lo)
     val labels = groups.map { stringResource(groupLabel(it.field)) }
     val description = stringResource(
-        R.string.lab_bits_description, Hex.byte(hi) + Hex.byte(lo),
+        R.string.lab_bits_description, "${Hex.byte(hi)}/${Hex.byte(lo)}",
         groups.zip(labels).joinToString(", ") { (g, l) -> l + " " + g.bits.joinToString("") },
     )
     Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = description }, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
