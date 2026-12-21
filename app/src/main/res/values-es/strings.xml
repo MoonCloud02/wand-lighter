@@ -203,4 +203,23 @@
     <string name="command_field_reserved">Bits 2–0</string>
     <string name="command_fields_unconfirmed">Duraciones y nombres de color vienen de Reddit; aún sin confirmar en tu varita.</string>
     <string name="command_fields_speed_hint">En ondas y destellos este campo no ha vibrado en tus pruebas; parece cambiar la velocidad.</string>
+    <string name="cast_ready_title">Listo · acerca la varita</string>
+    <string name="cast_ready_body">Apóyala en la parte trasera del teléfono y mantenla quieta un segundo.</string>
+    <string name="cast_reading_title">Leyendo… no la muevas</string>
+    <string name="cast_reading_body">Mantén el contacto hasta que la luz cambie.</string>
+    <string name="cast_ack_title">La varita respondió</string>
+    <string name="cast_ack_body">Mira la luz y siente la vibración: el chip no confirma el efecto.</string>
+    <string name="cast_noack_title">Sin respuesta del chip</string>
+    <string name="cast_noack_body">No sabemos si se ejecutó. Mira la varita antes de repetir.</string>
+    <string name="cast_noack_action">Sí hizo algo: describirlo</string>
+    <string name="cast_lost_title">Se perdió el contacto</string>
+    <string name="cast_lost_body">Este intento no quedó confirmado. Vuelve a apoyarla y no la muevas.</string>
+    <string name="cast_locked_title">Detenido por seguridad</string>
+    <string name="cast_locked_body">Esta varita limita los intentos de contraseña. La app no intentará autenticarse.</string>
+    <string name="cast_unknown_title">Chip no reconocido</string>
+    <string name="cast_unknown_body">No se intentó escribir. Esta revisión de varita aún no está verificada.</string>
+    <string name="cast_rejected_title">Contraseña no aceptada</string>
+    <string name="cast_rejected_body">No se escribió nada. No pruebes contraseñas al azar: algunos chips se bloquean.</string>
+    <string name="cast_action_settings">Ver ajustes</string>
+    <string name="cast_action_password">Revisar contraseña</string>
 </resources>

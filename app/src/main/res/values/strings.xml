@@ -99,4 +99,23 @@
     <string name="command_field_reserved">Bits 2–0</string>
     <string name="command_fields_unconfirmed">Durations and color names come from Reddit; not yet confirmed on your wand.</string>
     <string name="command_fields_speed_hint">In waves and flashes this field has not vibrated in your tests; it seems to change speed.</string>
+    <string name="cast_ready_title">Ready · bring the wand close</string>
+    <string name="cast_ready_body">Rest it on the back of the phone and hold it still for a second.</string>
+    <string name="cast_reading_title">Reading… don\'t move it</string>
+    <string name="cast_reading_body">Keep contact until the light changes.</string>
+    <string name="cast_ack_title">The wand responded</string>
+    <string name="cast_ack_body">Watch the light and feel for vibration: the chip doesn\'t confirm the effect.</string>
+    <string name="cast_noack_title">No answer from the chip</string>
+    <string name="cast_noack_body">We don\'t know if it ran. Look at the wand before trying again.</string>
+    <string name="cast_noack_action">It did something: describe it</string>
+    <string name="cast_lost_title">Contact was lost</string>
+    <string name="cast_lost_body">This attempt wasn\'t confirmed. Rest it again and keep it still.</string>
+    <string name="cast_locked_title">Stopped for safety</string>
+    <string name="cast_locked_body">This wand limits password attempts. The app won\'t try to authenticate.</string>
+    <string name="cast_unknown_title">Chip not recognized</string>
+    <string name="cast_unknown_body">Nothing was written. This wand revision isn\'t verified yet.</string>
+    <string name="cast_rejected_title">Password not accepted</string>
+    <string name="cast_rejected_body">Nothing was written. Don\'t try random passwords: some chips lock up.</string>
+    <string name="cast_action_settings">Open settings</string>
+    <string name="cast_action_password">Check password</string>
 </resources>
