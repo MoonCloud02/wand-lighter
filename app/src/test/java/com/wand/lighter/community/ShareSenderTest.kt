@@ -39,7 +39,7 @@ class ShareSenderTest {
         val api = FakeCommunityApi(listOf(SubmitResult.Accepted))
         assertEquals(SendRun.DONE, sender(s, api).run())
         assertEquals(listOf("o1", "o2", "o3"), api.submitted)
-        assertEquals(mapOf(1 to ShareStatus.SENT, 2 to ShareStatus.SENT, 3 to ShareStatus.SENT), s.statuses.value)
+        assertEquals(mapOf(EffectKey(1, 1) to ShareStatus.SENT, EffectKey(2, 1) to ShareStatus.SENT, EffectKey(3, 1) to ShareStatus.SENT), s.statuses.value)
     }
 
     @Test fun retryLaterKeepsQueueAndAsksForRetry() {
@@ -48,7 +48,7 @@ class ShareSenderTest {
         assertEquals(SendRun.RETRY, sender(s, api).run())
         assertEquals(listOf("o1", "o2"), api.submitted)
         assertEquals("o2", s.next()?.id)
-        assertEquals(ShareStatus.QUEUED, s.statuses.value[2])
+        assertEquals(ShareStatus.QUEUED, s.statuses.value[EffectKey(2, 1)])
     }
 
     @Test fun shareOffClearsQueueWithoutSending() {
@@ -72,7 +72,7 @@ class ShareSenderTest {
         val api = FakeCommunityApi(listOf(SubmitResult.Accepted, SubmitResult.Rejected, SubmitResult.Accepted))
         assertEquals(SendRun.DONE, sender(s, api).run())
         assertEquals(
-            mapOf(1 to ShareStatus.SENT, 2 to ShareStatus.FAILED, 3 to ShareStatus.SENT),
+            mapOf(EffectKey(1, 1) to ShareStatus.SENT, EffectKey(2, 1) to ShareStatus.FAILED, EffectKey(3, 1) to ShareStatus.SENT),
             s.statuses.value,
         )
     }

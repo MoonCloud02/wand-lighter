@@ -42,7 +42,7 @@ data class WandUiState(
     val riskAccepted: Boolean = false,
     val shareEnabled: Boolean = true,
     val shareNoticeSeen: Boolean = false,
-    val shareStatuses: Map<Int, ShareStatus> = emptyMap(),
+    val shareStatuses: Map<com.wand.lighter.community.EffectKey, ShareStatus> = emptyMap(),
     val communityCatalog: CommunityCatalog? = null,
     val erase: EraseState = EraseState.Idle,
 ) {
@@ -105,6 +105,8 @@ data class WandUiState(
 val WandUiState.showCommunityNotice: Boolean get() = riskAccepted && !shareNoticeSeen
 
 /** Number of wands that published exactly this (code, lo), or null. */
+fun WandUiState.shareStatusFor(code: Int, lo: Int): ShareStatus? = shareStatuses[com.wand.lighter.community.EffectKey(code, lo)]
+
 fun WandUiState.communityBadgeFor(code: Int, lo: Int): Int? = communityCatalog?.find(code, lo)?.wandCount
 
 /** Published effects the user has not named themselves, most popular first. */

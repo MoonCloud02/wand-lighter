@@ -110,6 +110,12 @@ class WandUiStateTest {
         assertNull(s.communityBadgeFor(0x89, 0x90))
     }
 
+    @Test fun shareStatusMatchesOnlyExactHiAndLo() {
+        val s = state().copy(shareStatuses = mapOf(com.wand.lighter.community.EffectKey(0x89, 0x90) to com.wand.lighter.community.ShareStatus.SENT))
+        assertEquals(com.wand.lighter.community.ShareStatus.SENT, s.shareStatusFor(0x89, 0x90))
+        assertNull(s.shareStatusFor(0x89, 0x91))
+    }
+
     @Test fun communityOnlyEffectsExcludesOwnNamedAndSortsByWands() {
         val book = SpellBook(mapOf(0x89 to com.wand.lighter.spells.Spell(0x89, 0x90, name = "mine")))
         val s = state().copy(

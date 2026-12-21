@@ -7,14 +7,17 @@ import org.json.JSONObject
 
 enum class ShareStatus { QUEUED, SENT, FAILED }
 
+/** One effect: spell code (hi) plus the LO byte that changes what it does. */
+data class EffectKey(val hi: Int, val lo: Int)
+
 /** Persistent share queue plus the status of the last save of each spell code. Thread-safe. */
 class CommunityStore(private val kv: KeyValueStore) {
     private data class Entry(val id: String, val status: ShareStatus)
 
     private val queue = mutableListOf<Observation>()
-    private val entries = linkedMapOf<Int, Entry>()
-    private val _statuses = MutableStateFlow<Map<Int, ShareStatus>>(emptyMap())
-    val statuses: StateFlow<Map<Int, ShareStatus>> = _statuses
+    private val entries = linkedMapOf<EffectKey, Entry>()
+    private val _statuses = MutableStateFlow<Map<EffectKey, ShareStatus>>(emptyMap())
+    val statuses: StateFlow<Map<EffectKey, ShareStatus>> = _statuses
 
     init {
         try {
@@ -26,10 +29,11 @@ class CommunityStore(private val kv: KeyValueStore) {
         }
         try {
             val o = JSONObject(kv.getString(KEY_STATUSES) ?: "{}")
-            val loaded = linkedMapOf<Int, Entry>()
+            val loaded = linkedMapOf<EffectKey, Entry>()
             for (k in o.keys()) {
                 val e = o.getJSONObject(k)
-                loaded[k.toInt()] = Entry(e.getString("id"), ShareStatus.valueOf(e.getString("status")))
+                val (hi, lo) = k.split(':').also { require(it.size == 2) }.map { it.toInt() }
+                loaded[EffectKey(hi, lo)] = Entry(e.getString("id"), ShareStatus.valueOf(e.getString("status")))
             }
             entries.putAll(loaded)
         } catch (_: Exception) {
@@ -40,7 +44,7 @@ class CommunityStore(private val kv: KeyValueStore) {
 
     @Synchronized fun enqueue(o: Observation) {
         queue.add(o)
-        entries[o.hi] = Entry(o.id, ShareStatus.QUEUED)
+        entries[EffectKey(o.hi, o.lo)] = Entry(o.id, ShareStatus.QUEUED)
         persist()
     }
 
@@ -72,7 +76,7 @@ class CommunityStore(private val kv: KeyValueStore) {
         kv.putString(KEY_QUEUE, JSONArray().also { a -> queue.forEach { a.put(it.toJson()) } }.toString())
         val o = JSONObject()
         for ((code, e) in entries) {
-            o.put(code.toString(), JSONObject().put("id", e.id).put("status", e.status.name))
+            o.put("${code.hi}:${code.lo}", JSONObject().put("id", e.id).put("status", e.status.name))
         }
         kv.putString(KEY_STATUSES, o.toString())
         publish()
