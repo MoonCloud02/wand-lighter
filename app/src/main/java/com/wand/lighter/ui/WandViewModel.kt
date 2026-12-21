@@ -24,8 +24,10 @@ import com.wand.lighter.spells.SpellBookJson
 import com.wand.lighter.update.DownloadResult
 import com.wand.lighter.update.downloadRelease
 import com.wand.lighter.update.signedLikeMe
+import com.wand.lighter.update.updateApkFile
 import com.wand.lighter.update.updateDir
 import java.io.File
+import java.net.HttpURLConnection
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.isActive
@@ -62,21 +64,29 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            community.store.statuses.collect { statuses -> _state.value = _state.value.copy(shareStatuses = statuses) }
+            community.store.statuses.collect { statuses -> _state.update { it.copy(shareStatuses = statuses) } }
         }
         val now = System.currentTimeMillis()
         if (community.catalog.isDue(now)) {
             viewModelScope.launch {
                 val fresh = withContext(Dispatchers.IO) { community.catalog.refresh(community.api, now) }
-                if (fresh != null) _state.value = _state.value.copy(communityCatalog = fresh.plus(bundled))
+                if (fresh != null) _state.update { it.copy(communityCatalog = fresh.plus(bundled)) }
             }
         }
-        _state.value = _state.value.copy(update = currentUpdateUi(_state.value.update))
+        _state.update { it.copy(update = currentUpdateUi(it.update)) }
+        if (_state.value.update.offer == null) {
+            // Nothing to install: an APK left from an earlier upgrade only takes space.
+            viewModelScope.launch(Dispatchers.IO) { updateDir(app).listFiles()?.forEach { it.delete() } }
+        }
         if (community.update.isDue(now)) {
             viewModelScope.launch {
                 withContext(Dispatchers.IO) { community.update.refresh(community.api, now) }
-                // Never replace an in-flight download's phase.
-                _state.update { it.copy(update = currentUpdateUi(it.update)) }
+                _state.update { s ->
+                    val busy = s.update.phase.let { it is UpdatePhase.Downloading || it == UpdatePhase.Verifying || it is UpdatePhase.Ready }
+                    // A download in flight belongs to the offer it started with; keep both.
+                    if (busy) s.copy(update = s.update.copy(checkedOk = community.update.checkedOk()))
+                    else s.copy(update = currentUpdateUi(s.update))
+                }
             }
         }
         val s = _state.value
@@ -89,11 +99,11 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             val before = _state.value
             val source = before.passwordSource()
             if (source == null) {
-                _state.value = before.copy(status = CastStatus.InvalidPassword(auto = before.passwordAuto))
+                _state.update { it.copy(status = CastStatus.InvalidPassword(auto = it.passwordAuto)) }
                 return
             }
             val nfca = NfcA.get(tag) ?: run {
-                _state.value = before.copy(status = CastStatus.Moved, diagnoseNext = false)
+                _state.update { it.copy(status = CastStatus.Moved, diagnoseNext = false) }
                 persist(_state.value)
                 return
             }
@@ -107,25 +117,27 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
                 if (nowState.diagnoseNext) {
                     val result = WandSession.diagnose(recorder, uid, source)
                     (result as? com.wand.lighter.cast.DiagnosticOutcome.Done)?.epc?.let(recorder::recordEpc)
-                    _state.value = if (nfcTransceiver.tagLost) {
-                        _state.value.copy(status = CastStatus.Moved, diagnoseNext = false, log = (_state.value.log + recorder.entries).takeLast(WandUiState.MAX_LOG_ENTRIES))
-                    } else _state.value.afterDiagnostic(result, recorder.entries)
+                    _state.update {
+                        if (nfcTransceiver.tagLost) {
+                            it.copy(status = CastStatus.Moved, diagnoseNext = false, log = (it.log + recorder.entries).takeLast(WandUiState.MAX_LOG_ENTRIES))
+                        } else it.afterDiagnostic(result, recorder.entries)
+                    }
                     persist(_state.value)
                 } else {
-                    _state.value = _state.value.copy(status = CastStatus.Casting)
+                    _state.update { it.copy(status = CastStatus.Casting) }
                     val code = if (nowState.surprise) nowState.selectedCode else nowState.selectedCode
                     val result = WandSession.cast(recorder, uid, source, code, nowState.selectedLo)
                     // Only a tag that took the cast is a wand; other NfcA tags get no id.
                     val wandId = if (result is com.wand.lighter.cast.CastOutcome.Sent) community.ids.wandIdFor(uid) else null
                     (result as? com.wand.lighter.cast.CastOutcome.Sent)?.epc?.let(recorder::recordEpc)
-                    _state.value = _state.value.afterCast(result, code, recorder.entries, tagLost = nfcTransceiver.tagLost, wandId = wandId)
+                    _state.update { it.afterCast(result, code, recorder.entries, tagLost = nfcTransceiver.tagLost, wandId = wandId) }
                     persist(_state.value)
                 }
             } catch (_: android.nfc.TagLostException) {
-                _state.value = _state.value.copy(status = CastStatus.Moved, diagnoseNext = false, log = (_state.value.log + recorder.entries).takeLast(WandUiState.MAX_LOG_ENTRIES))
+                _state.update { it.copy(status = CastStatus.Moved, diagnoseNext = false, log = (it.log + recorder.entries).takeLast(WandUiState.MAX_LOG_ENTRIES)) }
                 persist(_state.value)
             } catch (_: Exception) {
-                _state.value = _state.value.copy(status = CastStatus.Moved, diagnoseNext = false, log = (_state.value.log + recorder.entries).takeLast(WandUiState.MAX_LOG_ENTRIES))
+                _state.update { it.copy(status = CastStatus.Moved, diagnoseNext = false, log = (it.log + recorder.entries).takeLast(WandUiState.MAX_LOG_ENTRIES)) }
                 persist(_state.value)
             } finally {
                 try { nfca.close() } catch (_: Exception) { }
@@ -213,7 +225,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             } catch (_: Exception) {
                 false
             }
-            _state.value = _state.value.copy(erase = if (ok) EraseState.Done else EraseState.Failed)
+            _state.update { it.copy(erase = if (ok) EraseState.Done else EraseState.Failed) }
         }
     }
 
@@ -227,6 +239,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private var updateJob: Job? = null
+    @Volatile private var connection: HttpURLConnection? = null
 
     private fun setPhase(phase: UpdatePhase) {
         _state.update { it.copy(update = it.update.copy(phase = phase)) }
@@ -234,33 +247,47 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
 
     fun startUpdate() {
         val offer = _state.value.update.offer ?: return
-        // isCompleted, not isActive: a cancelled job still cleans up its file before it ends.
-        if (updateJob?.isCompleted == false) return
+        val previous = updateJob
+        // Still downloading: a second tap changes nothing. A cancelled job counts as gone (it is unwinding).
+        if (previous?.isActive == true) return
         val app = getApplication<Application>()
         setPhase(UpdatePhase.Downloading(0))
-        val job = viewModelScope.launch {
+        updateJob = viewModelScope.launch {
+            // Never two downloads at once: wait for the cancelled one to finish cleaning up.
+            previous?.join()
+            setPhase(UpdatePhase.Downloading(0))
             var last = 0
             val result = try {
                 withContext(Dispatchers.IO) {
-                    runCatching {
-                        val r = downloadRelease(offer, updateDir(app), { pct ->
+                    val r = try {
+                        downloadRelease(offer, updateDir(app), { pct ->
                             if (pct != last && isActive) {
                                 last = pct
                                 setPhase(UpdatePhase.Downloading(pct))
                             }
-                        }, isCancelled = { !isActive })
-                        if (r is DownloadResult.Ok) {
-                            if (!isActive) throw CancellationException()
-                            setPhase(UpdatePhase.Verifying)
-                            if (signedLikeMe(app, r.file, offer.versionCode)) r
-                            else { r.file.delete(); DownloadResult.Mismatch }
-                        } else r
-                    }.onFailure { if (it is CancellationException) throw it }.getOrDefault(DownloadResult.NetError)
+                        }, isCancelled = { !isActive }, onConnection = { connection = it })
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        DownloadResult.NetError
+                    }
+                    if (r is DownloadResult.Ok) {
+                        if (!isActive) throw CancellationException()
+                        setPhase(UpdatePhase.Verifying)
+                        val signed = try {
+                            signedLikeMe(app, r.file, offer.versionCode)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            false
+                        }
+                        if (signed) r else { r.file.delete(); DownloadResult.Mismatch }
+                    } else r
                 }
             } catch (e: CancellationException) {
                 // Whatever is left of a cancelled download goes away.
                 withContext(NonCancellable + Dispatchers.IO) {
-                    File(updateDir(app), "WandLighter-${offer.versionCode}.apk").delete()
+                    updateApkFile(updateDir(app), offer.versionCode).delete()
                 }
                 // Last write of a cancelled job, so no late progress can leave the UI on a dead download.
                 setPhase(UpdatePhase.Idle)
@@ -278,11 +305,12 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
                 },
             )
         }
-        updateJob = job
     }
 
     fun cancelUpdate() {
         updateJob?.cancel()
+        // A blocked read only ends when the socket closes; disconnect off the main thread.
+        connection?.let { c -> viewModelScope.launch(Dispatchers.IO) { runCatching { c.disconnect() } } }
         setPhase(UpdatePhase.Idle)
     }
 
@@ -300,10 +328,10 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
         return null
     }
 
-    fun dismissEraseResult() { _state.value = _state.value.copy(erase = EraseState.Idle) }
+    fun dismissEraseResult() { _state.update { it.copy(erase = EraseState.Idle) } }
 
     private inline fun update(transform: (WandUiState) -> WandUiState) {
-        _state.value = transform(_state.value)
+        _state.update { transform(it) }
         persist(_state.value)
     }
 

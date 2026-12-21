@@ -10,6 +10,7 @@ class FakeCommunityApi(
 ) : CommunityApi {
     val submitted = mutableListOf<String>()
     var lastEtag: String? = null
+    var latestEtag: String? = null
     override fun submit(o: Observation): SubmitResult {
         val r = results.getOrElse(submitted.size) { results.last() }
         submitted.add(o.id)
@@ -20,7 +21,6 @@ class FakeCommunityApi(
         lastEtag = etag
         return catalog
     }
-    var latestEtag: String? = null
     override fun fetchLatest(etag: String?): LatestFetch {
         latestEtag = etag
         return latest

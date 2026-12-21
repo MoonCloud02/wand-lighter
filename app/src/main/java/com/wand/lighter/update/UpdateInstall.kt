@@ -37,9 +37,9 @@ fun signedLikeMe(context: Context, apk: File, expectedCode: Int): Boolean = try 
 }
 
 @Suppress("DEPRECATION")
-private fun certs(info: android.content.pm.PackageInfo, modern: Boolean): Set<List<Byte>> {
+private fun certs(info: android.content.pm.PackageInfo, modern: Boolean): Set<String> {
     val sigs = if (modern) info.signingInfo?.apkContentsSigners else info.signatures
-    return sigs?.map { it.toByteArray().toList() }?.toSet() ?: emptySet()
+    return sigs?.map { it.toCharsString() }?.toSet() ?: emptySet()
 }
 
 fun canInstall(context: Context): Boolean =

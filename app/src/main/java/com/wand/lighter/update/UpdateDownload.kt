@@ -45,6 +45,9 @@ internal fun copyVerified(
     return digest.digest().joinToString("") { "%02x".format(it) } == expectedSha256
 }
 
+/** The one place that names the downloaded file, so a cancel cleans up what a download writes. */
+fun updateApkFile(dir: File, versionCode: Int): File = File(dir, "WandLighter-$versionCode.apk")
+
 private const val CONNECT_TIMEOUT_MS = 10_000
 private const val READ_TIMEOUT_MS = 30_000
 
@@ -54,15 +57,18 @@ fun downloadRelease(
     dir: File,
     onProgress: (Int) -> Unit,
     isCancelled: () -> Boolean,
+    /** Called with the open connection, so a cancel can disconnect it and free a blocked read. */
+    onConnection: (HttpURLConnection) -> Unit = {},
 ): DownloadResult {
     if (!release.apkUrl.startsWith(AppReleaseJson.APK_PREFIX)) return DownloadResult.Mismatch
     dir.mkdirs()
-    val target = File(dir, "WandLighter-${release.versionCode}.apk")
+    val target = updateApkFile(dir, release.versionCode)
     dir.listFiles()?.forEach { if (it != target) it.delete() }
     target.delete()
     var result: DownloadResult = DownloadResult.NetError
     try {
         val conn = URL(release.apkUrl).openConnection() as HttpURLConnection
+        onConnection(conn)
         try {
             conn.connectTimeout = CONNECT_TIMEOUT_MS
             conn.readTimeout = READ_TIMEOUT_MS

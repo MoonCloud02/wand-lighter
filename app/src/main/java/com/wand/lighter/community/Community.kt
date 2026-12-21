@@ -7,6 +7,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import com.wand.lighter.update.UpdateCheck
 import java.util.concurrent.TimeUnit
 
 /** Process-wide community objects, built lazily from the application context. */
@@ -16,7 +17,7 @@ class Community private constructor(context: Context) {
     val store = CommunityStore(kv)
     val api: CommunityApi = HttpCommunityApi()
     val catalog = CatalogCache(kv)
-    val update = com.wand.lighter.update.UpdateCheck(kv)
+    val update = UpdateCheck(kv)
 
     companion object {
         private const val WORK_NAME = "community-send"
