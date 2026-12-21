@@ -20,7 +20,8 @@ Describing an effect shares it, anonymously, with the community catalog. You can
 
 ## What is never sent
 
-- Your real name, unless you type it yourself, an account or your location.
+- An account or your location.
+- Your real name, unless you type it yourself in the name or the note.
 - The wand's UID, password or PACK, or anything derived from them, not even a hash.
 - Raw data from the chip.
 
