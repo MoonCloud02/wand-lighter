@@ -40,7 +40,7 @@ Acerca la varita a la parte trasera del teléfono y Wand Lighter le manda la mis
 ## Requisitos
 
 - Un teléfono Android con **NFC**, con Android 5.0 o más nuevo.
-- Una **varita interactiva Gen 2** con chip NTAG I2C plus 1k.
+- Una **varita interactiva Gen 2** con chip NTAG I2C plus (1k o 2k).
 
 ## Instalar
 
@@ -57,7 +57,7 @@ Cada versión la compila y firma GitHub Actions directamente desde este reposito
 Mandar un comando equivocado a una etiqueta NFC puede inutilizar la varita para siempre. Wand Lighter reduce ese riesgo todo lo posible:
 
 - Solo escribe la **página 6** (los dos bytes del efecto). Hay un único comando de escritura en el código y su página es fija.
-- Antes de mandar la contraseña solo hace lecturas, y **no la manda** si el chip no es una varita Gen 2 conocida o si su configuración cuenta los intentos fallidos para un bloqueo permanente.
+- Antes de mandar la contraseña solo hace lecturas, y **no la manda** si el chip no es un NTAG I2C plus o si su configuración cuenta los intentos fallidos para un bloqueo permanente.
 - Si la varita rechaza la contraseña, no se escribe nada.
 - El modo diagnóstico nunca escribe en la memoria.
 
@@ -140,7 +140,7 @@ La lógica de contraseña y protocolo es Kotlin puro y se prueba contra una vari
 ## Contribuir
 
 - **Describe los efectos que veas.** Cada descripción ayuda a completar el catálogo.
-- **¿No reconoce tu varita?** Si la app dice «Chip no reconocido» con una varita Gen 2, ejecuta el diagnóstico en modo avanzado y abre un issue con el registro. Expórtalo **censurado** (lo predeterminado), que oculta la contraseña y el PACK. Su GET_VERSION se podrá añadir a `KNOWN_VERSIONS` en `WandProtocol.kt` cuando esté verificado.
+- **¿No reconoce tu varita?** Si la app dice «Chip no reconocido» con una varita Gen 2, su chip no es un NTAG I2C plus. Ejecuta el diagnóstico en modo avanzado y abre un issue con el registro, exportado **censurado** (lo predeterminado), que oculta la contraseña y el PACK.
 - Los reportes de errores y los pull requests son bienvenidos.
 
 ## Apoyar el proyecto

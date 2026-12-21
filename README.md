@@ -40,7 +40,7 @@ Hold your wand against the back of your phone and Wand Lighter sends it the same
 ## Requirements
 
 - An Android phone with **NFC**, running Android 5.0 or newer.
-- A **Gen 2 interactive wand** with an NTAG I2C plus 1k chip.
+- A **Gen 2 interactive wand** with an NTAG I2C plus chip (1k or 2k).
 
 ## Install
 
@@ -57,7 +57,7 @@ Prefer to build it yourself? See [Build from source](#build-from-source).
 Sending the wrong command to an NFC tag can disable the wand for good. Wand Lighter keeps that risk as small as it can:
 
 - It only ever writes **page 6** (the two effect bytes). There is one write command in the code and its page is fixed.
-- Before sending a password it only reads, and it **does not send one** if the chip is not a known Gen 2 wand, or if the chip's configuration counts wrong password attempts towards a permanent lock.
+- Before sending a password it only reads, and it **does not send one** if the chip is not an NTAG I2C plus, or if the chip's configuration counts wrong password attempts towards a permanent lock.
 - If the wand rejects the password, nothing is written.
 - The diagnostic mode never writes memory.
 
@@ -140,7 +140,7 @@ The password and protocol logic is plain Kotlin and is tested against a simulate
 ## Contributing
 
 - **Describe the effects you see.** Every description helps fill in the catalog.
-- **Wand not recognised?** If the app says "Chip not recognized" on a Gen 2 wand, run the diagnostic in advanced mode and open an issue with the log. Export it **redacted** (the default), which hides the password and PACK. Its GET_VERSION can then be added to `KNOWN_VERSIONS` in `WandProtocol.kt` once it is verified.
+- **Wand not recognised?** If the app says "Chip not recognized" on a Gen 2 wand, its chip is not an NTAG I2C plus. Run the diagnostic in advanced mode and open an issue with the log, exported **redacted** (the default), which hides the password and PACK.
 - Bug reports and pull requests are welcome.
 
 ## Support the project

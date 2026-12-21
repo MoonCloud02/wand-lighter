@@ -111,7 +111,7 @@
     <string name="diagnose_armed">Diagnóstico armado. Acerca la varita para leerla.</string>
     <string name="safe_mode">Modo seguro</string>
     <string name="safe_rule_one">Solo se escribe la página 6 del chip.</string>
-    <string name="safe_rule_two">La contraseña automática solo se intenta con el chip conocido.</string>
+    <string name="safe_rule_two">La contraseña solo se intenta con un chip NTAG I2C plus.</string>
     <string name="safe_rule_three">Con AUTHLIM distinto de cero no se intenta la contraseña.</string>
     <string name="safe_rule_four">El diagnóstico solo lee y nunca escribe.</string>
     <string name="view_risk">Ver aviso de riesgo</string>

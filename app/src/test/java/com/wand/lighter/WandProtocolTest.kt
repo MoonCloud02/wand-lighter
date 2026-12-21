@@ -95,6 +95,28 @@ class WandProtocolTest {
     }
 
     @Test
+    fun acceptsAnyNtagI2cPlusSizeOrMajorVersion() {
+        val variants = listOf(
+            bytes(0x00, 0x04, 0x04, 0x05, 0x02, 0x02, 0x15, 0x03), // NTAG I2C plus 2k
+            bytes(0x00, 0x04, 0x04, 0x05, 0x03, 0x02, 0x13, 0x03), // otra versión mayor
+        )
+        for (version in variants) {
+            val r = WandProtocol.authenticate(FakeWand(version = version), myUid, defaultKey)
+            assertTrue(Hex.format(version), r is AuthResult.Ok)
+        }
+    }
+
+    @Test
+    fun blocksWithoutAuthOnNtagI2cWithoutPlus() {
+        val ntagI2c = bytes(0x00, 0x04, 0x04, 0x05, 0x02, 0x01, 0x13, 0x03)
+        val wand = FakeWand(version = ntagI2c)
+        val r = WandProtocol.authenticate(wand, myUid, defaultKey)
+
+        assertTrue(r is AuthResult.Blocked)
+        assertEquals(listOf("60"), wand.sent)
+    }
+
+    @Test
     fun blocksWithoutAuthWhenVersionCannotBeRead() {
         val wand = FakeWand(version = null)
         val r = WandProtocol.authenticate(wand, myUid, defaultKey)

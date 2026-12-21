@@ -34,17 +34,18 @@ enum class BlockReason { UID_LENGTH, NO_VERSION, UNKNOWN_CHIP, NO_CONFIG, AUTH_L
 /**
  * Protocolo de la varita Gen 2 en modo seguro:
  *  - Antes de PWD_AUTH solo se envian comandos de lectura (GET_VERSION, READ E3).
- *  - No se intenta PWD_AUTH si el chip no es el conocido o si limita los intentos (AUTHLIM != 0),
+ *  - No se intenta PWD_AUTH si el chip no es un NTAG I2C plus o si limita los intentos (AUTHLIM != 0),
  *    porque una contraseña equivocada contaria para un bloqueo permanente.
  *  - La unica escritura posible es la pagina 6, y solo con un [AuthResult.Ok] en la mano.
  */
 object WandProtocol {
 
-    /** Respuestas de GET_VERSION confirmadas en varitas Gen 2. Agregar aqui solo versiones verificadas. */
-    private val KNOWN_VERSIONS: List<ByteArray> = listOf(
-        // NTAG I2C plus 1k (NT3H2111), clon. Varita del autor, TagInfo 2026-11-28.
-        byteArrayOf(0x00, 0x04, 0x04, 0x05, 0x02, 0x02, 0x13, 0x03),
-    )
+    /**
+     * Cualquier NTAG I2C plus (NXP, NTAG, subtipo I2C, versión menor 02 = plus), de cualquier tamaño.
+     * Solo en esa familia la configuración con AUTHLIM está en E3/E4, así que el control de intentos sigue valiendo.
+     */
+    private fun isNtagI2cPlus(v: ByteArray): Boolean =
+        v.size == 8 && v[1] == 0x04.toByte() && v[2] == 0x04.toByte() && v[3] == 0x05.toByte() && v[5] == 0x02.toByte()
 
     private const val CONFIG_PAGE = 0xE3
     private const val EFFECT_PAGE: Byte = 0x06
@@ -64,7 +65,7 @@ object WandProtocol {
 
         val version = t.send(byteArrayOf(0x60), "GET_VERSION")
             ?: return AuthResult.Blocked(BlockReason.NO_VERSION)
-        if (KNOWN_VERSIONS.none { it.contentEquals(version) }) {
+        if (!isNtagI2cPlus(version)) {
             return AuthResult.Blocked(BlockReason.UNKNOWN_CHIP, Hex.format(version))
         }
 
