@@ -63,8 +63,8 @@ fun LanzarScreen(
     val surpriseName = stringResource(R.string.surprise_name)
     // A surprise keeps its code hidden until cast, as before.
     val shown = if (state.surprise) EffectView(state.selectedCode, state.selectedLo, surpriseName, null, null, null, null, false)
-    else effectViewOf(state.book, state.selectedCode, state.selectedLo)
-    val recent = recentCasts(state.book, 4)
+    else effectViewOf(state.book, state.selectedCode, state.selectedLo, state.communityCatalog)
+    val recent = recentCasts(state.book, 4, state.communityCatalog)
     val uriHandler = LocalUriHandler.current
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -136,7 +136,7 @@ fun LanzarScreen(
         if (state.book.porDescribir().isNotEmpty()) {
             item { Text(stringResource(R.string.to_describe), style = WandType.display(19), color = WandColors.Ivory) }
             items(state.book.porDescribir(), key = { "${it.code}/${it.lo}" }) { spell ->
-                EffectRow(effectViewOf(state.book, spell.code, spell.lo), selected = false, onClick = { describe = spell }, action = stringResource(R.string.describe))
+                EffectRow(effectViewOf(state.book, spell.code, spell.lo, state.communityCatalog), selected = false, onClick = { describe = spell }, action = stringResource(R.string.describe))
             }
         }
         if (state.advanced) item { RegistroCard(state.log, state.book, onClearLog) }

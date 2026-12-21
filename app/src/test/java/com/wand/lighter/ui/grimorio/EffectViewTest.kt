@@ -1,5 +1,7 @@
 package com.wand.lighter.ui.grimorio
 
+import com.wand.lighter.community.CommunityCatalog
+import com.wand.lighter.community.CommunityEffect
 import com.wand.lighter.spells.SpellBook
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -73,5 +75,32 @@ class EffectViewTest {
         val groups = cambiarGroups(book, "") { it.name ?: "" }.toMap()
         assertEquals(listOf(0x01), groups.getValue(CambiarGroup.DESCRIBED).map { it.code })
         assertEquals(listOf(0x01), cambiarGroups(book, "corazón") { it.name ?: "" }.flatMap { it.second }.map { it.code })
+    }
+
+    private val cat = CommunityCatalog(1, listOf(CommunityEffect(0xDE, 0x10, "Pulsos de atardecer", "Pulsos naranjas", "multicolor", "pulse", false, 0)))
+
+    @Test fun catalogFillsUndescribedCode() {
+        val v = effectViewOf(empty.recordCast(0xDE, 0x10, 1), 0xDE, 0x10, cat)
+        assertEquals("Pulsos de atardecer", v.name)
+        assertEquals("pulse", v.patternId)
+        assertEquals("Pulsos naranjas", v.note)
+        assertTrue(v.fromCatalog)
+    }
+
+    @Test fun ownDescriptionWins() {
+        val v = effectViewOf(empty.describe(0xDE, 0x10, "Mío", "nota", "red", "steady", true), 0xDE, 0x10, cat)
+        assertEquals("Mío", v.name)
+        assertFalse(v.fromCatalog)
+    }
+
+    @Test fun otherLoDoesNotUseCatalog() = assertNull(effectViewOf(empty, 0xDE, 0x90, cat).name)
+
+    @Test fun favoriteComesFromBook() = assertTrue(effectViewOf(empty.toggleFavorite(0xDE, 0x10), 0xDE, 0x10, cat).favorite)
+
+    @Test fun catalogEntryWithoutColorStaysUnknown() {
+        val bare = CommunityCatalog(1, listOf(CommunityEffect(0x2A, 0x10, "Algo", null, null, null, null, 3)))
+        val v = effectViewOf(empty, 0x2A, 0x10, bare)
+        assertEquals(LedMode.UNKNOWN, ledModeOf(v))
+        assertEquals(emptyList<String>(), presentColors(listOf(v)))
     }
 }

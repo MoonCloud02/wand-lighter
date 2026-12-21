@@ -1,6 +1,7 @@
 package com.wand.lighter.ui.grimorio
 
 import com.wand.lighter.Hex
+import com.wand.lighter.community.CommunityCatalog
 import com.wand.lighter.spells.Spell
 import com.wand.lighter.spells.SpellBook
 import com.wand.lighter.spells.key
@@ -17,6 +18,7 @@ data class EffectView(
     val vibrates: Boolean?,
     val note: String?,
     val favorite: Boolean,
+    val fromCatalog: Boolean = false,
 ) {
     val described: Boolean get() = !name.isNullOrBlank() || colorId != null || patternId != null
     val codeLabel: String get() = if (lo == 0x10) Hex.byte(code) else "${Hex.byte(code)}/${Hex.byte(lo)}"
@@ -33,9 +35,17 @@ private fun Spell?.toView(code: Int, lo: Int) = EffectView(
     favorite = this?.favorite ?: false,
 )
 
-fun effectViewOf(book: SpellBook, code: Int, lo: Int): EffectView = book[code, lo].toView(code, lo)
+/** Your own description wins; an undescribed code shows the catalog entry for the same (HI, LO), if any. */
+private fun EffectView.orCatalog(catalog: CommunityCatalog?): EffectView {
+    if (described) return this
+    val c = catalog?.find(code, lo) ?: return this
+    return copy(name = c.name, colorId = c.color, patternId = c.pattern, vibrates = c.vibrates, note = c.description, fromCatalog = true)
+}
 
-private fun Spell.view() = toView(code, lo)
+fun effectViewOf(book: SpellBook, code: Int, lo: Int, catalog: CommunityCatalog? = null): EffectView =
+    book[code, lo].toView(code, lo).orCatalog(catalog)
+
+private fun Spell.view(catalog: CommunityCatalog?) = toView(code, lo).orCatalog(catalog)
 
 fun ledModeOf(view: EffectView): LedMode = when {
     view.colorId == "none" -> LedMode.OFF
@@ -64,14 +74,15 @@ fun swatchArgb(colorId: String?): Long? = when (colorId) {
 
 private val newestFirst = compareByDescending<Spell> { it.lastCastMillis }.thenBy { it.code }
 
-fun recentCasts(book: SpellBook, limit: Int): List<EffectView> =
-    book.spells.values.filter { it.lastCastMillis != null }.sortedWith(newestFirst).take(limit).map { it.view() }
+fun recentCasts(book: SpellBook, limit: Int, catalog: CommunityCatalog? = null): List<EffectView> =
+    book.spells.values.filter { it.lastCastMillis != null }.sortedWith(newestFirst).take(limit).map { it.view(catalog) }
 
 enum class CambiarGroup { FAVORITES, RECENT, DESCRIBED }
 
 fun cambiarGroups(
     book: SpellBook,
     query: String,
+    catalog: CommunityCatalog? = null,
     searchText: (EffectView) -> String,
 ): List<Pair<CambiarGroup, List<EffectView>>> {
     val q = query.trim().lowercase()
@@ -83,6 +94,6 @@ fun cambiarGroups(
     // Named spells pushed out of the recent list stay reachable here.
     val described = all.filter { !it.favorite && it.key !in recentKeys && it.isNamed }.sortedBy { it.code }
     return listOf(CambiarGroup.FAVORITES to favorites, CambiarGroup.RECENT to recent, CambiarGroup.DESCRIBED to described)
-        .map { (group, spells) -> group to spells.map { it.view() }.filter(::matches) }
+        .map { (group, spells) -> group to spells.map { it.view(catalog) }.filter(::matches) }
         .filter { it.second.isNotEmpty() }
 }

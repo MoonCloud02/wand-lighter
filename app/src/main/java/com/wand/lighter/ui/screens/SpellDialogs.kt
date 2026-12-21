@@ -65,7 +65,7 @@ fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int)
                 shape = RoundedCornerShape(26.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
-            val groups = cambiarGroups(state.book, query) { v ->
+            val groups = cambiarGroups(state.book, query, state.communityCatalog) { v ->
                 listOfNotNull(v.name, colorLabelRes(v.colorId)?.let(context::getString), patternLabelRes(v.patternId)?.let(context::getString)).joinToString(" ")
             }
             LazyColumn(Modifier.heightIn(max = 360.dp)) {
