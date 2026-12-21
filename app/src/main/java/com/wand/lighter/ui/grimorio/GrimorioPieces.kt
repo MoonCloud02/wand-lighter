@@ -181,8 +181,9 @@ private fun strokeAlpha(mode: LedMode, i: Int, t: Float): Float {
 
 private fun staticAlpha(mode: LedMode, i: Int) = if (mode == LedMode.FLICK && i < 3) 0.07f else 1f
 
+/** [bottomColor], when set, lights the first two strokes (the bottom LED pairs) in their own color. */
 @Composable
-fun LedStrokes(color: Color, mode: LedMode, size: Dp, animate: Boolean, modifier: Modifier = Modifier) {
+fun LedStrokes(color: Color, mode: LedMode, size: Dp, animate: Boolean, modifier: Modifier = Modifier, bottomColor: Color? = null) {
     val width = size * (14f / 116f)
     val looping = animate && mode in setOf(LedMode.SEQUENCE, LedMode.PULSE, LedMode.ASYNC, LedMode.STEADY, LedMode.FLICK)
     // shortcut: clock restarts every ~16 min, a one-frame jump in the loop; fine for a status animation.
@@ -213,7 +214,8 @@ fun LedStrokes(color: Color, mode: LedMode, size: Dp, animate: Boolean, modifier
                     )
                 })
                 else -> {
-                    Box(stroke.background(lerp(StrokeTrack, color, 0.16f), shape)) {
+                    val lit = if (i < 2 && bottomColor != null) bottomColor else color
+                    Box(stroke.background(lerp(StrokeTrack, lit, 0.16f), shape)) {
                         Box(
                             Modifier.matchParentSize()
                                 .graphicsLayer {
@@ -226,7 +228,7 @@ fun LedStrokes(color: Color, mode: LedMode, size: Dp, animate: Boolean, modifier
                                     scaleY = 0.3f + 0.7f * progress
                                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
                                 }
-                                .background(color, shape),
+                                .background(lit, shape),
                         )
                     }
                 }

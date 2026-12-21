@@ -4,7 +4,7 @@
     <string name="nav_cast">Cast</string>
     <string name="settings">Settings</string><string name="back">Back</string><string name="surprise">Surprise spell</string><string name="change">Change</string>
     <string name="status_ready">Bring the wand close to cast</string><string name="status_hint">Hold it near the back camera of the phone</string><string name="status_casting">Casting… keep the wand close</string><string name="status_launched">The wand confirmed the cast</string><string name="status_unconfirmed">Not confirmed · keep the wand still and retry</string>
-    <string name="status_rejected">Password rejected (%1$s). Check the KEY or manual mode.</string><string name="status_invalid_password">The KEY or password must be exactly 4 hexadecimal bytes.</string><string name="status_moved">The wand moved or stopped responding. Bring it close and try again.</string><string name="status_diag_done">Read-only diagnosis complete.</string><string name="status_diag_partial">Partial diagnosis: could not read page %1$s.</string>
+    <string name="status_rejected">Password rejected (%1$s). Check the KEY or manual mode.</string><string name="status_invalid_password">The KEY or password must be exactly 4 hexadecimal bytes.</string><string name="status_moved">The wand moved or stopped responding. Bring it close and try again.</string><string name="status_diag_done">Read-only diagnosis complete.</string><string name="status_diag_first">Reading saved. The next diagnostic will say which pages changed.</string><string name="status_diag_none">No page changed since the previous reading.</string><string name="status_diag_changed">Changed: %1$s</string><string name="status_diag_partial">Partial diagnosis: could not read page %1$s.</string>
     <string name="block_uid">Unexpected UID length; password was not tried.</string><string name="block_no_version">Could not read chip version; password was not tried.</string><string name="block_unknown_chip">Unrecognized chip (%1$s); password was not tried.</string><string name="block_no_config">Could not read chip configuration; password was not tried.</string><string name="block_auth_limited">AUTHLIM is nonzero (%1$s); password was not tried for safety.</string>
     <string name="spell_unknown_number">No. ??</string><string name="surprise_name">Surprise spell</string><string name="unnamed_spell">Unnamed spell</string><string name="effect_label">Effect.</string><string name="effect_unknown">To be described</string><string name="command_preview">A2 06 6E %1$s %2$s 11</string><string name="launched_stamp">Cast %1$s</string>
     <string name="to_describe">To describe</string><string name="describe">Describe</string><string name="log_empty">No commands logged yet.</string>
@@ -48,7 +48,7 @@
         <item>Blue</item>
         <item>Green</item>
         <item>Yellow</item>
-        <item>Light green</item>
+        <item>Green cyan</item>
         <item>Pink</item>
         <item>Magenta</item>
         <item>Orange</item>
@@ -79,14 +79,14 @@
         <item>Shorter</item>
     </string-array>
     <string-array name="command_reserved_names">
+        <item>None</item>
         <item>Normal</item>
-        <item>Test</item>
-        <item>Test</item>
-        <item>Test</item>
-        <item>Test</item>
-        <item>Test</item>
-        <item>Test</item>
-        <item>Test</item>
+        <item>Unconfirmed</item>
+        <item>Unconfirmed</item>
+        <item>Unconfirmed</item>
+        <item>Unconfirmed</item>
+        <item>Unconfirmed</item>
+        <item>Unconfirmed</item>
     </string-array>
     <string name="command_fields_title">Code fields</string>
     <string name="command_field_type">Type</string>
@@ -94,9 +94,16 @@
     <string name="command_field_brightness">Brightness</string>
     <string name="command_field_color">Color</string>
     <string name="command_field_duration">Duration</string>
-    <string name="command_field_reserved">Bits 2–0</string>
+    <string name="command_field_reserved">Variant (bits 2–0)</string>
+    <string name="command_field_bottom_color">Bottom color</string>
+    <string name="command_bottom_same">Same as top</string>
+    <string name="command_fields_variant_note">With a variant, the bottom field becomes the color of the bottom two LED pairs. \"Same as top\" keeps all four in the main color. Each variant changes duration, vibration and effect; only 1 is confirmed.</string>
+    <string name="command_top_chip">Top: %1$s</string>
+    <string name="command_bottom_chip">Bottom: %1$s</string>
+    <string name="lab_bits_bottom">BOTTOM</string>
+    <string name="lab_bits_variant">VARIANT</string>
     <string name="command_fields_unconfirmed">Durations and color names come from Reddit; not yet confirmed on your wand.</string>
-    <string name="command_fields_speed_hint">In waves and flashes this field has not vibrated in your tests; it seems to change speed.</string>
+    <string name="command_fields_vibration_hint">In waves and flashes, vibration only works with a variant (bits 2–0 not 0).</string>
     <string name="cast_ready_title">Ready · bring the wand close</string>
     <string name="cast_ready_body">Rest it on the back of the phone and hold it still for a second.</string>
     <string name="cast_reading_title">Reading… don\'t move it</string>
@@ -228,7 +235,7 @@
     <string name="log_row_title">NFC log</string>
     <string name="log_row_hint">Commands and replies of every tap</string>
     <string name="diagnose_title">Diagnostics</string>
-    <string name="diagnose_hint">Reads the wand on the next tap. Writes nothing.</string>
+    <string name="diagnose_hint">Reads the wand on the next tap. Writes nothing. Compares it with the previous reading while the app stays open.</string>
     <string name="diagnose_armed_hint">Armed: hold the wand close to read it</string>
     <string name="manual_pwd_title">Manual password</string>
     <string name="manual_pwd_hint">Only for debugging with a known password</string>
