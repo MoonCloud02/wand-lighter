@@ -10,7 +10,8 @@
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 [![Última versión](https://img.shields.io/badge/descargar-APK-success?logo=android&logoColor=white)](../../releases/latest)
 [![Licencia: GPL-3.0](https://img.shields.io/badge/licencia-GPL--3.0-blue)](LICENSE)
-[![Apóyame en Ko-fi](https://img.shields.io/badge/Ko--fi-Ap%C3%B3yame-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/miguelluna02)
+
+<a href="https://ko-fi.com/miguelluna02"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Apóyame en Ko-fi" height="36"></a>
 
 [English](README.md) · Español
 
