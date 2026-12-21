@@ -14,8 +14,8 @@
     <string name="export_saved">Export saved.</string><string name="export_failed">Could not save the export.</string>
     <string name="share_export_title">Share %1$s</string><string name="share_failed">Could not open the share menu.</string>
     <string name="share_protocol_subject">Wand Lighter protocol log %1$s</string><string name="share_effects_subject">Wand Lighter effects %1$s</string>
-    <string name="password_source">Password</string><string name="password_auto">Automatic</string><string name="password_manual">Manual</string><string name="key_hex">KEY (4 hex bytes)</string><string name="password_hex">Password (4 hex bytes)</string><string name="default_key">Default</string><string name="advanced_mode">Advanced mode</string><string name="advanced_description">Show bytes and the NFC log.</string><string name="diagnose_next">Diagnose on next tap (read only)</string><string name="diagnose_armed">Diagnosis armed. Bring the wand close to read it.</string>
-    <string name="safe_mode">Safe mode</string><string name="safe_rule_one">Only chip page 6 is written.</string><string name="safe_rule_two">The password is tried only with an NTAG I2C plus chip.</string><string name="safe_rule_three">The password is never tried when AUTHLIM is nonzero.</string><string name="safe_rule_four">Diagnosis only reads and never writes.</string><string name="view_risk">View risk notice</string>
+    <string name="password_auto">Automatic</string><string name="password_manual">Manual</string><string name="key_hex">KEY (4 hex bytes)</string><string name="password_hex">Password (4 hex bytes)</string><string name="default_key">Default</string><string name="advanced_mode">Advanced mode</string>
+    <string name="safe_mode">Safe mode</string><string name="safe_rule_one">Only chip page 6 is written.</string><string name="safe_rule_two">The password is tried only with an NTAG I2C plus chip.</string><string name="safe_rule_three">The password is never tried when AUTHLIM is nonzero.</string><string name="safe_rule_four">Diagnosis only reads and never writes.</string>
     <string name="risk_title">Before you start</string><string name="risk_intro">This app sends NFC commands to a compatible interactive wand.</string><string name="risk_point_one">Only page 6 is written, but a wrong command could damage or disable the tag.</string><string name="risk_point_two">The app checks the chip model and password attempt protection before sending a password.</string><string name="risk_point_three">Use this app at your own risk and keep the wand still while casting.</string><string name="risk_accept_label">I understand the risk</string><string name="start">Start</string><string name="close">Close</string>
     <string name="hi_short">HI</string>
     <string name="lo_short">LO</string>
@@ -207,4 +207,51 @@
     <string name="lab_bits_duration">DURATION</string>
     <string name="lab_bits_reserved">000</string>
     <string name="cambiar_lab_hint">To pick HI and LO byte by byte, use Settings › Lab.</string>
+    <string name="settings_general">GENERAL</string>
+    <string name="settings_wand">WAND</string>
+    <string name="settings_community">COMMUNITY</string>
+    <string name="settings_your_data">YOUR DATA</string>
+    <string name="settings_project">PROJECT</string>
+    <string name="language_title">Language</string>
+    <string name="language_system">Same as the phone</string>
+    <string name="language_system_hint">Uses Android\'s language</string>
+    <string name="language_system_current">Same as the phone · %1$s</string>
+    <string name="language_sheet_title">App language</string>
+    <string name="language_sheet_body">Only Wand Lighter changes; the rest of the phone stays the same.</string>
+    <string name="language_es">Español</string>
+    <string name="language_en">English</string>
+    <string name="pwd_auto_title">Automatic password</string>
+    <string name="pwd_auto_hint">It\'s worked out for each wand and checked before writing. You don\'t need to know it.</string>
+    <string name="pwd_manual_title">Manual password on</string>
+    <string name="pwd_manual_hint">The one you typed in advanced mode is used.</string>
+    <string name="advanced_hint">HI/LO codes, lab, log and diagnostics</string>
+    <string name="lab_row_hint">Bytes, fields and what you tried this session</string>
+    <string name="log_row_title">NFC log</string>
+    <string name="log_row_hint">Commands and replies of every tap</string>
+    <string name="diagnose_title">Diagnostics</string>
+    <string name="diagnose_hint">Reads the wand on the next tap. Writes nothing.</string>
+    <string name="diagnose_armed_hint">Armed: hold the wand close to read it</string>
+    <string name="manual_pwd_title">Manual password</string>
+    <string name="manual_pwd_hint">Only for debugging with a known password</string>
+    <string name="share_title">Share what I describe</string>
+    <string name="share_on_hint">Anonymous, and only when you describe an effect. We review it before publishing it in the catalog.</string>
+    <string name="share_off_hint">Off: your descriptions stay on this phone.</string>
+    <string name="erase_title">Erase my sent contributions</string>
+    <string name="erase_hint">Anything not yet published is erased entirely</string>
+    <string name="erase_confirm_title">Erase your contributions?</string>
+    <string name="erase_confirm_body_one">Everything you sent from this phone that isn\'t published yet is erased from the server.</string>
+    <string name="erase_confirm_body_two">From effects already published we only remove your proposed name and note; the wand count stays. Your notebook doesn\'t change.</string>
+    <string name="erase_confirm">Erase my contributions</string>
+    <string name="erase_working">Erasing your contributions…</string>
+    <string name="erase_done">Contributions erased from the server</string>
+    <string name="erase_failed">Couldn\'t erase. Check your connection.</string>
+    <string name="retry">Retry</string>
+    <string name="export_notes_title">Export the notebook</string>
+    <string name="export_notes_hint">JSON or CSV, with sensitive data hidden</string>
+    <string name="risk_row_title">Terms and risk notice</string>
+    <string name="risk_row_hint">What the app writes and what it never does</string>
+    <string name="support_title">Support the project</string>
+    <string name="support_hint">Buy me a coffee on Ko-fi · ko-fi.com/miguelluna02</string>
+    <string name="about_title">About Wand Lighter</string>
+    <string name="about_hint">Version %1$s · open source on GitHub</string>
 </resources>

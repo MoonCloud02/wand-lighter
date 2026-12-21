@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wand.lighter.Hex
+import com.wand.lighter.Links
 import com.wand.lighter.R
 import com.wand.lighter.ui.isSelected
 import com.wand.lighter.spells.Spell
@@ -124,7 +125,7 @@ fun LanzarScreen(
         }
         item {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                TextButton(onClick = { runCatching { uriHandler.openUri(KOFI_URL) } }, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = { runCatching { uriHandler.openUri(Links.KOFI) } }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Icon(Icons.Rounded.Coffee, contentDescription = null, tint = WandColors.Muted, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.kofi_support), color = WandColors.Muted, style = MaterialTheme.typography.bodySmall)
@@ -145,4 +146,3 @@ fun LanzarScreen(
     }
 }
 
-private const val KOFI_URL = "https://ko-fi.com/miguelluna02"
