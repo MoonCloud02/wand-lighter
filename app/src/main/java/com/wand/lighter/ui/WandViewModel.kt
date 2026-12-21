@@ -160,7 +160,6 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     fun setManualPwd(value: String) { update { it.copy(pwdText = value) } }
     fun setAdvanced(value: Boolean) { update { it.copy(advanced = value) } }
     fun armDiagnostic() { update { it.copy(diagnoseNext = true, status = CastStatus.Ready) } }
-    fun clearLog() { update { it.copy(log = emptyList()) } }
     fun toggleFavorite(code: Int, lo: Int) { update { it.copy(book = it.book.toggleFavorite(code, lo)) } }
     /** Debug builds only (MainActivity): shows a cast state without NFC, for screenshots. */
     fun previewStatus(status: CastStatus) { update { it.copy(status = status) } }

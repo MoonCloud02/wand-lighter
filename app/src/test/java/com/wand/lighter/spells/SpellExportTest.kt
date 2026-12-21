@@ -4,6 +4,7 @@ import com.wand.lighter.cast.LogEntry
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -145,5 +146,25 @@ class SpellExportTest {
         assertFalse(json.contains("lastWandId"))
         assertFalse(json.contains("secret-wand"))
         assertFalse(SpellExport.effects(book, ExportFormat.CSV).contains("secret-wand"))
+    }
+
+    @Test fun logContentHonoursTheUncensoredSwitch() {
+        val log = listOf(LogEntry(2, "PWD_AUTH", "1B 01 02 03 04", "05 06"))
+        assertEquals(SpellExport.log(log, ExportFormat.CSV, redactSensitive = true), SpellExport.content(ExportKind.LOG, ExportFormat.CSV, SpellBook.EMPTY, log, unredacted = false))
+        assertEquals(SpellExport.log(log, ExportFormat.JSON, redactSensitive = false), SpellExport.content(ExportKind.LOG, ExportFormat.JSON, SpellBook.EMPTY, log, unredacted = true))
+    }
+
+    @Test fun notesIgnoreTheSwitch() {
+        val b = seededBook("Luz", "nota")
+        assertEquals(SpellExport.effects(b, ExportFormat.JSON), SpellExport.content(ExportKind.NOTES, ExportFormat.JSON, b, emptyList(), unredacted = true))
+    }
+
+    @Test fun emptyLogExportsNothing() {
+        assertNull(SpellExport.content(ExportKind.LOG, ExportFormat.CSV, SpellBook.EMPTY, emptyList(), unredacted = false))
+    }
+
+    @Test fun fileNames() {
+        assertEquals("wand-lighter-log-5.json", SpellExport.fileName(ExportKind.LOG, ExportFormat.JSON, 5))
+        assertEquals("wand-lighter-effects-5.csv", SpellExport.fileName(ExportKind.NOTES, ExportFormat.CSV, 5))
     }
 }

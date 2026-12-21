@@ -86,7 +86,6 @@ fun WandApp(vm: WandViewModel) {
                         onSurprise = vm::armSurprise,
                         onSelect = vm::selectCode,
                         onDescribe = vm::describe,
-                        onClearLog = vm::clearLog,
                         onToggleFavorite = vm::toggleFavorite,
                         modifier = Modifier.padding(padding),
                     )

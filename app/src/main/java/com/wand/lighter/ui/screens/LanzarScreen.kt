@@ -1,6 +1,5 @@
 package com.wand.lighter.ui.screens
 
-import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,34 +16,18 @@ import androidx.compose.ui.platform.LocalUriHandler
 import com.wand.lighter.ui.grimorio.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.rememberCoroutineScope
 import com.wand.lighter.Hex
 import com.wand.lighter.R
 import com.wand.lighter.ui.isSelected
-import com.wand.lighter.spells.SpellExport
-import com.wand.lighter.spells.ExportFormat
 import com.wand.lighter.spells.Spell
-import com.wand.lighter.spells.SpellBook
 import com.wand.lighter.ui.WandUiState
 import com.wand.lighter.ui.theme.WandColors
 import com.wand.lighter.ui.theme.WandType
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.nio.charset.StandardCharsets
 
 @Composable
 fun LanzarScreen(
@@ -53,7 +36,6 @@ fun LanzarScreen(
     onSurprise: () -> Unit,
     onSelect: (Int, Int) -> Unit,
     onDescribe: (Int, Int, String, String?, String?, String?, Boolean?) -> Unit,
-    onClearLog: () -> Unit,
     onToggleFavorite: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -140,7 +122,6 @@ fun LanzarScreen(
                 EffectRow(effectViewOf(state.book, spell.code, spell.lo, state.communityCatalog), selected = false, onClick = { describe = spell }, action = stringResource(R.string.describe))
             }
         }
-        if (state.advanced) item { RegistroCard(state.log, state.book, onClearLog) }
         item {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 TextButton(onClick = { runCatching { uriHandler.openUri(KOFI_URL) } }, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -165,176 +146,3 @@ fun LanzarScreen(
 }
 
 private const val KOFI_URL = "https://ko-fi.com/miguelluna02"
-
-@Composable
-private fun RegistroCard(log: List<com.wand.lighter.cast.LogEntry>, book: SpellBook, onClear: () -> Unit) {
-    val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
-    val coroutineScope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
-    var pendingCsv by remember { mutableStateOf("") }
-    var pendingJson by remember { mutableStateOf("") }
-    var includeUnredactedLog by rememberSaveable { mutableStateOf(false) }
-    val nak = stringResource(R.string.nak)
-    val exportSaved = stringResource(R.string.export_saved)
-    val exportFailed = stringResource(R.string.export_failed)
-    val exportCopied = stringResource(R.string.export_copied)
-    val shareFailed = stringResource(R.string.share_failed)
-    val csvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri != null) writeExport(uri, pendingCsv, context, coroutineScope, snackbarHostState, exportSaved, exportFailed)
-    }
-    val jsonLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) writeExport(uri, pendingJson, context, coroutineScope, snackbarHostState, exportSaved, exportFailed)
-    }
-    fun copyExport(content: String) {
-        clipboard.setText(AnnotatedString(content))
-        coroutineScope.launch { snackbarHostState.showSnackbar(exportCopied) }
-    }
-    fun shareExport(content: String, subject: String) {
-        runCatching {
-            val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, subject)
-                putExtra(Intent.EXTRA_TEXT, content)
-            }
-            context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.share_export_title, subject)))
-        }.onFailure {
-            coroutineScope.launch { snackbarHostState.showSnackbar(shareFailed) }
-        }
-    }
-    fun saveCsv(content: String, prefix: String) {
-        pendingCsv = content
-        csvLauncher.launch("$prefix-${System.currentTimeMillis()}.csv")
-    }
-    fun saveJson(content: String, prefix: String) {
-        pendingJson = content
-        jsonLauncher.launch("$prefix-${System.currentTimeMillis()}.json")
-    }
-    Card(colors = CardDefaults.cardColors(containerColor = WandColors.Surface)) {
-        Column(Modifier.fillMaxWidth().padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.log_title), style = WandType.sectionLabel, modifier = Modifier.weight(1f))
-                TextButton(onClick = {
-                    val lines = SpellExport.redactLogEntries(log, redactSensitive = !includeUnredactedLog).joinToString("\n") { entry ->
-                        context.getString(R.string.log_entry_format, entry.label, entry.cmd, entry.resp ?: nak)
-                    }
-                    clipboard.setText(AnnotatedString(lines))
-                }, enabled = log.isNotEmpty(), modifier = Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt)) { Text(stringResource(R.string.copy)) }
-                TextButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt)) { Text(stringResource(R.string.clear)) }
-            }
-            Text(stringResource(R.string.export_log_section), style = MaterialTheme.typography.labelLarge, color = WandColors.Muted)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.log_without_redaction), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                Switch(checked = includeUnredactedLog, onCheckedChange = { includeUnredactedLog = it })
-            }
-            if (includeUnredactedLog) {
-                Text(
-                    stringResource(R.string.log_unredacted_warning),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ExportActionMenu(
-                    label = stringResource(R.string.export_log_csv), format = ExportFormat.CSV,
-                    enabled = log.isNotEmpty(),
-                    modifier = Modifier.weight(1f),
-                    onSave = { saveCsv(SpellExport.log(log, ExportFormat.CSV, redactSensitive = !includeUnredactedLog), "wand-lighter-log") },
-                    onCopy = { copyExport(SpellExport.log(log, ExportFormat.CSV, redactSensitive = !includeUnredactedLog)) },
-                    onShare = { shareExport(SpellExport.log(log, ExportFormat.CSV, redactSensitive = !includeUnredactedLog), context.getString(R.string.share_protocol_subject, "CSV")) },
-                )
-                ExportActionMenu(
-                    label = stringResource(R.string.export_log_json), format = ExportFormat.JSON,
-                    enabled = log.isNotEmpty(),
-                    modifier = Modifier.weight(1f),
-                    onSave = { saveJson(SpellExport.log(log, ExportFormat.JSON, redactSensitive = !includeUnredactedLog), "wand-lighter-log") },
-                    onCopy = { copyExport(SpellExport.log(log, ExportFormat.JSON, redactSensitive = !includeUnredactedLog)) },
-                    onShare = { shareExport(SpellExport.log(log, ExportFormat.JSON, redactSensitive = !includeUnredactedLog), context.getString(R.string.share_protocol_subject, "JSON")) },
-                )
-            }
-            Text(stringResource(R.string.export_effects_section), style = MaterialTheme.typography.labelLarge, color = WandColors.Muted)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ExportActionMenu(
-                    label = stringResource(R.string.export_effects_csv), format = ExportFormat.CSV,
-                    enabled = book.spells.isNotEmpty(),
-                    modifier = Modifier.weight(1f),
-                    onSave = { saveCsv(SpellExport.effects(book, ExportFormat.CSV), "wand-lighter-effects") },
-                    onCopy = { copyExport(SpellExport.effects(book, ExportFormat.CSV)) },
-                    onShare = { shareExport(SpellExport.effects(book, ExportFormat.CSV), context.getString(R.string.share_effects_subject, "CSV")) },
-                )
-                ExportActionMenu(
-                    label = stringResource(R.string.export_effects_json), format = ExportFormat.JSON,
-                    enabled = book.spells.isNotEmpty(),
-                    modifier = Modifier.weight(1f),
-                    onSave = { saveJson(SpellExport.effects(book, ExportFormat.JSON), "wand-lighter-effects") },
-                    onCopy = { copyExport(SpellExport.effects(book, ExportFormat.JSON)) },
-                    onShare = { shareExport(SpellExport.effects(book, ExportFormat.JSON), context.getString(R.string.share_effects_subject, "JSON")) },
-                )
-            }
-            if (log.isEmpty()) Text(stringResource(R.string.log_empty))
-            else Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                log.takeLast(30).forEach { entry ->
-                    Text(stringResource(R.string.log_entry_format, entry.label, entry.cmd, entry.resp ?: nak), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            SnackbarHost(snackbarHostState, modifier = Modifier.padding(top = 8.dp))
-        }
-    }
-}
-
-@Composable
-private fun ExportActionMenu(
-    label: String,
-    format: ExportFormat,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-    onSave: () -> Unit,
-    onCopy: () -> Unit,
-    onShare: () -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    val formatName = format.name
-    Box(modifier) {
-        TextButton(
-            onClick = { expanded = true },
-            enabled = enabled,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
-        ) { Text(label) }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.save_export_format, formatName)) },
-                onClick = { expanded = false; onSave() },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.copy_export_format, formatName)) },
-                onClick = { expanded = false; onCopy() },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.share_export_format, formatName)) },
-                onClick = { expanded = false; onShare() },
-            )
-        }
-    }
-}
-
-private fun writeExport(
-    uri: android.net.Uri,
-    content: String,
-    context: android.content.Context,
-    scope: kotlinx.coroutines.CoroutineScope,
-    snackbar: SnackbarHostState,
-    savedMessage: String,
-    failedMessage: String,
-) {
-    scope.launch {
-        val result = withContext(Dispatchers.IO) {
-            runCatching {
-                val output = context.contentResolver.openOutputStream(uri)
-                    ?: error("Could not open selected document")
-                output.use { it.write(content.toByteArray(StandardCharsets.UTF_8)) }
-            }
-        }
-        snackbar.showSnackbar(if (result.isSuccess) savedMessage else failedMessage)
-    }
-}
