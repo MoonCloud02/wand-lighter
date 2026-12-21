@@ -1,0 +1,77 @@
+package com.wand.lighter.community
+
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import org.json.JSONArray
+import org.json.JSONObject
+
+internal fun submitBody(o: Observation): String =
+    JSONObject().put("observations", JSONArray().put(o.toJson())).toString()
+
+internal fun submitResultFor(code: Int): SubmitResult = when (code) {
+    202 -> SubmitResult.Accepted
+    400, 413 -> SubmitResult.Rejected
+    else -> SubmitResult.RetryLater
+}
+
+internal fun forgetResultFor(code: Int): Boolean = code == 204
+
+internal fun catalogResultFor(code: Int, body: String, etag: String?): CatalogFetch = when (code) {
+    200 -> CatalogFetch.Updated(body, etag)
+    304 -> CatalogFetch.NotModified
+    else -> CatalogFetch.Failed
+}
+
+class HttpCommunityApi(private val baseUrl: String = "https://wand.miguelluna.cloud") : CommunityApi {
+
+    override fun submit(o: Observation): SubmitResult = try {
+        submitResultFor(post("/v1/observations", submitBody(o)))
+    } catch (_: IOException) {
+        SubmitResult.RetryLater
+    }
+
+    override fun forget(installId: String): Boolean = try {
+        forgetResultFor(post("/v1/observations/delete", JSONObject().put("installId", installId).toString()))
+    } catch (_: IOException) {
+        false
+    }
+
+    override fun fetchCatalog(etag: String?): CatalogFetch {
+        val c = open("/v1/catalog")
+        return try {
+            c.requestMethod = "GET"
+            if (etag != null) c.setRequestProperty("If-None-Match", etag)
+            val code = c.responseCode
+            val body = if (code == 200) c.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8) else ""
+            catalogResultFor(code, body, c.getHeaderField("ETag"))
+        } catch (_: IOException) {
+            CatalogFetch.Failed
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    private fun post(path: String, json: String): Int {
+        val c = open(path)
+        try {
+            c.requestMethod = "POST"
+            c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            c.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+            return c.responseCode
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    private fun open(path: String): HttpURLConnection =
+        (URL(baseUrl + path).openConnection() as HttpURLConnection).apply {
+            connectTimeout = TIMEOUT_MS
+            readTimeout = TIMEOUT_MS
+        }
+
+    private companion object {
+        const val TIMEOUT_MS = 10_000
+    }
+}
