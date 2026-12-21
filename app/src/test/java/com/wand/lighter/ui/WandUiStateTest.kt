@@ -146,4 +146,24 @@ class WandUiStateTest {
     }
 
     @Test fun freshInstallHasNoNamedSeed() = assertNull(WandUiState.initial().book[0x10, 0x10]?.name)
+
+    @Test fun switchingShareOffBeforeTheNoticeCountsAsAnswered() {
+        val s = WandUiState.initial().copy(riskAccepted = true, shareNoticeSeen = false, shareEnabled = true).withShare(false)
+        assertFalse(s.shareEnabled)
+        assertTrue(s.shareNoticeSeen)
+        assertFalse(s.showCommunityNotice)
+    }
+
+    @Test fun switchingShareOnMarksNoticeSeen() {
+        val s = WandUiState.initial().copy(riskAccepted = true, shareNoticeSeen = false, shareEnabled = false).withShare(true)
+        assertTrue(s.shareEnabled)
+        assertTrue(s.shareNoticeSeen)
+    }
+
+    @Test fun sharingNeedsTheNoticeAnswered() {
+        val unanswered = WandUiState.initial().copy(riskAccepted = true, shareNoticeSeen = false, shareEnabled = true)
+        assertFalse(unanswered.sharing)
+        assertTrue(unanswered.copy(shareNoticeSeen = true).sharing)
+        assertFalse(unanswered.copy(shareNoticeSeen = true, shareEnabled = false).sharing)
+    }
 }

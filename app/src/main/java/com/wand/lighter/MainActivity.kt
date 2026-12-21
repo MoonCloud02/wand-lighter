@@ -1,5 +1,6 @@
 package com.wand.lighter
 
+import android.content.Context
 import android.content.pm.ApplicationInfo
 import com.wand.lighter.ui.CastStatus
 import android.nfc.NfcAdapter
@@ -16,6 +17,10 @@ import com.wand.lighter.ui.WandViewModel
 class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     private val viewModel: WandViewModel by viewModels()
     private val nfcAdapter: NfcAdapter? by lazy { NfcAdapter.getDefaultAdapter(this) }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguages.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

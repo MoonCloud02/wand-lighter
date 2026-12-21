@@ -104,6 +104,12 @@ data class WandUiState(
 
 val WandUiState.showCommunityNotice: Boolean get() = riskAccepted && !shareNoticeSeen
 
+/** Descriptions leave the phone only once the community notice was answered with sharing on. */
+val WandUiState.sharing: Boolean get() = shareEnabled && shareNoticeSeen
+
+/** Any answer to «compartir» (notice or Ajustes switch) also counts as having seen the notice. */
+fun WandUiState.withShare(enabled: Boolean): WandUiState = copy(shareEnabled = enabled, shareNoticeSeen = true)
+
 /** Share status of the last save of this (code, lo), or null if it was never shared. */
 fun WandUiState.shareStatusFor(code: Int, lo: Int): ShareStatus? = shareStatuses[com.wand.lighter.community.EffectKey(code, lo)]
 

@@ -5,6 +5,7 @@ import android.nfc.Tag
 import android.nfc.tech.NfcA
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.wand.lighter.AppLanguages
 import com.wand.lighter.BuildConfig
 import com.wand.lighter.Hex
 import com.wand.lighter.R
@@ -62,7 +63,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         val s = _state.value
-        if (s.shareEnabled && s.shareNoticeSeen && community.store.next() != null) Community.scheduleSend(app)
+        if (s.sharing && community.store.next() != null) Community.scheduleSend(app)
     }
 
     fun onTag(tag: Tag) {
@@ -136,13 +137,13 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
         }
         val s = _state.value
         val spell = s.book[code, lo] ?: return
-        val observation = if (s.shareEnabled && s.shareNoticeSeen) {
+        val observation = if (s.sharing) {
             Observation.fromSpell(
                 spell = spell,
                 installId = community.ids.installId(),
                 today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()),
                 appVersion = BuildConfig.VERSION_NAME.take(20),
-                locale = Locale.getDefault().language.take(10),
+                locale = AppLanguages.current(getApplication()).languageOr(Locale.getDefault().language).take(10),
                 id = UUID.randomUUID().toString(),
             )
         } else null
@@ -160,7 +161,6 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     fun setManualPwd(value: String) { update { it.copy(pwdText = value) } }
     fun setAdvanced(value: Boolean) { update { it.copy(advanced = value) } }
     fun armDiagnostic() { update { it.copy(diagnoseNext = true, status = CastStatus.Ready) } }
-    fun clearLog() { update { it.copy(log = emptyList()) } }
     fun toggleFavorite(code: Int, lo: Int) { update { it.copy(book = it.book.toggleFavorite(code, lo)) } }
     /** Debug builds only (MainActivity): shows a cast state without NFC, for screenshots. */
     fun previewStatus(status: CastStatus) { update { it.copy(status = status) } }
@@ -168,14 +168,13 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
         update { it.copy(riskAccepted = true, shareNoticeSeen = noticeShown, shareEnabled = share) }
     }
 
-    fun answerCommunityNotice(share: Boolean) {
-        update { it.copy(shareNoticeSeen = true, shareEnabled = share) }
-        if (share) Community.scheduleSend(getApplication()) else community.store.clearQueue()
-    }
+    fun answerCommunityNotice(share: Boolean) = setShare(share)
 
     fun setShare(enabled: Boolean) {
-        update { it.copy(shareEnabled = enabled) }
-        if (!enabled) {
+        update { it.withShare(enabled) }
+        if (enabled) {
+            Community.scheduleSend(getApplication())
+        } else {
             community.store.clearQueue()
             Community.cancelSend(getApplication())
         }

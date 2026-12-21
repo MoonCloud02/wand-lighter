@@ -3,12 +3,23 @@ package com.wand.lighter.spells
 import com.wand.lighter.cast.LogEntry
 import java.util.Locale
 
+enum class ExportKind { NOTES, LOG }
+
 /** Export formats for locally collected effects and protocol logs. */
 object SpellExport {
     fun log(entries: List<LogEntry>, format: ExportFormat, redactSensitive: Boolean = true): String = when (format) {
         ExportFormat.CSV -> logCsv(entries, redactSensitive)
         ExportFormat.JSON -> logJson(entries, redactSensitive)
     }
+
+    /** What Exportar shows and writes; null when there is nothing to export (an empty log). */
+    fun content(kind: ExportKind, format: ExportFormat, book: SpellBook, log: List<LogEntry>, unredacted: Boolean): String? = when (kind) {
+        ExportKind.NOTES -> effects(book, format)
+        ExportKind.LOG -> if (log.isEmpty()) null else log(log, format, redactSensitive = !unredacted)
+    }
+
+    fun fileName(kind: ExportKind, format: ExportFormat, millis: Long): String =
+        "wand-lighter-${if (kind == ExportKind.LOG) "log" else "effects"}-$millis.${format.name.lowercase(Locale.ROOT)}"
 
     fun effects(book: SpellBook, format: ExportFormat): String = when (format) {
         ExportFormat.CSV -> spellBookCsv(book)

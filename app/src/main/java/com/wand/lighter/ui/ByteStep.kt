@@ -1,9 +1,6 @@
 package com.wand.lighter.ui
 
 import com.wand.lighter.spells.SpellBook
-import kotlin.math.roundToInt
-
-internal fun sliderByte(value: Float): Int = value.roundToInt().coerceIn(0, 0xFF)
 
 internal fun stepByte(value: Int, delta: Int): Int = (value + delta).coerceIn(0, 0xFF)
 
