@@ -31,6 +31,8 @@ El nombre y la nota son texto libre. No pongas datos personales: lo que escribas
 - Cada descripción llega a un buzón que se revisa antes de que algo aparezca en el catálogo. La app descarga el catálogo publicado como mucho cada 12 horas.
 - Al desactivar el envío se descarta lo que aún no salió.
 
+Una vez al día la app pregunta al mismo servidor si hay una versión nueva; esa consulta no lleva datos tuyos. Solo si tocas Actualizar se descarga el archivo desde GitHub, que ve tu IP, igual que si lo bajaras a mano.
+
 ## Borrar lo que enviaste
 
 **Borrar mis aportes enviados** (en Ajustes) pide al servidor borrar tus descripciones que aún no se usaron, tanto las pendientes como las descartadas. De las que ya sirvieron para publicar un efecto, quita el nombre, la nota y el vínculo con esta instalación. Los datos del efecto se quedan: bytes, color, patrón, vibración, fecha, versión de la app, idioma y el id aleatorio de la varita.
