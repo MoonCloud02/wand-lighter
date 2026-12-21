@@ -61,4 +61,12 @@ class CastPresentationTest {
         assertEquals(R.string.block_unknown_chip, p.body)
         assertEquals("00 04 04", p.bodyArg)
     }
+
+    @Test fun diagnosticSaysWhetherPagesChanged() {
+        assertEquals(R.string.status_diag_first, castPresentation(CastStatus.DiagnosticDone("3F A5"), 0x10).body)
+        assertEquals(R.string.status_diag_none, castPresentation(CastStatus.DiagnosticDone("3F A5", emptySet()), 0x10).body)
+        val changed = castPresentation(CastStatus.DiagnosticDone("3F A5", setOf(0x31, 0x28, 0x06)), 0x10)
+        assertEquals(R.string.status_diag_changed, changed.body)
+        assertEquals("p06, p28, p31", changed.bodyArg)
+    }
 }
