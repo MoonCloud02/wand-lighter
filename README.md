@@ -5,7 +5,7 @@
 **Light up your Gen 2 interactive wand with your Android phone's NFC.**
 
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white)](#requirements)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.1-7F52FF?logo=kotlin&logoColor=white)](#build-from-source)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)](#build-from-source)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)](#build-from-source)
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/badge/download-APK-success?logo=android&logoColor=white)](../../releases/latest)
@@ -108,7 +108,7 @@ For a made-up UID `04:11:22:33:44:55:66` this gives the password `04 3F F3 F2` a
 
 ## Build from source
 
-You need the Android SDK (`platforms;android-35`) and **JDK 17 or newer**. The project uses Gradle 8.12, Android Gradle Plugin 8.8, Kotlin 2.1 and Jetpack Compose with Material 3.
+You need the Android SDK (`platforms;android-35`) and **JDK 17 or newer**. The project uses Gradle 9.9, Android Gradle Plugin 9.5, Kotlin 2.5 and Jetpack Compose with Material 3.
 
 ```bash
 ./gradlew assembleDebug        # Linux / macOS

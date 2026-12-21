@@ -15,8 +15,10 @@ class ObservationTest {
 
     @Test fun toJsonMatchesContractFixture() {
         val fixture = JSONObject(javaClass.getResource("/community/observation-example.json")!!.readText())
-        assertEquals(fixture.keySet(), full.toJson().keySet())
-        assertTrue(fixture.similar(full.toJson()))
+        val json = full.toJson()
+        val keys = fixture.keys().asSequence().toSet()
+        assertEquals(keys, json.keys().asSequence().toSet())
+        for (k in keys) assertEquals(k, fixture.get(k), json.get(k))
     }
 
     @Test fun nullsAreExplicitJsonNull() {
