@@ -27,4 +27,4 @@ Usas la app bajo tu propio riesgo. Mantén la varita quieta mientras lanzas. El 
 
 ## Compartir descripciones
 
-Al describir un efecto se comparte de forma anónima con el catálogo de la comunidad, salvo que lo desactives en Ajustes. Cada descripción se revisa antes de publicar nada. Al compartir, aceptas que tu nombre y tu nota puedan publicarse, editados o no, en el catálogo de la comunidad. Qué se envía y qué no se explica en [PRIVACY.es.md](PRIVACY.es.md).
+Al describir un efecto se comparte de forma anónima con el catálogo de la comunidad, salvo que lo desactives en Ajustes. Cada descripción se revisa antes de publicar nada. Al compartir, aceptas que el nombre y la nota que escribas puedan publicarse, editados o no, en el catálogo de la comunidad. Qué se envía y qué no se explica en [PRIVACY.es.md](PRIVACY.es.md).

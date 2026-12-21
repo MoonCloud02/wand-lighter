@@ -27,4 +27,4 @@ You use the app at your own risk. Keep the wand still while casting. The author 
 
 ## Sharing descriptions
 
-When you describe an effect, it is shared anonymously with the community catalog, unless you turn this off in Settings. Every description is reviewed before anything is published. By sharing, you agree that your name and note may be published, edited or not, in the community catalog. What is sent and what is not is explained in [PRIVACY.md](PRIVACY.md).
+When you describe an effect, it is shared anonymously with the community catalog, unless you turn this off in Settings. Every description is reviewed before anything is published. By sharing, you agree that the name and note you write may be published, edited or not, in the community catalog. What is sent and what is not is explained in [PRIVACY.md](PRIVACY.md).

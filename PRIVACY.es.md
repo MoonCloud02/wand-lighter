@@ -20,7 +20,7 @@ Al describir un efecto se comparte, de forma anónima, con el catálogo de la co
 
 ## Qué nunca se envía
 
-- Tu nombre, una cuenta ni tu ubicación.
+- Tu nombre real, salvo que tú lo escribas, una cuenta ni tu ubicación.
 - El UID, la contraseña ni el PACK de la varita, ni nada derivado de ellos, ni siquiera un hash.
 - Datos crudos del chip.
 
