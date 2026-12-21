@@ -93,6 +93,9 @@ fun WandApp(vm: WandViewModel) {
                 onShare = vm::setShare,
                 onErase = vm::eraseMyContributions,
                 onEraseShown = vm::dismissEraseResult,
+                onStartUpdate = vm::startUpdate,
+                onCancelUpdate = vm::cancelUpdate,
+                onConsumeReady = vm::consumeReady,
                 focusPassword = page == SettingsPage.AJUSTES_PASSWORD,
             )
             else -> Box {
@@ -131,6 +134,7 @@ fun WandApp(vm: WandViewModel) {
                         onDescribe = { c, l -> openDescribe(c, l, DescribeFrom.LANZAR) },
                         onOpenNotebook = { destination = Destination.NOTEBOOK },
                         onToggleFavorite = vm::toggleFavorite,
+                        onHideUpdateNotice = vm::hideUpdateNotice,
                         modifier = Modifier.padding(padding),
                     )
                     Destination.COLLECTION -> {

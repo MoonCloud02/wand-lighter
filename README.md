@@ -4,7 +4,7 @@
 
 **Light up your Gen 2 interactive wand with your Android phone's NFC.**
 
-[![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white)](#requirements)
+[![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](#requirements)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)](#build-from-source)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)](#build-from-source)
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
@@ -41,7 +41,7 @@ Hold your wand against the back of your phone and Wand Lighter sends it the same
 
 ## Requirements
 
-- An Android phone with **NFC**, running Android 5.0 or newer.
+- An Android phone with **NFC**, running Android 7.0 or newer.
 - A **Gen 2 interactive wand** with an NTAG I2C plus chip (1k or 2k).
 
 ## Install

@@ -1,6 +1,24 @@
 package com.wand.lighter.ui.screens
 
 import android.app.Activity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.wand.lighter.ui.UpdatePhase
+import com.wand.lighter.update.AppRelease
+import com.wand.lighter.update.canInstall
+import com.wand.lighter.update.installIntent
+import com.wand.lighter.update.unknownSourcesIntent
+import java.io.File
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -54,6 +72,9 @@ fun AjustesScreen(
     onShare: (Boolean) -> Unit,
     onErase: () -> Unit,
     onEraseShown: () -> Unit,
+    onStartUpdate: () -> Unit,
+    onCancelUpdate: () -> Unit,
+    onConsumeReady: () -> File?,
     focusPassword: Boolean = false,
 ) {
     val activity = LocalContext.current as Activity
@@ -62,6 +83,20 @@ fun AjustesScreen(
     var languageOpen by rememberSaveable { mutableStateOf(false) }
     var confirmErase by rememberSaveable { mutableStateOf(false) }
     var manualOpen by rememberSaveable { mutableStateOf(focusPassword) }
+    var permissionOpen by rememberSaveable { mutableStateOf(false) }
+    var awaitingPermission by rememberSaveable { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val latestStart by rememberUpdatedState(onStartUpdate)
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && awaitingPermission) {
+                awaitingPermission = false
+                if (canInstall(activity)) latestStart()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val snackbar = remember { SnackbarHostState() }
     val working = stringResource(R.string.erase_working)
     val done = stringResource(R.string.erase_done)
@@ -87,6 +122,21 @@ fun AjustesScreen(
                 Text(stringResource(R.string.settings), style = WandType.display(22), color = WandColors.Ivory, modifier = Modifier.padding(start = 8.dp))
             }
 
+            state.update.offer?.let { offer ->
+                UpdateCard(
+                    offer = offer,
+                    phase = state.update.phase,
+                    onUpdate = { if (canInstall(activity)) onStartUpdate() else permissionOpen = true },
+                    onNotes = { runCatching { uriHandler.openUri(offer.notesUrl) } },
+                    onCancel = onCancelUpdate,
+                    onInstall = {
+                        val apk = onConsumeReady()
+                        // The file is gone: the user asked for the install, so download again.
+                        if (apk == null) { if (canInstall(activity)) onStartUpdate() else permissionOpen = true }
+                        else runCatching { activity.startActivity(installIntent(activity, apk)) }
+                    },
+                )
+            }
             SectionLabel(R.string.settings_general)
             SettingRow(
                 Icons.Rounded.Translate, stringResource(R.string.language_title),
@@ -139,9 +189,33 @@ fun AjustesScreen(
             SectionLabel(R.string.settings_project)
             SettingRow(Icons.Rounded.Security, stringResource(R.string.risk_row_title), stringResource(R.string.risk_row_hint), onClick = onShowRisk)
             SettingRow(Icons.Rounded.LocalCafe, stringResource(R.string.support_title), stringResource(R.string.support_hint), onClick = { runCatching { uriHandler.openUri(Links.KOFI) } })
-            SettingRow(Icons.Rounded.Info, stringResource(R.string.about_title), stringResource(R.string.about_hint, BuildConfig.VERSION_NAME), onClick = { runCatching { uriHandler.openUri(Links.REPO) } })
+            SettingRow(Icons.Rounded.Info, stringResource(R.string.about_title), aboutLine(state), onClick = { runCatching { uriHandler.openUri(Links.REPO) } })
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+    }
+
+    if (permissionOpen) {
+        ModalBottomSheet(onDismissRequest = { permissionOpen = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = WandColors.Surface, contentColor = WandColors.Ivory) {
+            Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.update_perm_title), style = WandType.display(22))
+                Text(stringResource(R.string.update_perm_body), color = WandColors.Muted)
+                Text(stringResource(R.string.update_perm_steps), color = WandColors.Muted)
+                Button(
+                    colors = ButtonDefaults.buttonColors(containerColor = WandColors.Gilt, contentColor = WandColors.GiltText),
+                    onClick = {
+                        permissionOpen = false
+                        awaitingPermission = true
+                        if (runCatching { activity.startActivity(unknownSourcesIntent(activity)) }.isFailure) awaitingPermission = false
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                ) { Text(stringResource(R.string.update_perm_open)) }
+                TextButton(
+                    onClick = { permissionOpen = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.update_perm_later)) }
+            }
+        }
     }
 
     if (languageOpen) {
@@ -187,6 +261,81 @@ fun AjustesScreen(
                     colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.cancel)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun aboutLine(state: WandUiState): String = when {
+    state.update.offer != null -> stringResource(R.string.about_new, BuildConfig.VERSION_NAME)
+    state.update.checkedOk -> stringResource(R.string.about_current, BuildConfig.VERSION_NAME)
+    else -> stringResource(R.string.about_hint, BuildConfig.VERSION_NAME)
+}
+
+@Composable
+private fun UpdateCard(
+    offer: AppRelease,
+    phase: UpdatePhase,
+    onUpdate: () -> Unit,
+    onNotes: () -> Unit,
+    onCancel: () -> Unit,
+    onInstall: () -> Unit,
+) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
+            .background(WandColors.Surface, shape).border(1.dp, WandColors.Gilt, shape).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Icon(Icons.Rounded.FileDownload, contentDescription = null, tint = WandColors.Gilt, modifier = Modifier.size(24.dp))
+            Column {
+                Text(stringResource(R.string.update_card_title, offer.versionName), color = WandColors.Ivory, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                val mb = Math.max(1L, Math.round(offer.size / 1_000_000.0))
+                if (phase == UpdatePhase.Idle) {
+                    Text(stringResource(R.string.update_card_body, BuildConfig.VERSION_NAME, mb.toInt()), color = WandColors.Muted, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        when (phase) {
+            UpdatePhase.Idle -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = onUpdate, colors = ButtonDefaults.buttonColors(containerColor = WandColors.Gilt, contentColor = WandColors.GiltText), modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.update_now)) }
+                OutlinedButton(
+                    onClick = onNotes,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = WandColors.Gilt),
+                    modifier = Modifier.heightIn(min = 52.dp),
+                ) { Text(stringResource(R.string.update_notes)) }
+            }
+            is UpdatePhase.Downloading -> {
+                val text = stringResource(R.string.update_downloading, phase.pct)
+                // Announced once per phase from a static node; the progress bar carries the changing percentage.
+                val announce = stringResource(R.string.update_downloading_a11y)
+                Box(Modifier.semantics(mergeDescendants = true) { contentDescription = announce; liveRegion = LiveRegionMode.Polite }) {
+                    Text(text, color = WandColors.Muted, modifier = Modifier.clearAndSetSemantics { })
+                }
+                LinearProgressIndicator(progress = { phase.pct / 100f }, modifier = Modifier.fillMaxWidth(), color = WandColors.Gilt, trackColor = WandColors.Rule)
+                TextButton(onClick = onCancel, colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt), modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.cancel)) }
+            }
+            UpdatePhase.Verifying -> {
+                Text(stringResource(R.string.update_verifying), color = WandColors.Muted, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = WandColors.Gilt, trackColor = WandColors.Rule)
+            }
+            is UpdatePhase.Ready -> {
+                Text(stringResource(R.string.update_ready), color = WandColors.Muted, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Button(onClick = onInstall, colors = ButtonDefaults.buttonColors(containerColor = WandColors.Gilt, contentColor = WandColors.GiltText), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.update_install)) }
+            }
+            UpdatePhase.NetError -> {
+                Text(stringResource(R.string.update_net_error), color = WandColors.Muted, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Button(onClick = onUpdate, colors = ButtonDefaults.buttonColors(containerColor = WandColors.Gilt, contentColor = WandColors.GiltText), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.retry)) }
+            }
+            UpdatePhase.Mismatch -> {
+                Text(stringResource(R.string.update_mismatch), color = WandColors.Muted, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                OutlinedButton(
+                    onClick = onNotes,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = WandColors.Gilt),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                ) { Text(stringResource(R.string.update_view_release)) }
             }
         }
     }

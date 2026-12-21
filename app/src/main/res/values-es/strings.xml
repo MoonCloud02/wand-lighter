@@ -425,4 +425,26 @@
     <string name="fr_hold_3">Quieta hasta que la app responda</string>
     <string name="fr_hold_3_hint">Alrededor de un segundo. Luego observa luz y vibración.</string>
     <string name="fr_finish">Elegir mi primer efecto</string>
+    <string name="update_notice_title">Versión nueva disponible</string>
+    <string name="update_notice_body">%1$s · Actualizar en Ajustes</string>
+    <string name="update_notice_hide">Ocultar hasta la próxima versión</string>
+    <string name="update_card_title">Versión nueva · %1$s</string>
+    <string name="update_card_body">Tienes la %1$s · %2$d MB desde GitHub</string>
+    <string name="update_now">Actualizar</string>
+    <string name="update_notes">Qué cambia</string>
+    <string name="update_downloading_a11y">Descargando actualización</string>
+    <string name="update_downloading">Descargando… %1$d %%</string>
+    <string name="update_verifying">Comprobando que es la versión oficial…</string>
+    <string name="update_ready">Descargada y comprobada. Android te pedirá confirmar la instalación.</string>
+    <string name="update_install">Instalar</string>
+    <string name="update_net_error">No se pudo descargar. Revisa la conexión y el espacio libre, y vuelve a intentarlo.</string>
+    <string name="update_mismatch">El archivo no coincide con la versión publicada, así que no se instaló. Tu app sigue igual.</string>
+    <string name="update_view_release">Ver la versión en GitHub</string>
+    <string name="update_perm_title">Permite instalar la actualización</string>
+    <string name="update_perm_body">Android pide este permiso una sola vez para que Wand Lighter pueda instalar sus propias versiones.</string>
+    <string name="update_perm_steps">En la pantalla que se abre, activa «Permitir de esta fuente» y vuelve aquí. La descarga sigue sola.</string>
+    <string name="update_perm_open">Abrir ajustes de Android</string>
+    <string name="update_perm_later">Ahora no</string>
+    <string name="about_new">Versión %1$s · hay una nueva</string>
+    <string name="about_current">Versión %1$s · al día</string>
 </resources>

@@ -4,7 +4,7 @@
 
 **Enciende tu varita interactiva Gen 2 con el NFC de tu teléfono Android.**
 
-[![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white)](#requisitos)
+[![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](#requisitos)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)](#compilar-desde-el-código)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)](#compilar-desde-el-código)
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
@@ -41,7 +41,7 @@ Acerca la varita a la parte trasera del teléfono y Wand Lighter le manda la mis
 
 ## Requisitos
 
-- Un teléfono Android con **NFC**, con Android 5.0 o más nuevo.
+- Un teléfono Android con **NFC**, con Android 7.0 o más nuevo.
 - Una **varita interactiva Gen 2** con chip NTAG I2C plus (1k o 2k).
 
 ## Instalar

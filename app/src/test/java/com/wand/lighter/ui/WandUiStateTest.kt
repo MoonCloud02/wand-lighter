@@ -168,6 +168,20 @@ class WandUiStateTest {
         assertFalse(unanswered.copy(shareNoticeSeen = true, shareEnabled = false).sharing)
     }
 
+    private fun release() = com.wand.lighter.update.AppRelease(5, "1.5", "u", "h", 1, "n")
+
+    @Test fun updateNoticeShowsWithOfferNotHidden() {
+        assertTrue(state().copy(update = UpdateUi(offer = release())).showUpdateNotice)
+    }
+
+    @Test fun updateNoticeHiddenWhenDismissed() {
+        assertFalse(state().copy(update = UpdateUi(offer = release(), noticeHidden = true)).showUpdateNotice)
+    }
+
+    @Test fun updateNoticeFalseWithoutOffer() {
+        assertFalse(state().showUpdateNotice)
+    }
+
     @Test fun completeDiagnosticStoresThenReplacesBaseline() {
         val first = state().afterDiagnostic(DiagnosticOutcome.Done("UID", "PACK"), diagnosticEntries(0x10))
         assertNotNull(first.diagnosticBaseline)
