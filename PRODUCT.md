@@ -39,14 +39,14 @@ Hasta noviembre de 2026 no se encontró ningún proyecto público que controle e
 
 ## Capabilities and Constraints
 
-- Android nativo; la UI actual (v1.2) es `android.widget` en una sola Activity y se reescribirá en Compose. minSdk 21 hoy (Compose admite 21+).
+- Android nativo, UI en Jetpack Compose (Material 3) en una sola Activity. minSdk 21.
 - **Encender la varita nunca exige cuenta ni Internet.** Lo comunitario (mapa, envíos) puede pedir red, siempre opcional.
-- Protocolo confirmado: GET_VERSION `00 04 04 05 02 02 13 03` (NTAG I2C plus 1k, clon) → READ E3 (AUTH0, ACCESS/AUTHLIM) → `1B` PWD (UID invertido XOR KEY `62 6A B7 C1`) → PACK → `A2 06 6E 00 00 11` + `A2 06 6E HI LO 11`.
-- **Invariantes de seguridad (no negociables):** solo se escribe la página 6; el diagnóstico solo lee; no se intenta contraseña si el chip no es el conocido o AUTHLIM ≠ 0; aviso visible del riesgo de inutilizar la varita.
+- Protocolo confirmado: GET_VERSION de un NTAG I2C plus (1k `00 04 04 05 02 02 13 03` o 2k; se acepta toda la familia, cualquier tamaño o versión mayor) → READ E3 (AUTH0, ACCESS/AUTHLIM) → `1B` PWD (UID invertido XOR KEY `62 6A B7 C1`) → PACK → `A2 06 6E 00 00 11` + `A2 06 6E HI LO 11`.
+- **Invariantes de seguridad (no negociables):** solo se escribe la página 6; el diagnóstico solo lee; no se intenta contraseña si el chip no es un NTAG I2C plus o AUTHLIM ≠ 0; aviso visible del riesgo de inutilizar la varita.
 - Idiomas: **español + inglés**, siguiendo el idioma del teléfono.
 - Mapa comunitario: **servidor propio** (decidido 2026-11-28). Se sirve desde `wand.miguelluna.cloud` y Miguel revisa lo recibido antes de publicarlo en el catálogo. Abierto: identidad/cuentas, uso sin conexión. Requiere el permiso de Internet.
 - Vocabulario: efecto, toque, barrido, HI/LO, KEY, PWD, PACK, AUTHLIM, página 6.
-- Sin decidir: distribución (APK en GitHub vs Play Store).
+- Distribución: APK firmado en las versiones de GitHub (repo público `MoonCloud02/wand-lighter`, licencia GPL-3.0); el servidor vive en un repo privado aparte. Play Store queda sin decidir.
 
 ## Brand Commitments
 
@@ -57,7 +57,7 @@ Hasta noviembre de 2026 no se encontró ningún proyecto público que controle e
 ## Evidence on Hand
 
 - Reales: UID `04:B0:6E:7A:0E:14:90`, PWD `F2 7E B9 BB`, PACK `3F A5`, efecto HI `10` LO `10` = patrón + vibración; efecto `DE/10` = pulsos naranjas/rosados sin vibración (confirmado por el usuario el 2026-11-29); volcados del chip (`../evidence/`), registro de efectos en curso (`../color-map.md`), `../FINDINGS.md`.
-- No hay todavía datos de la comunidad (reportes, conteos, efectos ajenos): la app publicada no debe inventarlos.
+- El catálogo comunitario empieza con los efectos del registro propio (sin conteo de varitas) y crece con lo que Miguel publica desde `wand.miguelluna.cloud`; la app nunca inventa reportes, conteos ni efectos ajenos.
 
 ## Product Principles
 
