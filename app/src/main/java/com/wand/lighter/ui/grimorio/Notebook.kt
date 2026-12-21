@@ -12,8 +12,8 @@ data class NotebookRow(val view: EffectView, val lastCastMillis: Long?, val conf
 data class Notebook(val pending: List<NotebookRow>, val described: List<NotebookRow>)
 
 fun notebookOf(book: SpellBook, catalog: CommunityCatalog?, statuses: Map<EffectKey, ShareStatus>, sharing: Boolean): Notebook {
-    fun Spell.row() = NotebookRow(
-        view = effectViewOf(book, code, lo, catalog),
+    fun Spell.row(useCatalog: Boolean) = NotebookRow(
+        view = effectViewOf(book, code, lo, if (useCatalog) catalog else null),
         lastCastMillis = lastCastMillis,
         confirmed = lastConfirmed,
         status = if (sharing) statuses[key] else null,
@@ -25,5 +25,5 @@ fun notebookOf(book: SpellBook, catalog: CommunityCatalog?, statuses: Map<Effect
                 .thenByDescending { it.describedAt }
                 .thenBy { it.code },
         )
-    return Notebook(book.porDescribir().map { it.row() }, described.map { it.row() })
+    return Notebook(book.porDescribir().map { it.row(true) }, described.map { it.row(false) })
 }

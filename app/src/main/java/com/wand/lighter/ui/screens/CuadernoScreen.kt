@@ -61,6 +61,8 @@ fun CuadernoScreen(
     }
     val context = LocalContext.current
     fun time(t: Long) = DateUtils.getRelativeDateTimeString(context, t, DateUtils.DAY_IN_MILLIS, DateUtils.WEEK_IN_MILLIS, 0).toString()
+    // Describing the last pending item leaves that filter empty; show Descritos instead of a blank list.
+    val shown = if (filter == 1 && notebook.pending.isEmpty()) 2 else filter
     val empty = notebook.pending.isEmpty() && notebook.described.isEmpty()
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
         item {
@@ -88,11 +90,11 @@ fun CuadernoScreen(
                         stringResource(R.string.cuaderno_filter_pending, notebook.pending.size),
                         stringResource(R.string.cuaderno_filter_done),
                     ).forEachIndexed { i, label ->
-                        FilterChip(selected = filter == i, onClick = { filter = i }, label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp))
+                        FilterChip(selected = shown == i, onClick = { filter = i }, label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp))
                     }
                 }
             }
-            if (filter != 2 && notebook.pending.isNotEmpty()) {
+            if (shown != 2 && notebook.pending.isNotEmpty()) {
                 item {
                     Text(stringResource(R.string.to_describe), style = WandType.display(19), color = WandColors.Ivory, modifier = Modifier.padding(top = 20.dp))
                     Text(stringResource(R.string.cuaderno_pending_hint), color = WandColors.Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp, bottom = 4.dp))
@@ -122,7 +124,7 @@ fun CuadernoScreen(
                     )
                 }
             }
-            if (filter != 1 && notebook.described.isNotEmpty()) {
+            if (shown != 1 && notebook.described.isNotEmpty()) {
                 item { Text(stringResource(R.string.cuaderno_filter_done), style = WandType.display(19), color = WandColors.Ivory, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp)) }
                 items(notebook.described, key = { "d${it.view.codeLabel}" }) { row ->
                     val v = row.view

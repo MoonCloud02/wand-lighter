@@ -1,5 +1,7 @@
 package com.wand.lighter.ui.grimorio
 
+import com.wand.lighter.community.CommunityCatalog
+import com.wand.lighter.community.CommunityEffect
 import com.wand.lighter.community.EffectKey
 import com.wand.lighter.community.ShareStatus
 import com.wand.lighter.spells.SpellBook
@@ -40,5 +42,15 @@ class NotebookTest {
     @Test fun rowCarriesConfirmation() {
         val book = empty.recordCast(0x01, 0x10, 1, confirmed = true)
         assertEquals(true, notebookOf(book, null, emptyMap(), sharing = false).pending.single().confirmed)
+    }
+
+    @Test fun describedRowShowsOnlyWhatWasObservedNotTheCatalog() {
+        val catalog = CommunityCatalog(1, listOf(CommunityEffect(0x40, 0x10, "Blanco", null, "white", "sequence", true, 0)))
+        val book = empty.recordCast(0x40, 0x10, 5).describe(0x40, 0x10, null, null, null, null, null, atMillis = 6)
+        val v = notebookOf(book, catalog, emptyMap(), sharing = false).described.single().view
+        assertNull(v.name)
+        assertNull(v.colorId)
+        assertNull(v.patternId)
+        assertNull(v.vibrates)
     }
 }

@@ -98,7 +98,7 @@ fun DescribirScreen(
     var note by rememberSaveable { mutableStateOf(spell?.note.orEmpty()) }
     var saved by rememberSaveable { mutableStateOf(false) }
     var tried by rememberSaveable { mutableStateOf(false) }
-    BackHandler { if (saved) onBack() else onClose() }
+    BackHandler { onClose() }
 
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {

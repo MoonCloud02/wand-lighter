@@ -32,6 +32,7 @@ fun WandApp(vm: WandViewModel) {
     var destination by rememberSaveable { mutableStateOf(Destination.CAST) }
     var page by rememberSaveable { mutableStateOf(SettingsPage.NONE) }
     var showRisk by rememberSaveable { mutableStateOf(false) }
+    var exportFromNotebook by rememberSaveable { mutableStateOf(false) }
     var labStart by rememberSaveable { mutableLongStateOf(0L) }
     // Saved as hi * 256 + lo (-1 = closed) so Detalle survives rotation.
     var detailId by rememberSaveable { mutableIntStateOf(-1) }
@@ -49,7 +50,7 @@ fun WandApp(vm: WandViewModel) {
         when {
             showRisk -> showRisk = false
             page == SettingsPage.AJUSTES || page == SettingsPage.AJUSTES_PASSWORD -> page = SettingsPage.NONE
-            page != SettingsPage.NONE -> page = SettingsPage.AJUSTES
+            page != SettingsPage.NONE -> page = if (exportFromNotebook && (page == SettingsPage.EXPORT_NOTES || page == SettingsPage.EXPORT_LOG)) SettingsPage.NONE else SettingsPage.AJUSTES
             else -> detailId = -1
         }
     }
@@ -75,7 +76,7 @@ fun WandApp(vm: WandViewModel) {
             page == SettingsPage.EXPORT_NOTES || page == SettingsPage.EXPORT_LOG -> ExportarScreen(
                 state = state,
                 initialKind = if (page == SettingsPage.EXPORT_LOG) ExportKind.LOG else ExportKind.NOTES,
-                onBack = { page = SettingsPage.AJUSTES },
+                onBack = { page = if (exportFromNotebook) SettingsPage.NONE else SettingsPage.AJUSTES },
             )
             page == SettingsPage.AJUSTES || page == SettingsPage.AJUSTES_PASSWORD -> AjustesScreen(
                 state = state,
@@ -88,7 +89,7 @@ fun WandApp(vm: WandViewModel) {
                 onDiagnose = vm::armDiagnostic,
                 onShowRisk = { showRisk = true },
                 onOpenLab = { labStart = System.currentTimeMillis(); page = SettingsPage.LAB },
-                onOpenExport = { page = if (it == ExportKind.LOG) SettingsPage.EXPORT_LOG else SettingsPage.EXPORT_NOTES },
+                onOpenExport = { exportFromNotebook = false; page = if (it == ExportKind.LOG) SettingsPage.EXPORT_LOG else SettingsPage.EXPORT_NOTES },
                 onShare = vm::setShare,
                 onErase = vm::eraseMyContributions,
                 onEraseShown = vm::dismissEraseResult,
@@ -145,7 +146,7 @@ fun WandApp(vm: WandViewModel) {
                         state = state,
                         onDescribe = { c, l -> openDescribe(c, l, DescribeFrom.CUADERNO) },
                         onOpen = { c, l -> detailId = c * 256 + l },
-                        onExport = { page = SettingsPage.EXPORT_NOTES },
+                        onExport = { exportFromNotebook = true; page = SettingsPage.EXPORT_NOTES },
                         onBrowse = { destination = Destination.COLLECTION },
                         modifier = Modifier.padding(padding),
                     )
