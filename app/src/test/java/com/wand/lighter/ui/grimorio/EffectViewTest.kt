@@ -104,4 +104,9 @@ class EffectViewTest {
         assertEquals(LedMode.UNKNOWN, ledModeOf(v))
         assertEquals(emptyList<String>(), presentColors(listOf(v)))
     }
+
+    @Test fun vibrationAloneCountsAsDescribed() {
+        val book = empty.describe(0xDE, 0x10, null, null, null, null, true)
+        assertFalse(effectViewOf(book, 0xDE, 0x10, cat).fromCatalog)
+    }
 }

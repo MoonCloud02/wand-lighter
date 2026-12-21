@@ -22,6 +22,8 @@ object SpellBookJson {
                 putNullable("vibrates", spell.vibrates)
                 put("favorite", spell.favorite)
                 if (includeWandIds) putNullable("lastWandId", spell.lastWandId)
+                putNullable("describedAt", spell.describedAt)
+                putNullable("lastConfirmed", spell.lastConfirmed)
             })
         }
         root.put("spells", rows)
@@ -47,7 +49,9 @@ object SpellBookJson {
                 // A malformed favorite is dropped on its own instead of discarding the whole book.
                 val favorite = row.opt("favorite") as? Boolean ?: false
                 val lastWandId = row.opt("lastWandId") as? String
-                require(decoded.put(com.wand.lighter.community.EffectKey(code, lo), Spell(code, lo, name, note, lastCast, observedColor, observedPattern, vibrates, favorite, lastWandId)) == null)
+                val describedAt = (row.opt("describedAt") as? Number)?.toLong()
+                val lastConfirmed = row.opt("lastConfirmed") as? Boolean
+                require(decoded.put(com.wand.lighter.community.EffectKey(code, lo), Spell(code, lo, name, note, lastCast, observedColor, observedPattern, vibrates, favorite, lastWandId, describedAt, lastConfirmed)) == null)
             }
             SpellBook(decoded)
         } catch (_: Exception) {

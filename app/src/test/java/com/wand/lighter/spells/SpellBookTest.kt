@@ -231,4 +231,48 @@ class SpellBookTest {
             Spell(0x10, name = "Patrón con vibración", note = "Patrón de luz y vibración", vibrates = true),
         ).forEach { assertEquals(oldSeed(it), oldSeed(it).withoutUntouchedSeed()) }
     }
+
+    @Test fun recordCastStoresConfirmation() {
+        val book = SpellBook.EMPTY.recordCast(0x3D, 0x10, 5L, confirmed = false)
+        assertEquals(false, book[0x3D, 0x10]!!.lastConfirmed)
+        assertEquals(true, book.recordCast(0x3D, 0x10, 6L, confirmed = true)[0x3D, 0x10]!!.lastConfirmed)
+    }
+
+    @Test fun recordCastKeepsDescribedAt() {
+        val book = SpellBook.EMPTY.recordCast(0x3D, 0x10, 1L).describe(0x3D, 0x10, "X", null, atMillis = 7L).recordCast(0x3D, 0x10, 8L)
+        assertEquals(7L, book[0x3D, 0x10]!!.describedAt)
+    }
+
+    @Test fun describeWithoutNameLeavesPorDescribir() {
+        val book = SpellBook.EMPTY.recordCast(0x3D, 0x10, 1L)
+            .describe(0x3D, 0x10, name = null, note = null, observedColor = null, observedPattern = null, vibrates = null, atMillis = 9L)
+        assertTrue(book.porDescribir().isEmpty())
+        assertNull(book[0x3D, 0x10]!!.name)
+        assertTrue(book[0x3D, 0x10]!!.isDescribed)
+    }
+
+    @Test fun blankNameIsStoredAsNull() {
+        val book = SpellBook.EMPTY.describe(0x3D, 0x10, name = "  ", note = null, atMillis = 1L)
+        assertNull(book[0x3D, 0x10]!!.name)
+    }
+
+    @Test fun describeKeepsLastConfirmed() {
+        val book = SpellBook.EMPTY.recordCast(0x3D, 0x10, 1L, confirmed = true).describe(0x3D, 0x10, "X", null)
+        assertEquals(true, book[0x3D, 0x10]!!.lastConfirmed)
+    }
+
+    @Test fun newFieldsRoundTripThroughJson() {
+        val book = SpellBook.EMPTY.recordCast(0x3D, 0x10, 1L, confirmed = false).describe(0x3D, 0x10, "X", null, atMillis = 4L)
+        assertEquals(book, SpellBookJson.decode(SpellBookJson.encode(book), SpellBook.EMPTY))
+    }
+
+    @Test fun oldJsonWithoutNewFieldsStillLoads() {
+        val old = """{"spells":[{"code":61,"lo":16,"name":"Viejo","note":null,"lastCastMillis":3,"favorite":false}]}"""
+        val book = SpellBookJson.decode(old, SpellBook.EMPTY)
+        val spell = book[0x3D, 0x10]!!
+        assertNull(spell.describedAt)
+        assertNull(spell.lastConfirmed)
+        assertTrue(spell.isDescribed)
+        assertTrue(book.porDescribir().isEmpty())
+    }
 }
