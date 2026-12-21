@@ -3,15 +3,22 @@ package com.wand.lighter.community
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class FakeCommunityApi(private val results: List<SubmitResult>) : CommunityApi {
+class FakeCommunityApi(
+    private val results: List<SubmitResult> = listOf(SubmitResult.Accepted),
+    var catalog: CatalogFetch = CatalogFetch.Failed,
+) : CommunityApi {
     val submitted = mutableListOf<String>()
+    var lastEtag: String? = null
     override fun submit(o: Observation): SubmitResult {
         val r = results.getOrElse(submitted.size) { results.last() }
         submitted.add(o.id)
         return r
     }
     override fun forget(installId: String) = true
-    override fun fetchCatalog(etag: String?): CatalogFetch = CatalogFetch.Failed
+    override fun fetchCatalog(etag: String?): CatalogFetch {
+        lastEtag = etag
+        return catalog
+    }
 }
 
 class ShareSenderTest {
