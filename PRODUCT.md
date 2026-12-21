@@ -39,7 +39,7 @@ Hasta noviembre de 2026 no se encontró ningún proyecto público que controle e
 
 ## Capabilities and Constraints
 
-- Android nativo, UI en Jetpack Compose (Material 3) en una sola Activity. minSdk 21.
+- Android nativo, UI en Jetpack Compose (Material 3) en una sola Activity. minSdk 24.
 - **Encender la varita nunca exige cuenta ni Internet.** Lo comunitario (mapa, envíos) puede pedir red, siempre opcional.
 - Protocolo confirmado: GET_VERSION de un NTAG I2C plus (1k `00 04 04 05 02 02 13 03` o 2k; se acepta toda la familia, cualquier tamaño o versión mayor) → READ E3 (AUTH0, ACCESS/AUTHLIM) → `1B` PWD (UID invertido XOR KEY `62 6A B7 C1`) → PACK → `A2 06 6E 00 00 11` + `A2 06 6E HI LO 11`.
 - **Invariantes de seguridad (no negociables):** solo se escribe la página 6; el diagnóstico solo lee; no se intenta contraseña si el chip no es un NTAG I2C plus o AUTHLIM ≠ 0; aviso visible del riesgo de inutilizar la varita.
