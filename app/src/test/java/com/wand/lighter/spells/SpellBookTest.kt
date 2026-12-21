@@ -3,6 +3,7 @@ package com.wand.lighter.spells
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class SpellBookTest {
@@ -105,7 +106,7 @@ class SpellBookTest {
     }
 
     @Test fun toggleFavoriteTwiceClears() {
-        val book = SpellBook(emptyMap()).toggleFavorite(0x2A, 0x10).toggleFavorite(0x2A, 0x10)
+        val book = SpellBook(emptyMap()).recordCast(0x2A, 0x10, 5).toggleFavorite(0x2A, 0x10).toggleFavorite(0x2A, 0x10)
         assertEquals(false, book.spells.getValue(0x2A).favorite)
     }
 
@@ -131,5 +132,17 @@ class SpellBookTest {
         val back = SpellBookJson.decode(legacy, SpellBook(emptyMap()))
         assertEquals("A", back.spells.getValue(0x10).name)
         assertEquals(false, back.spells.getValue(0x10).favorite)
+    }
+
+    @Test fun unfavoritingUntouchedCodeLeavesNoEntry() {
+        val book = seed().toggleFavorite(0x2A, 0x10).toggleFavorite(0x2A, 0x10)
+        assertFalse(0x2A in book.spells)
+    }
+
+    @Test fun malformedFavoriteKeepsBook() {
+        val json = """{"spells":[{"code":42,"lo":16,"name":"Luz","note":null,"lastCastMillis":null,"favorite":"yes"}]}"""
+        val spell = SpellBookJson.decode(json, seed()).spells.getValue(42)
+        assertEquals("Luz", spell.name)
+        assertFalse(spell.favorite)
     }
 }

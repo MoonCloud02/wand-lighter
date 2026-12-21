@@ -1,5 +1,8 @@
 package com.wand.lighter.ui.grimorio
 
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
@@ -40,12 +43,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -77,7 +83,17 @@ private val ErrorBorder = Color(0xFF7A4A52)
 @Composable
 fun rememberAnimationsEnabled(): Boolean {
     val resolver = LocalContext.current.contentResolver
-    return remember { Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f }
+    fun read() = Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+    var enabled by remember(resolver) { mutableStateOf(read()) }
+    // Follows the system setting while the screen is open.
+    DisposableEffect(resolver) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) { enabled = read() }
+        }
+        resolver.registerContentObserver(Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, observer)
+        onDispose { resolver.unregisterContentObserver(observer) }
+    }
+    return enabled
 }
 
 fun effectColor(view: EffectView): Color = swatchArgb(view.colorId)?.let { Color(it) } ?: WandColors.Ivory
@@ -167,14 +183,15 @@ fun LedStrokes(color: Color, mode: LedMode, size: Dp, animate: Boolean, modifier
     val width = size * (14f / 116f)
     val looping = animate && mode in setOf(LedMode.SEQUENCE, LedMode.PULSE, LedMode.ASYNC, LedMode.STEADY, LedMode.FLICK)
     // shortcut: clock restarts every ~16 min, a one-frame jump in the loop; fine for a status animation.
-    val t = if (looping) {
+    // Animated values are read inside graphicsLayer, so frames redraw without recomposing.
+    val clock = if (looping) {
         rememberInfiniteTransition(label = "leds").animateFloat(
             initialValue = 0f,
             targetValue = 1_000_000f,
             animationSpec = infiniteRepeatable(tween(1_000_000, easing = LinearEasing), RepeatMode.Restart),
             label = "t",
-        ).value
-    } else 0f
+        )
+    } else null
     val ignite = remember(mode) { Animatable(if (animate && mode == LedMode.IGNITE) 0f else 1_200f) }
     if (animate && mode == LedMode.IGNITE) {
         LaunchedEffect(mode) { ignite.animateTo(1_200f, tween(1_200, easing = LinearEasing)) }
@@ -193,17 +210,16 @@ fun LedStrokes(color: Color, mode: LedMode, size: Dp, animate: Boolean, modifier
                     )
                 })
                 else -> {
-                    val progress = if (mode == LedMode.IGNITE) ((ignite.value - i * 140f) / 700f).coerceIn(0f, 1f) else 1f
-                    val alpha = when {
-                        mode == LedMode.IGNITE -> progress
-                        looping -> strokeAlpha(mode, i, t)
-                        else -> staticAlpha(mode, i)
-                    }
                     Box(stroke.background(lerp(StrokeTrack, color, 0.16f), shape)) {
                         Box(
                             Modifier.matchParentSize()
                                 .graphicsLayer {
-                                    this.alpha = alpha
+                                    val progress = if (mode == LedMode.IGNITE) ((ignite.value - i * 140f) / 700f).coerceIn(0f, 1f) else 1f
+                                    this.alpha = when {
+                                        mode == LedMode.IGNITE -> progress
+                                        clock != null -> strokeAlpha(mode, i, clock.value)
+                                        else -> staticAlpha(mode, i)
+                                    }
                                     scaleY = 0.3f + 0.7f * progress
                                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
                                 }
@@ -224,12 +240,12 @@ fun ListenRing(kind: CastKind, animate: Boolean) {
     val ring = if (animate && !done) {
         rememberInfiniteTransition(label = "ring").animateFloat(
             0f, 1f, infiniteRepeatable(tween(period, easing = LinearEasing)), label = "p",
-        ).value
-    } else -1f
+        )
+    } else null
     Box(
         Modifier.size(44.dp)
             .drawBehind {
-                if (ring >= 0f) listOf(ring, (ring + 0.5f) % 1f).forEach { p ->
+                ring?.value?.let { r -> listOf(r, (r + 0.5f) % 1f) }?.forEach { p ->
                     drawCircle(tint.copy(alpha = 0.7f * (1f - p)), radius = this.size.minDimension / 2 * (0.9f + 0.6f * p), style = Stroke(1.5.dp.toPx()))
                 }
             }
@@ -245,6 +261,10 @@ private fun presentationTitle(p: CastPresentation): String =
     if (p.titleArg != null) stringResource(p.title, p.titleArg) else stringResource(p.title)
 
 @Composable
+private fun presentationBody(p: CastPresentation): String =
+    if (p.bodyArg != null) stringResource(p.body, p.bodyArg) else stringResource(p.body)
+
+@Composable
 fun StatusLine(p: CastPresentation, animate: Boolean, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
         ListenRing(p.kind, animate)
@@ -255,7 +275,7 @@ fun StatusLine(p: CastPresentation, animate: Boolean, modifier: Modifier = Modif
                 else -> WandColors.Ivory
             }
             Text(presentationTitle(p), color = color, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            Text(stringResource(p.body), color = WandColors.Muted, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 2.dp))
+            Text(presentationBody(p), color = WandColors.Muted, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 2.dp))
             if (p.kind == CastKind.READING) {
                 LinearProgressIndicator(
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(4.dp),
@@ -280,7 +300,7 @@ fun ErrorCard(p: CastPresentation, onRecovery: (Recovery) -> Unit, modifier: Mod
                 Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = WandColors.Danger, modifier = Modifier.size(20.dp))
                 Text(presentationTitle(p), color = WandColors.Danger, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
-            Text(stringResource(p.body), color = WandColors.Muted, fontSize = 13.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 4.dp))
+            Text(presentationBody(p), color = WandColors.Muted, fontSize = 13.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 4.dp))
             p.recovery?.let { r ->
                 val label = when (r) {
                     Recovery.DESCRIBE -> R.string.cast_noack_action
@@ -351,7 +371,7 @@ fun EffectHero(
     val flare = remember(ackAtMillis) { Animatable(if (animate && ackAtMillis != null) 0.7f else 1f) }
     if (animate && ackAtMillis != null) LaunchedEffect(ackAtMillis) { flare.animateTo(1f, tween(1600)) }
     Box(modifier.fillMaxWidth()) {
-        Canvas(Modifier.matchParentSize().scale(flare.value)) {
+        Canvas(Modifier.matchParentSize().graphicsLayer { scaleX = flare.value; scaleY = flare.value }) {
             val dim = if (kind == CastKind.ERROR) 0.28f else 1f
             val center = Offset(size.width * 0.42f, size.height * 0.56f)
             val radius = size.maxDimension * 0.75f
@@ -395,7 +415,7 @@ fun EffectHero(
 }
 
 @Composable
-fun EffectRow(view: EffectView, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun EffectRow(view: EffectView, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, action: String? = null) {
     Column(modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 10.dp),
@@ -410,6 +430,7 @@ fun EffectRow(view: EffectView, selected: Boolean, onClick: () -> Unit, modifier
                 Text(effectSubtitle(view, withVibration = true), color = WandColors.Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
             }
             if (selected) Badge(stringResource(R.string.effect_selected), WandColors.Gilt)
+            action?.let { Text("$it →", color = WandColors.Gilt, fontWeight = FontWeight.Medium, fontSize = 14.sp) }
         }
         HorizontalDivider(color = WandColors.Rule)
     }

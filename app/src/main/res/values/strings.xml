@@ -111,9 +111,7 @@
     <string name="cast_lost_title">Contact was lost</string>
     <string name="cast_lost_body">This attempt wasn\'t confirmed. Rest it again and keep it still.</string>
     <string name="cast_locked_title">Stopped for safety</string>
-    <string name="cast_locked_body">This wand limits password attempts. The app won\'t try to authenticate.</string>
     <string name="cast_unknown_title">Chip not recognized</string>
-    <string name="cast_unknown_body">Nothing was written. This wand revision isn\'t verified yet.</string>
     <string name="cast_rejected_title">Password not accepted</string>
     <string name="cast_rejected_body">Nothing was written. Don\'t try random passwords: some chips lock up.</string>
     <string name="cast_action_settings">Open settings</string>

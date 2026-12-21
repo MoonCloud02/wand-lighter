@@ -215,9 +215,7 @@
     <string name="cast_lost_title">Se perdió el contacto</string>
     <string name="cast_lost_body">Este intento no quedó confirmado. Vuelve a apoyarla y no la muevas.</string>
     <string name="cast_locked_title">Detenido por seguridad</string>
-    <string name="cast_locked_body">Esta varita limita los intentos de contraseña. La app no intentará autenticarse.</string>
     <string name="cast_unknown_title">Chip no reconocido</string>
-    <string name="cast_unknown_body">No se intentó escribir. Esta revisión de varita aún no está verificada.</string>
     <string name="cast_rejected_title">Contraseña no aceptada</string>
     <string name="cast_rejected_body">No se escribió nada. No pruebes contraseñas al azar: algunos chips se bloquean.</string>
     <string name="cast_action_settings">Ver ajustes</string>

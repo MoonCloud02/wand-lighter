@@ -41,7 +41,8 @@ object SpellBookJson {
                 val observedColor = if (row.has("observedColor")) row.nullableString("observedColor") else null
                 val observedPattern = if (row.has("observedPattern")) row.nullableString("observedPattern") else null
                 val vibrates = if (row.has("vibrates")) row.nullableBoolean("vibrates") else null
-                val favorite = if (row.has("favorite")) row.get("favorite").also { require(it is Boolean) } as Boolean else false
+                // A malformed favorite is dropped on its own instead of discarding the whole book.
+                val favorite = row.opt("favorite") as? Boolean ?: false
                 require(decoded.put(code, Spell(code, lo, name, note, lastCast, observedColor, observedPattern, vibrates, favorite)) == null)
             }
             SpellBook(decoded)

@@ -2,17 +2,11 @@ package com.wand.lighter.ui.screens
 
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Coffee
@@ -26,7 +20,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
@@ -38,14 +31,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.rememberCoroutineScope
-import com.wand.lighter.BlockReason
 import com.wand.lighter.Hex
 import com.wand.lighter.R
 import com.wand.lighter.spells.SpellExport
 import com.wand.lighter.spells.ExportFormat
 import com.wand.lighter.spells.Spell
 import com.wand.lighter.spells.SpellBook
-import com.wand.lighter.ui.CastStatus
 import com.wand.lighter.ui.WandUiState
 import com.wand.lighter.ui.theme.WandColors
 import com.wand.lighter.ui.theme.WandType
@@ -53,9 +44,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.nio.charset.StandardCharsets
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun LanzarScreen(
@@ -109,6 +97,13 @@ fun LanzarScreen(
                 onToggleFavorite = if (state.surprise) null else ({ onToggleFavorite(state.selectedCode, state.selectedLo) }),
                 animate = animate,
             )
+            if (state.advanced && !state.surprise) {
+                Text(
+                    stringResource(R.string.command_preview, Hex.byte(state.selectedCode), Hex.byte(state.selectedLo)),
+                    color = WandColors.Muted, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+            }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -141,7 +136,7 @@ fun LanzarScreen(
         if (state.book.porDescribir().isNotEmpty()) {
             item { Text(stringResource(R.string.to_describe), style = WandType.display(19), color = WandColors.Ivory) }
             items(state.book.porDescribir(), key = { it.code }) { spell ->
-                EffectRow(effectViewOf(state.book, spell.code, spell.lo), selected = false, onClick = { describe = spell })
+                EffectRow(effectViewOf(state.book, spell.code, spell.lo), selected = false, onClick = { describe = spell }, action = stringResource(R.string.describe))
             }
         }
         if (state.advanced) item { RegistroCard(state.log, state.book, onClearLog) }

@@ -55,4 +55,10 @@ class CastPresentationTest {
         assertEquals(R.string.cast_invalid_title, p.title)
         assertEquals(R.string.status_invalid_password, p.body)
     }
+
+    @Test fun blockedShowsItsReasonAndDetail() {
+        val p = castPresentation(CastStatus.Blocked(BlockReason.UNKNOWN_CHIP, "00 04 04"), 0x10)
+        assertEquals(R.string.block_unknown_chip, p.body)
+        assertEquals("00 04 04", p.bodyArg)
+    }
 }

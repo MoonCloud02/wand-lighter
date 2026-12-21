@@ -133,4 +133,9 @@ class SpellExportTest {
         assertEquals("line\r\nbreak", JSONObject(json).getJSONArray("entries").getJSONObject(0).getString("label"))
         assertTrue(SpellExport.logCsv(entries).endsWith("\r\n"))
     }
+
+    @Test fun csvSkipsFavoriteOnlyCode() {
+        val csv = SpellExport.spellBookCsv(SpellBook(emptyMap()).toggleFavorite(0x2A, 0x10))
+        assertEquals(1, csv.trim().lines().size)
+    }
 }

@@ -78,4 +78,16 @@ class WandUiStateTest {
         assertEquals(CastStatus.DiagnosticPartial(0x0C), result.status)
         assertFalse(result.diagnoseNext)
     }
+
+    @Test fun selectingAnotherEffectClearsItsAck() {
+        val acked = state().copy(selectedCode = 0x3D, status = CastStatus.Launched(0x3D, 1234))
+        assertEquals(CastStatus.Ready, acked.select(0x2A, 0x10).status)
+        assertEquals(CastStatus.Ready, acked.select(0x3D, 0x90).status)
+        assertEquals(acked.status, acked.select(0x3D, 0x10).status)
+    }
+
+    @Test fun selectingKeepsWandLevelStatus() {
+        val blocked = state().copy(status = CastStatus.Blocked(BlockReason.NO_CONFIG, ""))
+        assertEquals(blocked.status, blocked.select(0x2A, 0x10).status)
+    }
 }

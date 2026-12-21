@@ -42,6 +42,15 @@ data class WandUiState(
         Hex.parse(pwdText, 4)?.let { PasswordSource.Fixed(it) }
     }
 
+    fun select(code: Int, lo: Int): WandUiState {
+        val c = code.coerceIn(0, 255)
+        val l = lo.coerceIn(0, 255)
+        // An ACK (or its absence) belongs to the effect that was cast: choosing another one starts ready.
+        val effectStatus = status is CastStatus.Launched || status is CastStatus.Unconfirmed
+        val changed = c != selectedCode || l != selectedLo
+        return copy(selectedCode = c, selectedLo = l, surprise = false, status = if (changed && effectStatus) CastStatus.Ready else status)
+    }
+
     fun afterCast(outcome: CastOutcome, castCode: Int, entries: List<LogEntry>, tagLost: Boolean = false): WandUiState {
         val newLog = (log + entries).takeLast(MAX_LOG_ENTRIES)
         // Un fallo posterior de lectura no revoca el ACK ya recibido de la escritura.

@@ -20,7 +20,8 @@ object SpellExport {
 
     fun spellBookCsv(book: SpellBook): String = buildString {
         appendCsvRow(listOf("code", "lo", "name", "note", "lastCastMillis", "observedColor", "observedPattern", "vibrates"))
-        book.spells.toSortedMap().values.forEach { spell ->
+        // A code that is only a favorite has nothing observed to export.
+        book.spells.toSortedMap().values.filter { it != Spell(code = it.code, lo = it.lo, favorite = it.favorite) }.forEach { spell ->
             appendCsvRow(
                 listOf(
                     hexByte(spell.code),

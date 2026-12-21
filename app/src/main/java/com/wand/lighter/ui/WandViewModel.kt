@@ -79,7 +79,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun selectCode(code: Int, lo: Int) { update { it.copy(selectedCode = code.coerceIn(0, 255), selectedLo = lo.coerceIn(0, 255), surprise = false) } }
+    fun selectCode(code: Int, lo: Int) { update { it.select(code, lo) } }
     fun armSurprise() { update { it.copy(selectedCode = kotlin.random.Random.nextInt(256), selectedLo = 0x10, surprise = true, status = CastStatus.Ready) } }
     fun describe(code: Int, name: String, note: String?, observedColor: String?, observedPattern: String?, vibrates: Boolean?) {
         update {

@@ -71,7 +71,10 @@ data class SpellBook(val spells: Map<Int, Spell>) {
         require(code in 0..0xFF) { "Spell code must be a byte" }
         require(lo in 0..0xFF) { "Spell LO must be a byte" }
         val old = spells[code] ?: Spell(code = code, lo = lo)
-        return copy(spells = spells + (code to old.copy(favorite = !old.favorite)))
+        val toggled = old.copy(favorite = !old.favorite)
+        // An untouched code that stops being a favorite leaves no empty row behind.
+        return if (toggled == Spell(code = code, lo = toggled.lo)) copy(spells = spells - code)
+        else copy(spells = spells + (code to toggled))
     }
 
     fun porDescribir(): List<Spell> = spells.values
