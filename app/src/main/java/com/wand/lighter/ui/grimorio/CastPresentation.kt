@@ -48,7 +48,14 @@ fun castPresentation(status: CastStatus, shownCode: Int): CastPresentation = whe
     )
     is CastStatus.Rejected -> CastPresentation(CastKind.ERROR, R.string.cast_rejected_title, R.string.cast_rejected_body, Recovery.PASSWORD)
     is CastStatus.InvalidPassword -> CastPresentation(CastKind.ERROR, R.string.cast_invalid_title, R.string.status_invalid_password, Recovery.PASSWORD)
-    is CastStatus.DiagnosticDone -> CastPresentation(CastKind.READY, R.string.status_diag_done, R.string.cast_ready_body)
+    is CastStatus.DiagnosticDone -> when {
+        status.changedPages == null -> CastPresentation(CastKind.READY, R.string.status_diag_done, R.string.status_diag_first)
+        status.changedPages.isEmpty() -> CastPresentation(CastKind.READY, R.string.status_diag_done, R.string.status_diag_none)
+        else -> CastPresentation(
+            CastKind.READY, R.string.status_diag_done, R.string.status_diag_changed,
+            bodyArg = status.changedPages.sorted().joinToString(", ") { "p" + Hex.byte(it) },
+        )
+    }
     is CastStatus.DiagnosticPartial ->
         CastPresentation(CastKind.READY, R.string.status_diag_partial, R.string.cast_ready_body, titleArg = Hex.byte(status.page))
 }

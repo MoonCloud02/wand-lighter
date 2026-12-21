@@ -16,7 +16,7 @@
     <string name="status_rejected">Contraseña rechazada (%1$s). Revisa la KEY o el modo manual.</string>
     <string name="status_invalid_password">La KEY o contraseña debe tener exactamente 4 bytes hexadecimales.</string>
     <string name="status_moved">La varita se movió o dejó de responder. Acércala e inténtalo otra vez.</string>
-    <string name="status_diag_done">Diagnóstico de solo lectura completado.</string>
+    <string name="status_diag_done">Diagnóstico de solo lectura completado.</string><string name="status_diag_first">Lectura guardada. El próximo diagnóstico dirá qué páginas cambiaron.</string><string name="status_diag_none">Ninguna página cambió desde la lectura anterior.</string><string name="status_diag_changed">Cambiaron: %1$s</string>
     <string name="status_diag_partial">Diagnóstico parcial: no se pudo leer la página %1$s.</string>
     <string name="block_uid">UID de longitud inesperada; no se intentó la contraseña.</string>
     <string name="block_no_version">No se pudo leer la versión del chip; no se intentó la contraseña.</string>
@@ -296,7 +296,7 @@
     <string name="log_row_title">Registro NFC</string>
     <string name="log_row_hint">Comandos y respuestas de cada toque</string>
     <string name="diagnose_title">Diagnóstico</string>
-    <string name="diagnose_hint">Lee la varita en el próximo toque. No escribe nada.</string>
+    <string name="diagnose_hint">Lee la varita en el próximo toque. No escribe nada. Lo compara con la lectura anterior mientras la app siga abierta.</string>
     <string name="diagnose_armed_hint">Armado: acerca la varita para leerla</string>
     <string name="manual_pwd_title">Contraseña manual</string>
     <string name="manual_pwd_hint">Solo para depurar con una contraseña conocida</string>
