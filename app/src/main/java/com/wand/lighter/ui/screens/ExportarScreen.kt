@@ -48,6 +48,10 @@ fun ExportarScreen(state: WandUiState, initialKind: ExportKind, onBack: () -> Un
     val content = remember(kind, format, unredacted, state.book, state.log) {
         SpellExport.content(kind, format, state.book, state.log, unredacted && kind == ExportKind.LOG)
     }
+    // The file keeps HI and LO; only the preview hides them outside advanced mode.
+    val preview = remember(content, kind, format, state.advanced) {
+        if (state.advanced) content else SpellExport.content(kind, format, state.book, state.log, unredacted = false, includeCodes = false)
+    }
     val fileName = remember(kind, format) { SpellExport.fileName(kind, format, System.currentTimeMillis()) }
 
     val context = LocalContext.current
@@ -129,7 +133,7 @@ fun ExportarScreen(state: WandUiState, initialKind: ExportKind, onBack: () -> Un
                 }
                 FieldLabel(stringResource(R.string.export_preview, fileName))
                 Text(
-                    content ?: stringResource(R.string.log_empty),
+                    preview ?: stringResource(R.string.log_empty),
                     fontFamily = FontFamily.Monospace,
                     style = MaterialTheme.typography.bodySmall,
                     color = WandColors.Muted,
