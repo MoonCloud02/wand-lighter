@@ -340,7 +340,6 @@
     <string name="fr_terms_check">I accept the terms of use</string>
     <string name="fr_risk_check">I understand there is a risk and I choose to continue.</string>
     <string name="fr_check_both">Tick both boxes to continue.</string>
-    <string name="fr_draft">Terms are a draft, pending review.</string>
     <string name="fr_share_title">Let\'s build the catalog together.</string>
     <string name="fr_share_body">When you describe what your wand did, that description reaches the community catalog. That way, together, we learn what each code does.</string>
     <string name="fr_share_sent">Sent: the code, what you ticked and the name or note you write.</string>

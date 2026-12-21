@@ -1,7 +1,5 @@
 # Condiciones de uso
 
-> **Borrador** · No es definitivo. Escrito para un proyecto de aficionado y pendiente de revisión por el autor.
-
 English: [TERMS.md](TERMS.md)
 
 ## Qué es esto

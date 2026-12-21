@@ -1,7 +1,5 @@
 # Qué datos se guardan
 
-> **Borrador** · No es definitivo. Escrito para un proyecto de aficionado y pendiente de revisión por el autor.
-
 English: [PRIVACY.md](PRIVACY.md)
 
 ## En tu teléfono

@@ -77,7 +77,7 @@ Describing an effect shares it, anonymously, with the community catalog. You can
 - Turning sharing off drops anything not yet sent. **Erase my sent contributions** asks the server to delete this install's unused descriptions; the ones already used to publish an effect lose their name, note and link to your install, and the published effect stays in the catalog.
 - The install id, the table that links each wand's UID to its random id, the send queue and the catalog cache are left out of Android backups.
 
-The full texts (drafts): [Terms of use](TERMS.md) · [What data is saved](PRIVACY.md).
+The full texts: [Terms of use](TERMS.md) · [What data is saved](PRIVACY.md).
 
 ## How it works
 

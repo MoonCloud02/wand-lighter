@@ -1,7 +1,5 @@
 # Terms of use
 
-> **Draft** · Not final. Written for a hobby project and still to be reviewed by the author.
-
 Spanish: [TERMS.es.md](TERMS.es.md)
 
 ## What this is

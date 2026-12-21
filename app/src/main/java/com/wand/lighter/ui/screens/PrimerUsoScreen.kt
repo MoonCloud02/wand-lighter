@@ -197,7 +197,6 @@ private fun RiskStep(terms: Boolean, onTerms: (Boolean) -> Unit, risk: Boolean, 
     }
     CheckLine(terms, onTerms, R.string.fr_terms_check)
     CheckLine(risk, onRisk, R.string.fr_risk_check)
-    Text(stringResource(R.string.fr_draft), color = WandColors.Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
 }
 
 @Composable

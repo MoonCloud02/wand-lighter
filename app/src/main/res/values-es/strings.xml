@@ -401,7 +401,6 @@
     <string name="fr_terms_check">Acepto las condiciones de uso</string>
     <string name="fr_risk_check">Entiendo que existe un riesgo y decido continuar.</string>
     <string name="fr_check_both">Marca las dos casillas para continuar.</string>
-    <string name="fr_draft">Condiciones en borrador, pendientes de revisión.</string>
     <string name="fr_share_title">Construyamos el catálogo juntos.</string>
     <string name="fr_share_body">Cuando describes lo que hizo tu varita, esa descripción llega al catálogo de la comunidad. Así, entre todos, sabemos qué hace cada código.</string>
     <string name="fr_share_sent">Se envía: el código, lo que marcaste y el nombre o la nota que escribas.</string>

@@ -1,7 +1,5 @@
 # What data is saved
 
-> **Draft** · Not final. Written for a hobby project and still to be reviewed by the author.
-
 Spanish: [PRIVACY.es.md](PRIVACY.es.md)
 
 ## On your phone
