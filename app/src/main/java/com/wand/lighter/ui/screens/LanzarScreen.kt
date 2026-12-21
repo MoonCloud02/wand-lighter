@@ -33,6 +33,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.rememberCoroutineScope
 import com.wand.lighter.Hex
 import com.wand.lighter.R
+import com.wand.lighter.ui.isSelected
 import com.wand.lighter.spells.SpellExport
 import com.wand.lighter.spells.ExportFormat
 import com.wand.lighter.spells.Spell
@@ -124,7 +125,7 @@ fun LanzarScreen(
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(recent, key = { it.codeLabel }) { v ->
                     FilterChip(
-                        selected = !state.surprise && v.code == state.selectedCode,
+                        selected = state.isSelected(v.code, v.lo),
                         onClick = { onSelect(v.code, v.lo) },
                         label = { Text(effectName(v)) },
                         leadingIcon = { Box(Modifier.size(10.dp).background(effectColor(v), CircleShape)) },

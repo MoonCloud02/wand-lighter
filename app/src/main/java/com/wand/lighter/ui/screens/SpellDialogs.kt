@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wand.lighter.Hex
 import com.wand.lighter.R
+import com.wand.lighter.ui.isSelected
 import com.wand.lighter.spells.Spell
 import com.wand.lighter.ui.WandUiState
 import com.wand.lighter.ui.CommandFieldsEditor
@@ -78,7 +79,7 @@ fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int)
                         )
                     }
                     items(views, key = { "${group.name}-${it.codeLabel}" }) { v ->
-                        EffectRow(v, selected = !state.surprise && v.code == state.selectedCode, onClick = { onSelect(v.code, v.lo) })
+                        EffectRow(v, selected = state.isSelected(v.code, v.lo), onClick = { onSelect(v.code, v.lo) })
                     }
                 }
             }

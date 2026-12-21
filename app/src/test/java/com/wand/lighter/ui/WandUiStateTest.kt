@@ -136,4 +136,11 @@ class WandUiStateTest {
         assertNull(s.communityBadgeFor(0x2A, 0x10))
         assertEquals(2, s.communityBadgeFor(0x21, 0x10))
     }
+
+    @Test fun selectedMatchesHiAndLo() {
+        val s = state().select(0x88, 0x90)
+        assertTrue(s.isSelected(0x88, 0x90))
+        assertFalse(s.isSelected(0x88, 0x10))
+        assertFalse(s.copy(surprise = true).isSelected(0x88, 0x90))
+    }
 }

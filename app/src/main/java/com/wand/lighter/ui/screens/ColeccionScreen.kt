@@ -64,6 +64,7 @@ import com.wand.lighter.ui.grimorio.presentColors
 import com.wand.lighter.ui.grimorio.swatchArgb
 import com.wand.lighter.ui.theme.WandColors
 import com.wand.lighter.ui.theme.WandType
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,6 +82,8 @@ fun ColeccionScreen(
     val colorId = rememberSaveable { mutableStateOf<String?>(null) }
     val vibratesOnly = rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
+    // Screen-level scope: switching tabs must not cancel a pending Deshacer.
+    val scope = rememberCoroutineScope()
     val all = remember(state.book, state.communityCatalog) { collection(state.book, state.communityCatalog) }
     val favorites = remember(state.book, state.communityCatalog) { favoriteViews(state.book, state.communityCatalog) }
     Box(modifier.fillMaxSize()) {
@@ -94,7 +97,7 @@ fun ColeccionScreen(
                 Tab(selected = tab == 1, onClick = { tab = 1 }, unselectedContentColor = WandColors.Muted, text = { Text(stringResource(R.string.tab_favorites, favorites.size)) })
             }
             if (tab == 0) CatalogTab(state, all, onOpen, query, colorId, vibratesOnly)
-            else FavoritesTab(state, favorites, snackbar, onUse, onToggleFavorite, onExplore = { tab = 0 })
+            else FavoritesTab(state, favorites, snackbar, scope, onUse, onToggleFavorite, onExplore = { tab = 0 })
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
@@ -183,12 +186,12 @@ private fun FavoritesTab(
     state: WandUiState,
     favorites: List<EffectView>,
     snackbar: SnackbarHostState,
+    scope: CoroutineScope,
     onUse: (Int, Int) -> Unit,
     onToggleFavorite: (Int, Int) -> Unit,
     onExplore: () -> Unit,
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     if (favorites.isEmpty()) {
         EmptyState(stringResource(R.string.favorites_empty_title), stringResource(R.string.favorites_empty_body), Modifier.padding(top = 24.dp)) {
             Button(onClick = onExplore, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.favorites_explore)) }
