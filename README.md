@@ -78,6 +78,10 @@ tiene tests unitarios con una varita simulada:
 gradlew.bat testDebugUnitTest
 ```
 
+## Apoyar el proyecto
+
+Si Wand Lighter te sirve, puedes invitarme un café en [Ko-fi](https://ko-fi.com/miguelluna02).
+
 ## Advertencia
 Mandar comandos equivocados a la etiqueta NFC puede inutilizar la varita. Esta app está
 acotada a escribir solo la página 6 con el comando ya verificado, pero úsala bajo tu propio riesgo.

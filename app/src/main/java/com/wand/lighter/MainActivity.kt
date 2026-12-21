@@ -1,5 +1,7 @@
 package com.wand.lighter
 
+import android.content.pm.ApplicationInfo
+import com.wand.lighter.ui.CastStatus
 import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.os.Bundle
@@ -22,6 +24,9 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         setContent { WandApp(viewModel) }
+        if (savedInstanceState == null && applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            debugStatus(intent.getStringExtra("preview_status"))?.let(viewModel::previewStatus)
+        }
     }
 
     override fun onResume() {
@@ -37,6 +42,18 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     override fun onPause() {
         nfcAdapter?.disableReaderMode(this)
         super.onPause()
+    }
+
+    private fun debugStatus(name: String?): CastStatus? = when (name) {
+        "ready" -> CastStatus.Ready
+        "casting" -> CastStatus.Casting
+        "launched" -> CastStatus.Launched(viewModel.state.value.selectedCode, System.currentTimeMillis())
+        "unconfirmed" -> CastStatus.Unconfirmed(viewModel.state.value.selectedCode)
+        "moved" -> CastStatus.Moved
+        "blocked" -> CastStatus.Blocked(BlockReason.UNKNOWN_CHIP, "")
+        "locked" -> CastStatus.Blocked(BlockReason.AUTH_LIMITED, "")
+        "rejected" -> CastStatus.Rejected("00000000", true)
+        else -> null
     }
 
     override fun onTagDiscovered(tag: Tag) {

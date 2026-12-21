@@ -230,4 +230,14 @@
     <string name="favorite_add">Guardar en favoritos</string>
     <string name="favorite_remove">Quitar de favoritos</string>
     <string name="effect_selected">Elegido</string>
+    <string name="surprise_short">Sorpresa</string>
+    <string name="repeat_title">Repetir</string>
+    <string name="kofi_support">¿Te gusta Wand Lighter? Apóyalo en Ko-fi</string>
+    <string name="choose_effect_title">Elegir efecto</string>
+    <string name="search_effects_hint">Buscar por nombre o color</string>
+    <string name="group_favorites">FAVORITOS</string>
+    <string name="group_recent">USADOS HACE POCO</string>
+    <string name="group_described">DESCRITOS</string>
+    <string name="search_no_match">Nada coincide con «%1$s». Busca un color (azul, rojo…) o un patrón (pulsos, continuo).</string>
+    <string name="cambiar_empty">Aún no hay efectos guardados. Prueba Sorpresa o lanza uno.</string>
 </resources>

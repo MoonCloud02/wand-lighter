@@ -1,5 +1,14 @@
 package com.wand.lighter.ui.screens
 
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.wand.lighter.ui.grimorio.*
+import com.wand.lighter.ui.theme.WandType
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -33,7 +42,8 @@ fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int)
     var codeText by remember { mutableStateOf("") }
     var hi by remember(state.selectedCode) { mutableIntStateOf(state.selectedCode) }
     var lo by remember(state.selectedLo) { mutableIntStateOf(state.selectedLo) }
-    val options = (state.book.named() + state.book.porDescribir()).distinctBy { it.code }
+    var query by remember { mutableStateOf("") }
+    val context = LocalContext.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = com.wand.lighter.ui.theme.WandColors.Surface,
@@ -43,13 +53,40 @@ fun CambiarSheet(state: WandUiState, onDismiss: () -> Unit, onSelect: (Int, Int)
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(stringResource(R.string.change_spell), style = MaterialTheme.typography.titleLarge)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.choose_effect_title), style = WandType.display(22), modifier = Modifier.weight(1f))
+                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.close)) }
+            }
+            OutlinedTextField(
+                value = query, onValueChange = { query = it },
+                placeholder = { Text(stringResource(R.string.search_effects_hint)) },
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                singleLine = true,
+                shape = RoundedCornerShape(26.dp),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            val groups = cambiarGroups(state.book, query) { v ->
+                listOfNotNull(v.name, colorLabelRes(v.colorId)?.let(context::getString), patternLabelRes(v.patternId)?.let(context::getString)).joinToString(" ")
+            }
             LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                items(options, key = { it.code }) { spell ->
-                    TextButton(onClick = { onSelect(spell.code, spell.lo) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), colors = ButtonDefaults.textButtonColors(contentColor = com.wand.lighter.ui.theme.WandColors.Gilt)) {
-                        Text("${spell.name ?: stringResource(R.string.unnamed_spell)}  ·  ${stringResource(R.string.spell_number, Hex.byte(spell.code))}", modifier = Modifier.fillMaxWidth())
+                groups.forEach { (group, views) ->
+                    item(key = group.name) {
+                        Text(
+                            stringResource(when (group) { CambiarGroup.FAVORITES -> R.string.group_favorites; CambiarGroup.RECENT -> R.string.group_recent; CambiarGroup.DESCRIBED -> R.string.group_described }),
+                            color = WandColors.Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp,
+                            modifier = Modifier.padding(top = 18.dp, bottom = 2.dp),
+                        )
+                    }
+                    items(views, key = { "${group.name}-${it.code}" }) { v ->
+                        EffectRow(v, selected = !state.surprise && v.code == state.selectedCode, onClick = { onSelect(v.code, v.lo) })
                     }
                 }
+            }
+            if (groups.isEmpty()) {
+                Text(
+                    if (query.isBlank()) stringResource(R.string.cambiar_empty) else stringResource(R.string.search_no_match, query.trim()),
+                    color = WandColors.Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 16.dp),
+                )
             }
             Text(stringResource(R.string.other_code), style = MaterialTheme.typography.titleMedium)
             if (state.advanced) {

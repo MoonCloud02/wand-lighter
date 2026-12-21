@@ -126,4 +126,14 @@
     <string name="favorite_add">Save to favorites</string>
     <string name="favorite_remove">Remove from favorites</string>
     <string name="effect_selected">Selected</string>
+    <string name="surprise_short">Surprise</string>
+    <string name="repeat_title">Repeat</string>
+    <string name="kofi_support">Enjoying Wand Lighter? Support it on Ko-fi</string>
+    <string name="choose_effect_title">Choose effect</string>
+    <string name="search_effects_hint">Search by name or color</string>
+    <string name="group_favorites">FAVORITES</string>
+    <string name="group_recent">RECENTLY USED</string>
+    <string name="group_described">DESCRIBED</string>
+    <string name="search_no_match">Nothing matches “%1$s”. Try a color (blue, red…) or a pattern (pulses, steady).</string>
+    <string name="cambiar_empty">No saved effects yet. Try Surprise or cast one.</string>
 </resources>

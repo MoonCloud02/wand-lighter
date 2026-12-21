@@ -104,6 +104,8 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
     fun armDiagnostic() { update { it.copy(diagnoseNext = true, status = CastStatus.Ready) } }
     fun clearLog() { update { it.copy(log = emptyList()) } }
     fun toggleFavorite(code: Int, lo: Int) { update { it.copy(book = it.book.toggleFavorite(code, lo)) } }
+    /** Debug builds only (MainActivity): shows a cast state without NFC, for screenshots. */
+    fun previewStatus(status: CastStatus) { update { it.copy(status = status) } }
     fun acceptRisk() { update { it.copy(riskAccepted = true) } }
 
     private inline fun update(transform: (WandUiState) -> WandUiState) {

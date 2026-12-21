@@ -79,6 +79,7 @@ fun WandApp(vm: WandViewModel) {
                         onSelect = vm::selectCode,
                         onDescribe = vm::describe,
                         onClearLog = vm::clearLog,
+                        onToggleFavorite = vm::toggleFavorite,
                         modifier = Modifier.padding(padding),
                     )
                     Destination.CATALOG -> ProximamenteScreen(stringResource(R.string.catalog_title), Modifier.padding(padding))

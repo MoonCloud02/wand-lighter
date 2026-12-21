@@ -13,6 +13,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Nfc
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.Coffee
+import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.platform.LocalUriHandler
+import com.wand.lighter.ui.grimorio.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -57,52 +65,93 @@ fun LanzarScreen(
     onSelect: (Int, Int) -> Unit,
     onDescribe: (Int, String, String?, String?, String?, Boolean?) -> Unit,
     onClearLog: () -> Unit,
+    onToggleFavorite: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var choose by remember { mutableStateOf(false) }
     var describe by remember { mutableStateOf<Spell?>(null) }
+    val animate = rememberAnimationsEnabled()
+    val presentation = castPresentation(state.status, state.selectedCode)
+    val surpriseName = stringResource(R.string.surprise_name)
+    // A surprise keeps its code hidden until cast, as before.
+    val shown = if (state.surprise) EffectView(state.selectedCode, state.selectedLo, surpriseName, null, null, null, null, false)
+    else effectViewOf(state.book, state.selectedCode, state.selectedLo)
+    val recent = recentCasts(state.book, 4)
+    val uriHandler = LocalUriHandler.current
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         item {
-            Fascia(onSettings)
-            Spacer(Modifier.height(12.dp))
-            StatusRow(state.status)
-        }
-        item { SpellTicket(state) }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(onClick = onSurprise, modifier = Modifier.weight(1f).heightIn(min = 52.dp), colors = ButtonDefaults.buttonColors(containerColor = WandColors.Oxblood)) {
-                    Text(stringResource(R.string.surprise))
+            Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                WandMark(Modifier.padding(end = 10.dp))
+                Text(stringResource(R.string.app_name), style = WandType.display(22), color = WandColors.Ivory, modifier = Modifier.weight(1f))
+                IconButton(onClick = onSettings) {
+                    Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings), tint = WandColors.Ivory)
                 }
-                OutlinedButton(
-                    onClick = { choose = true },
-                    modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                    border = BorderStroke(1.dp, WandColors.Gilt),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = WandColors.Gilt),
-                ) {
+            }
+            if (presentation.kind == CastKind.ERROR) {
+                ErrorCard(presentation, onRecovery = { r ->
+                    if (r == Recovery.DESCRIBE) describe = state.book.spells[state.selectedCode] ?: Spell(state.selectedCode, state.selectedLo)
+                    else onSettings()
+                })
+            } else StatusLine(presentation, animate)
+        }
+        item {
+            EffectHero(
+                view = shown,
+                kind = presentation.kind,
+                ackAtMillis = presentation.ackAtMillis,
+                showCode = state.advanced && !state.surprise,
+                onToggleFavorite = { onToggleFavorite(state.selectedCode, state.selectedLo) },
+                animate = animate,
+            )
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { choose = true }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                    Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.change))
+                }
+                OutlinedButton(onClick = onSurprise, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                    Icon(Icons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.surprise_short))
+                }
+            }
+        }
+        if (recent.isNotEmpty()) item {
+            Text(stringResource(R.string.repeat_title), style = WandType.display(19), color = WandColors.Ivory, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(recent, key = { it.code }) { v ->
+                    FilterChip(
+                        selected = !state.surprise && v.code == state.selectedCode,
+                        onClick = { onSelect(v.code, v.lo) },
+                        label = { Text(effectName(v)) },
+                        leadingIcon = { Box(Modifier.size(10.dp).background(effectColor(v), CircleShape)) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    )
                 }
             }
         }
         if (state.book.porDescribir().isNotEmpty()) {
-            item { Text(stringResource(R.string.to_describe), style = WandType.sectionLabel, color = WandColors.Ivory) }
+            item { Text(stringResource(R.string.to_describe), style = WandType.display(19), color = WandColors.Ivory) }
             items(state.book.porDescribir(), key = { it.code }) { spell ->
-                Card(colors = CardDefaults.cardColors(containerColor = WandColors.Surface)) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.spell_number, Hex.byte(spell.code)), modifier = Modifier.weight(1f), color = WandColors.Ivory)
-                        TextButton(
-                            onClick = { describe = spell },
-                            modifier = Modifier.heightIn(min = 48.dp),
-                            colors = ButtonDefaults.textButtonColors(contentColor = WandColors.Gilt),
-                        ) { Text(stringResource(R.string.describe)) }
-                    }
-                }
+                EffectRow(effectViewOf(state.book, spell.code, spell.lo), selected = false, onClick = { describe = spell })
             }
         }
         if (state.advanced) item { RegistroCard(state.log, state.book, onClearLog) }
+        item {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                TextButton(onClick = { uriHandler.openUri(KOFI_URL) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Rounded.Coffee, contentDescription = null, tint = WandColors.Muted, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.kofi_support), color = WandColors.Muted, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
     }
     if (choose) CambiarSheet(state, onDismiss = { choose = false }, onSelect = { code, lo -> onSelect(code, lo); choose = false })
     describe?.let { spell ->
@@ -117,100 +166,7 @@ fun LanzarScreen(
     }
 }
 
-@Composable
-private fun Fascia(onSettings: () -> Unit) {
-    Column(Modifier.fillMaxWidth()) {
-        Surface(color = WandColors.Fascia, shape = RoundedCornerShape(3.dp)) {
-            Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 6.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.app_title), style = WandType.fascia, color = WandColors.Gilt)
-                    Text(stringResource(R.string.app_subtitle), style = WandType.efecto, color = WandColors.Gilt)
-                }
-                IconButton(onClick = onSettings, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                    Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings), tint = WandColors.Gilt)
-                }
-            }
-        }
-        Spacer(Modifier.height(3.dp))
-        Surface(color = WandColors.Gilt, shape = RoundedCornerShape(3.dp), modifier = Modifier.fillMaxWidth().height(2.dp)) {}
-        Spacer(Modifier.height(2.dp))
-        Surface(color = WandColors.Gilt, shape = RoundedCornerShape(3.dp), modifier = Modifier.fillMaxWidth().height(1.dp)) {}
-    }
-}
-
-@Composable
-private fun StatusRow(status: CastStatus) {
-    val text = when (status) {
-        CastStatus.Ready -> stringResource(R.string.status_ready)
-        CastStatus.Casting -> stringResource(R.string.status_casting)
-        is CastStatus.Launched -> stringResource(R.string.status_launched)
-        is CastStatus.Unconfirmed -> stringResource(R.string.status_unconfirmed)
-        is CastStatus.Blocked -> when (status.reason) {
-            BlockReason.UID_LENGTH -> stringResource(R.string.block_uid)
-            BlockReason.NO_VERSION -> stringResource(R.string.block_no_version)
-            BlockReason.UNKNOWN_CHIP -> stringResource(R.string.block_unknown_chip, status.detail)
-            BlockReason.NO_CONFIG -> stringResource(R.string.block_no_config)
-            BlockReason.AUTH_LIMITED -> stringResource(R.string.block_auth_limited, status.detail)
-        }
-        is CastStatus.Rejected -> stringResource(R.string.status_rejected, status.pwd)
-        is CastStatus.InvalidPassword -> stringResource(R.string.status_invalid_password)
-        CastStatus.Moved -> stringResource(R.string.status_moved)
-        is CastStatus.DiagnosticDone -> stringResource(R.string.status_diag_done)
-        is CastStatus.DiagnosticPartial -> stringResource(R.string.status_diag_partial, Hex.byte(status.page))
-    }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icon(Icons.Rounded.Nfc, contentDescription = null, tint = WandColors.Gilt)
-        Column {
-            Text(text, color = WandColors.Ivory, style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.status_hint), color = WandColors.Muted, style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-@Composable
-private fun SpellTicket(state: WandUiState) {
-    val context = LocalContext.current
-    val confirmed = state.status as? CastStatus.Launched
-    val rotation = remember { Animatable(0f) }
-    LaunchedEffect(confirmed?.atMillis) {
-        if (confirmed != null) {
-            val animationsEnabled = runCatching { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f }.getOrDefault(true)
-            if (animationsEnabled) {
-                rotation.snapTo(-3f)
-                rotation.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = 800f))
-            } else rotation.snapTo(0f)
-        }
-    }
-    Column(Modifier.fillMaxWidth().rotate(rotation.value)) {
-        Surface(color = WandColors.Ivory, shape = RoundedCornerShape(5.dp), modifier = Modifier.padding(3.dp).fillMaxWidth()) {
-                Column(
-                    Modifier.fillMaxWidth()
-                        .padding(6.dp)
-                        .border(1.dp, WandColors.Fascia, RoundedCornerShape(2.dp))
-                        .padding(3.dp)
-                        .border(1.dp, WandColors.Fascia, RoundedCornerShape(1.dp))
-                        .padding(horizontal = 12.dp, vertical = 14.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(9.dp),
-                ) {
-                    Text(if (state.surprise) stringResource(R.string.spell_unknown_number) else stringResource(R.string.spell_number, Hex.byte(state.selectedCode)), style = WandType.ticketNumber, color = WandColors.Ink)
-                    val spell = state.book.spells[state.selectedCode]
-                    Text(
-                        text = when { state.surprise -> stringResource(R.string.surprise_name); spell?.name != null -> spell.name; else -> stringResource(R.string.unnamed_spell) },
-                        style = WandType.spellName,
-                        color = WandColors.Ink,
-                    )
-                    Text(stringResource(R.string.effect_label), style = WandType.efecto, color = WandColors.Ink)
-                    Text(spell?.note ?: stringResource(R.string.effect_unknown), color = WandColors.Ink, style = MaterialTheme.typography.bodyLarge)
-                    if (state.advanced) Text(stringResource(R.string.command_preview, Hex.byte(state.selectedCode), Hex.byte(state.selectedLo)), color = WandColors.Ink, style = MaterialTheme.typography.labelMedium)
-                    if (confirmed?.code == state.selectedCode) {
-                        val time = remember(confirmed.atMillis) { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(confirmed.atMillis)) }
-                        Text(stringResource(R.string.launched_stamp, time), color = WandColors.Gilt, style = MaterialTheme.typography.labelLarge)
-                    }
-                }
-        }
-    }
-}
+private const val KOFI_URL = "https://ko-fi.com/miguelluna02"
 
 @Composable
 private fun RegistroCard(log: List<com.wand.lighter.cast.LogEntry>, book: SpellBook, onClear: () -> Unit) {
