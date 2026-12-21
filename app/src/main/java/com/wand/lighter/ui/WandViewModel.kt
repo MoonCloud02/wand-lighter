@@ -119,7 +119,8 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectCode(code: Int, lo: Int) { update { it.select(code, lo) } }
     fun armSurprise() { update { it.copy(selectedCode = kotlin.random.Random.nextInt(256), selectedLo = 0x10, surprise = true, status = CastStatus.Ready) } }
-    fun describe(code: Int, lo: Int, name: String, note: String?, observedColor: String?, observedPattern: String?, vibrates: Boolean?) {
+    /** [select] is false from Detalle: annotating there must not change what Lanzar casts. */
+    fun describe(code: Int, lo: Int, name: String, note: String?, observedColor: String?, observedPattern: String?, vibrates: Boolean?, select: Boolean = true) {
         update {
             it.copy(
                 book = it.book.describe(
@@ -131,7 +132,7 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
                     observedPattern = observedPattern,
                     vibrates = vibrates,
                 ),
-            ).select(code, lo)
+            ).let { s -> if (select) s.select(code, lo) else s }
         }
         val s = _state.value
         val spell = s.book[code, lo] ?: return

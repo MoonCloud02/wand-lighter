@@ -9,6 +9,7 @@ import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -22,14 +23,16 @@ private enum class Destination { CAST, COLLECTION, NOTEBOOK }
 @Composable
 fun WandApp(vm: WandViewModel) {
     val state by vm.state.collectAsState()
-    var destination by remember { mutableStateOf(Destination.CAST) }
+    var destination by rememberSaveable { mutableStateOf(Destination.CAST) }
     var settingsOpen by remember { mutableStateOf(false) }
     var showRisk by remember { mutableStateOf(false) }
-    var detail by remember { mutableStateOf<EffectKey?>(null) }
+    // Saved as hi * 256 + lo (-1 = closed) so Detalle survives rotation.
+    var detailId by rememberSaveable { mutableIntStateOf(-1) }
+    val detail = if (detailId < 0) null else EffectKey(detailId shr 8, detailId and 0xFF)
     BackHandler(settingsOpen || showRisk || detail != null) {
-        if (showRisk) showRisk = false else if (settingsOpen) settingsOpen = false else detail = null
+        if (showRisk) showRisk = false else if (settingsOpen) settingsOpen = false else detailId = -1
     }
-    val use = { code: Int, lo: Int -> vm.selectCode(code, lo); detail = null; destination = Destination.CAST }
+    val use = { code: Int, lo: Int -> vm.selectCode(code, lo); detailId = -1; destination = Destination.CAST }
     WandTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -90,7 +93,7 @@ fun WandApp(vm: WandViewModel) {
                     Destination.COLLECTION -> {
                         ColeccionScreen(
                             state = state,
-                            onOpen = { code, lo -> detail = EffectKey(code, lo) },
+                            onOpen = { code, lo -> detailId = code * 256 + lo },
                             onUse = use,
                             onToggleFavorite = vm::toggleFavorite,
                             modifier = Modifier.padding(padding),
@@ -106,10 +109,10 @@ fun WandApp(vm: WandViewModel) {
                         state = state,
                         code = key.hi,
                         lo = key.lo,
-                        onBack = { detail = null },
+                        onBack = { detailId = -1 },
                         onToggleFavorite = vm::toggleFavorite,
                         onUse = use,
-                        onDescribe = vm::describe,
+                        onDescribe = { c, l, n, note, color, pattern, vib -> vm.describe(c, l, n, note, color, pattern, vib, select = false) },
                     )
                 }
             }

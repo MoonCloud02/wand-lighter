@@ -4,7 +4,7 @@
   {
    "hi": 10,
    "lo": 16,
-   "name": "Secuencia amarilla",
+   "name": "Ascenso amarillo",
    "description": "Secuencia ascendente; la punta queda encendida unos 5 s. Sin vibración.",
    "color": "yellow",
    "pattern": "sequence",
@@ -24,7 +24,7 @@
   {
    "hi": 26,
    "lo": 16,
-   "name": "Secuencia amarilla",
+   "name": "Secuencia amarilla con vibración larga",
    "description": "Secuencia. Una vibración larga.",
    "color": "yellow",
    "pattern": "sequence",
@@ -34,7 +34,7 @@
   {
    "hi": 32,
    "lo": 16,
-   "name": "Secuencia blanca",
+   "name": "Secuencia blanca con dos vibraciones",
    "description": "Secuencia. Dos vibraciones.",
    "color": "white",
    "pattern": "sequence",
@@ -54,7 +54,7 @@
   {
    "hi": 34,
    "lo": 16,
-   "name": "Secuencia amarilla",
+   "name": "Secuencia amarilla con dos vibraciones",
    "description": "Secuencia. Dos vibraciones.",
    "color": "yellow",
    "pattern": "sequence",
@@ -64,7 +64,7 @@
   {
    "hi": 35,
    "lo": 16,
-   "name": "Secuencia roja",
+   "name": "Secuencia rojo rosado",
    "description": "Secuencia rojo rosado. Dos vibraciones.",
    "color": "red",
    "pattern": "sequence",
@@ -84,7 +84,7 @@
   {
    "hi": 37,
    "lo": 16,
-   "name": "Secuencia blanca",
+   "name": "Secuencia blanca con dos vibraciones",
    "description": "Secuencia. Dos vibraciones.",
    "color": "white",
    "pattern": "sequence",
@@ -104,7 +104,7 @@
   {
    "hi": 40,
    "lo": 16,
-   "name": "Secuencia blanca",
+   "name": "Secuencia blanca con dos vibraciones",
    "description": "Secuencia. Dos vibraciones.",
    "color": "white",
    "pattern": "sequence",
@@ -124,7 +124,7 @@
   {
    "hi": 42,
    "lo": 16,
-   "name": "Secuencia amarilla",
+   "name": "Secuencia amarilla con dos vibraciones",
    "description": "Secuencia. Dos vibraciones: a mitad y al terminar.",
    "color": "yellow",
    "pattern": "sequence",
@@ -154,7 +154,7 @@
   {
    "hi": 45,
    "lo": 16,
-   "name": "Secuencia blanca",
+   "name": "Secuencia blanca con dos vibraciones",
    "description": "Secuencia. Dos vibraciones.",
    "color": "white",
    "pattern": "sequence",
@@ -174,7 +174,7 @@
   {
    "hi": 48,
    "lo": 16,
-   "name": "Secuencia blanca",
+   "name": "Secuencia blanca con vibración larga",
    "description": "Secuencia. Una vibración larga.",
    "color": "white",
    "pattern": "sequence",
@@ -184,7 +184,7 @@
   {
    "hi": 52,
    "lo": 16,
-   "name": "Secuencia naranja",
+   "name": "Naranja que sube a la punta",
    "description": "Secuencia de abajo hacia la punta; los LED inferiores se apagan y la punta sigue encendida unos 5–6 s. Vibra.",
    "color": "orange",
    "pattern": "sequence",
@@ -194,7 +194,7 @@
   {
    "hi": 58,
    "lo": 16,
-   "name": "Secuencia amarilla",
+   "name": "Secuencia amarilla con vibración corta",
    "description": "Secuencia. Una vibración corta.",
    "color": "yellow",
    "pattern": "sequence",
@@ -304,7 +304,7 @@
   {
    "hi": 152,
    "lo": 16,
-   "name": "Luz blanca continua",
+   "name": "Luz blanca con la punta encendida",
    "description": "Continuo; la punta dura más. Vibra.",
    "color": "white",
    "pattern": "steady",
@@ -324,7 +324,7 @@
   {
    "hi": 154,
    "lo": 16,
-   "name": "Luz amarilla continua",
+   "name": "Luz amarilla con vibración larga",
    "description": "Continuo. Una vibración larga.",
    "color": "yellow",
    "pattern": "steady",
@@ -334,7 +334,7 @@
   {
    "hi": 160,
    "lo": 16,
-   "name": "Luz blanca continua",
+   "name": "Luz blanca con dos vibraciones",
    "description": "Continuo. Dos vibraciones.",
    "color": "white",
    "pattern": "steady",
@@ -344,7 +344,7 @@
   {
    "hi": 162,
    "lo": 16,
-   "name": "Luz amarilla continua",
+   "name": "Luz amarilla con la punta encendida",
    "description": "Continuo; la punta queda encendida unos 5 s más. Vibra.",
    "color": "yellow",
    "pattern": "steady",
@@ -354,7 +354,7 @@
   {
    "hi": 170,
    "lo": 16,
-   "name": "Luz amarilla continua",
+   "name": "Luz amarilla con dos vibraciones",
    "description": "Continuo. Dos vibraciones.",
    "color": "yellow",
    "pattern": "steady",
@@ -364,7 +364,7 @@
   {
    "hi": 186,
    "lo": 16,
-   "name": "Luz amarilla continua",
+   "name": "Luz amarilla con vibración larga",
    "description": "Continuo. Una vibración larga.",
    "color": "yellow",
    "pattern": "steady",
@@ -465,7 +465,7 @@
    "hi": 137,
    "lo": 144,
    "name": "Luz verde",
-   "description": "Verde en todos los LED a la vez, con la punta mantenida. Vibración no registrada.",
+   "description": "Verde. Vibración no registrada.",
    "color": "green",
    "pattern": "steady",
    "vibrates": null,
@@ -475,7 +475,7 @@
    "hi": 136,
    "lo": 144,
    "name": "Luz roja",
-   "description": "Rojo en todos los LED a la vez, con la punta mantenida. Sin vibración.",
+   "description": "Rojo. Sin vibración.",
    "color": "red",
    "pattern": "steady",
    "vibrates": false,
@@ -485,7 +485,7 @@
    "hi": 129,
    "lo": 136,
    "name": "Luz verde tenue",
-   "description": "Verde tenue en todos los LED a la vez, con la punta mantenida. Sin vibración.",
+   "description": "Verde tenue. Sin vibración.",
    "color": "green",
    "pattern": "steady",
    "vibrates": false,
@@ -494,7 +494,7 @@
   {
    "hi": 75,
    "lo": 56,
-   "name": "Ondas rosadas",
+   "name": "Parpadeo rosado desfasado",
    "description": "Rosado; cada LED parpadea a su propio ritmo y el efecto dura un buen rato. Vibración no registrada.",
    "color": "purple",
    "pattern": "other",

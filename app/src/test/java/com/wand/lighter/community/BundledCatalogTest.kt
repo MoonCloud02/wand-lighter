@@ -27,4 +27,15 @@ class BundledCatalogTest {
 
     @Test fun bundledEntriesAreNotCommunity() =
         assertTrue(catalog.effects.all { it.wandCount == 0 && it.color != null && it.pattern != null })
+
+    // A shared name must mean the same observation; otherwise the rows cannot be told apart.
+    @Test fun sameNameMeansSameObservation() {
+        catalog.effects.groupBy { it.name }.forEach { (name, group) ->
+            assertEquals(name, 1, group.map { Triple(it.color, it.pattern, it.vibrates) }.toSet().size)
+        }
+        assertEquals("Ascenso amarillo", catalog.find(0x0A, 0x10)!!.name)
+        assertEquals(catalog.find(0x9A, 0x10)!!.name, catalog.find(0xBA, 0x10)!!.name)
+        assertTrue(catalog.find(0x10, 0x10)!!.name != catalog.find(0x20, 0x10)!!.name)
+        assertEquals("Parpadeo rosado desfasado", catalog.find(0x4B, 0x38)!!.name)
+    }
 }

@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -81,6 +83,7 @@ fun ColeccionScreen(
     val query = rememberSaveable { mutableStateOf("") }
     val colorId = rememberSaveable { mutableStateOf<String?>(null) }
     val vibratesOnly = rememberSaveable { mutableStateOf(false) }
+    val catalogScroll = rememberLazyListState()
     val snackbar = remember { SnackbarHostState() }
     // Screen-level scope: switching tabs must not cancel a pending Deshacer.
     val scope = rememberCoroutineScope()
@@ -96,7 +99,7 @@ fun ColeccionScreen(
                 Tab(selected = tab == 0, onClick = { tab = 0 }, unselectedContentColor = WandColors.Muted, text = { Text(stringResource(R.string.tab_catalog)) })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, unselectedContentColor = WandColors.Muted, text = { Text(stringResource(R.string.tab_favorites, favorites.size)) })
             }
-            if (tab == 0) CatalogTab(state, all, onOpen, query, colorId, vibratesOnly)
+            if (tab == 0) CatalogTab(state, all, onOpen, query, colorId, vibratesOnly, catalogScroll)
             else FavoritesTab(state, favorites, snackbar, scope, onUse, onToggleFavorite, onExplore = { tab = 0 })
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
@@ -111,6 +114,7 @@ private fun CatalogTab(
     queryState: MutableState<String>,
     colorState: MutableState<String?>,
     vibratesState: MutableState<Boolean>,
+    scroll: LazyListState,
 ) {
     val context = LocalContext.current
     var query by queryState
@@ -120,7 +124,7 @@ private fun CatalogTab(
     val shown = all.filtered(filter) { v ->
         listOfNotNull(v.name, colorLabelRes(v.colorId)?.let(context::getString), patternLabelRes(v.patternId)?.let(context::getString)).joinToString(" ")
     }
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), state = scroll) {
         item(key = "search") {
             OutlinedTextField(
                 value = query, onValueChange = { query = it },
