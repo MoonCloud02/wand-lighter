@@ -6,10 +6,6 @@
     <string name="seed_spell_name">Patrón con vibración</string>
     <string name="seed_spell_note">Patrón de luz y vibración</string>
     <string name="nav_cast">Lanzar</string>
-    <string name="nav_catalog">Catálogo</string>
-    <string name="nav_favorites">Favoritos</string>
-    <string name="catalog_title">Catálogo</string>
-    <string name="favorites_title">Favoritos</string>
     <string name="coming_soon">Próximamente</string>
     <string name="settings">Ajustes</string>
     <string name="back">Atrás</string>
@@ -239,4 +235,28 @@
     <string name="search_no_match">Nada coincide con «%1$s». Busca un color (azul, rojo…) o un patrón (pulsos, continuo).</string>
     <string name="cambiar_empty">Aún no hay efectos guardados. Prueba Sorpresa o lanza uno.</string>
     <string name="cast_invalid_title">Contraseña no válida</string>
+    <string name="nav_collection">Colección</string>
+    <string name="nav_notebook">Cuaderno</string>
+    <string name="tab_catalog">Catálogo</string>
+    <string name="tab_favorites">Favoritos · %1$d</string>
+    <string name="search_collection_hint">Nombre, color o patrón</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_vibrates">Solo con vibración</string>
+    <string name="collection_count">%1$d efectos observados</string>
+    <string name="collection_count_filtered">%1$d de %2$d efectos</string>
+    <string name="collection_empty_title">Nada por aquí.</string>
+    <string name="collection_empty_body">Ningún efecto observado coincide. Quita un filtro o prueba otra palabra.</string>
+    <string name="collection_clear">Quitar filtros</string>
+    <string name="collection_foot_single">Observado en una sola varita. Nombres propuestos; tu varita puede comportarse distinto.</string>
+    <string name="collection_foot_community">La marca Comunidad indica que lo revisamos a partir de lo que describieron varias varitas. Los demás vienen de una sola varita; la tuya puede comportarse distinto.</string>
+    <string name="favorites_intro">Guardados en este teléfono. Tócalo para lanzarlo.</string>
+    <string name="favorites_empty_title">Tus favoritos viven aquí.</string>
+    <string name="favorites_empty_body">Toca el corazón de un efecto para tenerlo a un toque, incluso sin conexión.</string>
+    <string name="favorites_explore">Explorar el catálogo</string>
+    <string name="favorite_removed_named">Quitado: %1$s</string>
+    <string name="undo">Deshacer</string>
+    <plurals name="community_badge">
+        <item quantity="one">Comunidad · %d varita</item>
+        <item quantity="other">Comunidad · %d varitas</item>
+    </plurals>
 </resources>

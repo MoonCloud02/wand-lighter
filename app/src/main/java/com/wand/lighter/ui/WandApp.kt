@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoFixHigh
-import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,7 +16,7 @@ import com.wand.lighter.R
 import com.wand.lighter.ui.screens.*
 import com.wand.lighter.ui.theme.WandTheme
 
-private enum class Destination { CAST, CATALOG, FAVORITES }
+private enum class Destination { CAST, COLLECTION, NOTEBOOK }
 
 @Composable
 fun WandApp(vm: WandViewModel) {
@@ -58,16 +58,16 @@ fun WandApp(vm: WandViewModel) {
                             label = { Text(stringResource(R.string.nav_cast)) },
                         )
                         NavigationBarItem(
-                            selected = destination == Destination.CATALOG,
-                            onClick = { destination = Destination.CATALOG },
+                            selected = destination == Destination.COLLECTION,
+                            onClick = { destination = Destination.COLLECTION },
                             icon = { Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null) },
-                            label = { Text(stringResource(R.string.nav_catalog)) },
+                            label = { Text(stringResource(R.string.nav_collection)) },
                         )
                         NavigationBarItem(
-                            selected = destination == Destination.FAVORITES,
-                            onClick = { destination = Destination.FAVORITES },
-                            icon = { Icon(Icons.Rounded.Favorite, contentDescription = null) },
-                            label = { Text(stringResource(R.string.nav_favorites)) },
+                            selected = destination == Destination.NOTEBOOK,
+                            onClick = { destination = Destination.NOTEBOOK },
+                            icon = { Icon(Icons.Rounded.EditNote, contentDescription = null) },
+                            label = { Text(stringResource(R.string.nav_notebook)) },
                         )
                     }
                 },
@@ -83,8 +83,17 @@ fun WandApp(vm: WandViewModel) {
                         onToggleFavorite = vm::toggleFavorite,
                         modifier = Modifier.padding(padding),
                     )
-                    Destination.CATALOG -> ProximamenteScreen(stringResource(R.string.catalog_title), Modifier.padding(padding))
-                    Destination.FAVORITES -> ProximamenteScreen(stringResource(R.string.favorites_title), Modifier.padding(padding))
+                    Destination.COLLECTION -> {
+                        val use = { code: Int, lo: Int -> vm.selectCode(code, lo); destination = Destination.CAST }
+                        ColeccionScreen(
+                            state = state,
+                            onOpen = use, // Task 5 opens Detalle here.
+                            onUse = use,
+                            onToggleFavorite = vm::toggleFavorite,
+                            modifier = Modifier.padding(padding),
+                        )
+                    }
+                    Destination.NOTEBOOK -> ProximamenteScreen(stringResource(R.string.nav_notebook), Modifier.padding(padding))
                 }
             }
         }

@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.HorizontalDivider
@@ -61,6 +62,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -415,7 +417,27 @@ fun EffectHero(
 }
 
 @Composable
-fun EffectRow(view: EffectView, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, action: String? = null) {
+fun CommunityBadge(count: Int, modifier: Modifier = Modifier) {
+    Row(
+        modifier.border(1.dp, WandColors.Gilt, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Groups, contentDescription = null, tint = WandColors.Gilt, modifier = Modifier.size(14.dp))
+        Text(pluralStringResource(R.plurals.community_badge, count, count), color = WandColors.Gilt, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+fun EffectRow(
+    view: EffectView,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    action: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    community: Int? = null,
+) {
     Column(modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 10.dp),
@@ -428,9 +450,11 @@ fun EffectRow(view: EffectView, selected: Boolean, onClick: () -> Unit, modifier
             Column(Modifier.weight(1f)) {
                 Text(effectName(view), color = WandColors.Ivory, fontWeight = FontWeight.Medium)
                 Text(effectSubtitle(view, withVibration = true), color = WandColors.Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                community?.let { CommunityBadge(it, Modifier.padding(top = 6.dp)) }
             }
             if (selected) Badge(stringResource(R.string.effect_selected), WandColors.Gilt)
             action?.let { Text("$it →", color = WandColors.Gilt, fontWeight = FontWeight.Medium, fontSize = 14.sp) }
+            trailing?.invoke()
         }
         HorizontalDivider(color = WandColors.Rule)
     }
