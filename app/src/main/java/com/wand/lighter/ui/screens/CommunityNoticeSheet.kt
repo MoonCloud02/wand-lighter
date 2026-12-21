@@ -1,6 +1,8 @@
 package com.wand.lighter.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,7 +26,7 @@ import com.wand.lighter.ui.theme.WandType
 fun CommunityNoticeSheet(onAnswer: (share: Boolean) -> Unit, onDismiss: () -> Unit) {
     val animate = rememberAnimationsEnabled()
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = WandColors.Surface, contentColor = WandColors.Ivory) {
-        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
             Row(Modifier.padding(top = 4.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 LedStrokes(Color(0xFFF2D36B), LedMode.SEQUENCE, 56.dp, animate)
                 LedStrokes(Color(0xFF93B8F2), LedMode.PULSE, 56.dp, animate)
