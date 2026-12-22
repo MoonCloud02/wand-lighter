@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -77,7 +76,7 @@ fun LanzarScreen(
         item {
             Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 WandMark(Modifier.padding(end = 10.dp))
-                Text(stringResource(R.string.app_name), style = WandType.display(22), color = WandColors.Ivory, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.app_name), style = WandType.display(22), color = WandColors.Ivory, modifier = Modifier.weight(1f))
                 val kofi = stringResource(R.string.kofi_open)
                 OutlinedButton(
                     onClick = { runCatching { uriHandler.openUri(Links.KOFI) } },
