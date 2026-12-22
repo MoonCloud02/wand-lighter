@@ -17,14 +17,11 @@ English · [Español](README.es.md)
 
 </div>
 
-<!--
-Screenshots: add three phone captures after the Collection redesign lands, then uncomment.
 <p align="center">
   <img src="docs/images/cast.png" width="240" alt="Cast screen with the wand ready">
   <img src="docs/images/describe.png" width="240" alt="Describing the effect you saw">
   <img src="docs/images/catalog.png" width="240" alt="Community catalog">
 </p>
--->
 
 Hold your wand against the back of your phone and Wand Lighter sends it the same short NFC sequence that NFC Tools uses to trigger an effect. Pick an effect, tap, and watch it glow. Then note down what you saw, so everyone can build the catalog of effects together.
 
@@ -50,7 +47,7 @@ Hold your wand against the back of your phone and Wand Lighter sends it the same
 2. Open it and allow installing apps from your browser or file manager when Android asks.
 3. Open Wand Lighter, read the safety notice and bring your wand close.
 
-Every release is built and signed by GitHub Actions straight from this repository. Versions marked *pre-release* are alphas and betas.
+Every release is built and signed by GitHub Actions straight from this repository. Versions with *alpha* or *beta* in the name are still being tested.
 
 Prefer to build it yourself? See [Build from source](#build-from-source).
 

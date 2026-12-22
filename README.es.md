@@ -17,14 +17,11 @@
 
 </div>
 
-<!--
-Capturas: añadir tres capturas del teléfono cuando termine el rediseño de la Colección y quitar este comentario.
 <p align="center">
-  <img src="docs/images/cast.png" width="240" alt="Pantalla Lanzar con la varita lista">
-  <img src="docs/images/describe.png" width="240" alt="Describiendo el efecto observado">
-  <img src="docs/images/catalog.png" width="240" alt="Catálogo de la comunidad">
+  <img src="docs/images/cast.es.png" width="240" alt="Pantalla Lanzar con la varita lista">
+  <img src="docs/images/describe.es.png" width="240" alt="Describiendo el efecto observado">
+  <img src="docs/images/catalog.es.png" width="240" alt="Catálogo de la comunidad">
 </p>
--->
 
 Acerca la varita a la parte trasera del teléfono y Wand Lighter le manda la misma secuencia NFC corta que usa NFC Tools para lanzar un efecto. Elige un efecto, acércala y mira cómo se enciende. Después apunta lo que viste, para que entre todos construyamos el catálogo de efectos.
 
@@ -50,7 +47,7 @@ Acerca la varita a la parte trasera del teléfono y Wand Lighter le manda la mis
 2. Ábrelo y, cuando Android lo pida, permite instalar apps desde tu navegador o gestor de archivos.
 3. Abre Wand Lighter, lee el aviso de seguridad y acerca la varita.
 
-Cada versión la compila y firma GitHub Actions directamente desde este repositorio. Las marcadas como *pre-release* son alfas y betas.
+Cada versión la compila y firma GitHub Actions directamente desde este repositorio. Las que llevan *alpha* o *beta* en el nombre todavía están en pruebas.
 
 ¿Prefieres compilarla tú? Mira [Compilar desde el código](#compilar-desde-el-código).
 
