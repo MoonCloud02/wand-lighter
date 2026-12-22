@@ -100,7 +100,8 @@ fun LaboratorioScreen(
                                 Recovery.SETTINGS -> onSettings()
                             }
                         })
-                    } else StatusLine(presentation, animate)
+                    } else if (!state.nfcOn) NfcOffLine()
+                    else StatusLine(presentation, animate)
                 }
                 if (session.isNotEmpty()) {
                     Text(stringResource(R.string.lab_session_title), style = WandType.display(19), color = WandColors.Ivory, modifier = Modifier.padding(top = 24.dp, bottom = 4.dp))

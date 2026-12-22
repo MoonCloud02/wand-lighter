@@ -386,4 +386,9 @@
     <string name="update_perm_later">Not now</string>
     <string name="about_new">Version %1$s · a new one is out</string>
     <string name="about_current">Version %1$s · up to date</string>
+    <string name="nfc_off_title">NFC is off</string>
+    <string name="nfc_off_body">Wand Lighter needs it to reach the wand. You can still browse your collection.</string>
+    <string name="nfc_off_action">Turn on NFC</string>
+    <string name="nfc_off_note">Android settings open. When you come back, the app carries on.</string>
+    <string name="diagnose_nfc_off">NFC is off. Tap to turn it on.</string>
 </resources>

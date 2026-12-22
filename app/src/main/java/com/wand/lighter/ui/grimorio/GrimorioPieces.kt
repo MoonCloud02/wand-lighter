@@ -37,6 +37,8 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -268,6 +271,41 @@ private fun presentationTitle(p: CastPresentation): String =
 @Composable
 private fun presentationBody(p: CastPresentation): String =
     if (p.bodyArg != null) stringResource(p.body, p.bodyArg) else stringResource(p.body)
+
+/** Lanzar and Lab show this instead of the status line while NFC is off; it goes away by itself when NFC comes back. */
+@Composable
+fun NfcOffLine(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    Row(modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.size(44.dp).background(WandColors.Gilt.copy(alpha = 0.08f), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(
+                Icons.Rounded.Nfc, contentDescription = null, tint = WandColors.Gilt,
+                modifier = Modifier.size(22.dp).drawWithContent {
+                    drawContent()
+                    drawLine(WandColors.Gilt, Offset(0f, 0f), Offset(size.width, size.height), strokeWidth = 2.dp.toPx())
+                },
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.nfc_off_title), color = WandColors.Gilt, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            Text(stringResource(R.string.nfc_off_body), color = WandColors.Muted, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 2.dp))
+            Button(
+                onClick = { openNfcSettings(context) },
+                colors = ButtonDefaults.buttonColors(containerColor = WandColors.Gilt, contentColor = WandColors.GiltText),
+                modifier = Modifier.padding(top = 12.dp).heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.nfc_off_action)) }
+            Text(stringResource(R.string.nfc_off_note), color = WandColors.Muted, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+}
+
+/** Android won't let an app switch NFC on; this opens the system setting. */
+fun openNfcSettings(context: android.content.Context) {
+    val nfc = android.content.Intent(Settings.ACTION_NFC_SETTINGS)
+    runCatching { context.startActivity(nfc) }.onFailure {
+        runCatching { context.startActivity(android.content.Intent(Settings.ACTION_WIRELESS_SETTINGS)) }
+    }
+}
 
 @Composable
 fun StatusLine(p: CastPresentation, animate: Boolean, modifier: Modifier = Modifier) {

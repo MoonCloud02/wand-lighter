@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.wand.lighter.ui.UpdatePhase
+import com.wand.lighter.ui.grimorio.openNfcSettings
 import com.wand.lighter.update.AppRelease
 import com.wand.lighter.update.canInstall
 import com.wand.lighter.update.installIntent
@@ -159,9 +160,20 @@ fun AjustesScreen(
                 SettingRow(Icons.AutoMirrored.Rounded.ReceiptLong, stringResource(R.string.log_row_title), stringResource(R.string.log_row_hint), onClick = { onOpenExport(ExportKind.LOG) }, indent = true)
                 SettingRow(
                     Icons.Rounded.Visibility, stringResource(R.string.diagnose_title),
-                    stringResource(if (state.diagnoseNext) R.string.diagnose_armed_hint else R.string.diagnose_hint),
-                    onClick = onDiagnose, indent = true,
-                    subtitleColor = if (state.diagnoseNext) WandColors.Ok else WandColors.Muted,
+                    stringResource(
+                        when {
+                            !state.nfcOn -> R.string.diagnose_nfc_off
+                            state.diagnoseNext -> R.string.diagnose_armed_hint
+                            else -> R.string.diagnose_hint
+                        },
+                    ),
+                    // With NFC off the row can't arm; it opens the NFC setting instead.
+                    onClick = { if (state.nfcOn) onDiagnose() else openNfcSettings(activity) }, indent = true,
+                    subtitleColor = when {
+                        !state.nfcOn -> WandColors.Gilt
+                        state.diagnoseNext -> WandColors.Ok
+                        else -> WandColors.Muted
+                    },
                 )
                 SettingRow(
                     Icons.Rounded.Password, stringResource(R.string.manual_pwd_title), stringResource(R.string.manual_pwd_hint),
