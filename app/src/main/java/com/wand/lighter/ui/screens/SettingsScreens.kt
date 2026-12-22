@@ -3,6 +3,7 @@ package com.wand.lighter.ui.screens
 import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -14,6 +15,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.wand.lighter.ui.UpdatePhase
+import com.wand.lighter.ui.VersionLine
+import com.wand.lighter.ui.versionLine
 import com.wand.lighter.ui.grimorio.openNfcSettings
 import com.wand.lighter.update.AppRelease
 import com.wand.lighter.update.canInstall
@@ -73,6 +76,7 @@ fun AjustesScreen(
     onShare: (Boolean) -> Unit,
     onErase: () -> Unit,
     onEraseShown: () -> Unit,
+    onCheckUpdate: () -> Unit,
     onStartUpdate: () -> Unit,
     onCancelUpdate: () -> Unit,
     onConsumeReady: () -> File?,
@@ -138,11 +142,23 @@ fun AjustesScreen(
                     },
                 )
             }
+            KofiCard(prominent = state.update.offer == null, onOpen = { runCatching { uriHandler.openUri(Links.KOFI) } })
             SectionLabel(R.string.settings_general)
             SettingRow(
                 Icons.Rounded.Translate, stringResource(R.string.language_title),
                 if (language == AppLanguage.SYSTEM) stringResource(R.string.language_system_current, stringResource(R.string.current_language_name)) else languageLabel(language),
                 onClick = { languageOpen = true },
+            )
+            val version = state.update.versionLine
+            SettingRow(
+                Icons.Rounded.Sync, stringResource(R.string.version_title, BuildConfig.VERSION_NAME), versionText(version, state.update.offer),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                onClick = onCheckUpdate, enabled = version != VersionLine.CHECKING,
+                subtitleColor = when (version) {
+                    VersionLine.CHECKING, VersionLine.NEW -> WandColors.Gilt
+                    VersionLine.FAILED -> MaterialTheme.colorScheme.error
+                    else -> WandColors.Muted
+                },
             )
 
             SectionLabel(R.string.settings_wand)
@@ -200,8 +216,7 @@ fun AjustesScreen(
 
             SectionLabel(R.string.settings_project)
             SettingRow(Icons.Rounded.Security, stringResource(R.string.risk_row_title), stringResource(R.string.risk_row_hint), onClick = onShowRisk)
-            SettingRow(Icons.Rounded.LocalCafe, stringResource(R.string.support_title), stringResource(R.string.support_hint), onClick = { runCatching { uriHandler.openUri(Links.KOFI) } })
-            SettingRow(Icons.Rounded.Info, stringResource(R.string.about_title), aboutLine(state), onClick = { runCatching { uriHandler.openUri(Links.REPO) } })
+            SettingRow(Icons.Rounded.Code, stringResource(R.string.source_title), stringResource(R.string.source_hint), onClick = { runCatching { uriHandler.openUri(Links.REPO) } })
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
@@ -279,10 +294,38 @@ fun AjustesScreen(
 }
 
 @Composable
-private fun aboutLine(state: WandUiState): String = when {
-    state.update.offer != null -> stringResource(R.string.about_new, BuildConfig.VERSION_NAME)
-    state.update.checkedOk -> stringResource(R.string.about_current, BuildConfig.VERSION_NAME)
-    else -> stringResource(R.string.about_hint, BuildConfig.VERSION_NAME)
+private fun versionText(line: VersionLine, offer: AppRelease?): String = when (line) {
+    VersionLine.CHECKING -> stringResource(R.string.version_checking)
+    VersionLine.NEW -> stringResource(R.string.version_new, offer?.versionName.orEmpty())
+    VersionLine.JUST_CHECKED -> stringResource(R.string.version_just_checked)
+    VersionLine.CURRENT -> stringResource(R.string.version_current)
+    VersionLine.FAILED -> stringResource(R.string.version_failed)
+    VersionLine.UNKNOWN -> stringResource(R.string.version_unknown)
+}
+
+/** [prominent] is false while an update is on offer, so only one filled button competes for the tap. */
+@Composable
+private fun KofiCard(prominent: Boolean, onOpen: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
+            .background(WandColors.Surface, shape).border(1.dp, WandColors.Rule, shape).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(Modifier.size(44.dp).background(WandColors.Gilt.copy(alpha = .16f), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Coffee, contentDescription = null, tint = WandColors.Gilt, modifier = Modifier.size(24.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.support_title), color = WandColors.Ivory, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                Text(stringResource(R.string.support_hint), color = WandColors.Muted, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        val button = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+        val label = stringResource(R.string.support_button)
+        if (prominent) Button(onClick = onOpen, colors = ButtonDefaults.buttonColors(containerColor = WandColors.Gilt, contentColor = WandColors.GiltText), modifier = button) { Text(label) }
+        else OutlinedButton(onClick = onOpen, colors = ButtonDefaults.outlinedButtonColors(contentColor = WandColors.Gilt), modifier = button) { Text(label) }
+    }
 }
 
 @Composable

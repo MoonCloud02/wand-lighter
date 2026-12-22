@@ -98,6 +98,7 @@ fun WandApp(vm: WandViewModel) {
                 onShare = vm::setShare,
                 onErase = vm::eraseMyContributions,
                 onEraseShown = vm::dismissEraseResult,
+                onCheckUpdate = { vm.checkForUpdate(byHand = true) },
                 onStartUpdate = vm::startUpdate,
                 onCancelUpdate = vm::cancelUpdate,
                 onConsumeReady = vm::consumeReady,

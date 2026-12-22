@@ -78,17 +78,6 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             // Nothing to install: an APK left from an earlier upgrade only takes space.
             viewModelScope.launch(Dispatchers.IO) { updateDir(app).listFiles()?.forEach { it.delete() } }
         }
-        if (community.update.isDue(now)) {
-            viewModelScope.launch {
-                withContext(Dispatchers.IO) { community.update.refresh(community.api, now) }
-                _state.update { s ->
-                    val busy = s.update.phase.let { it is UpdatePhase.Downloading || it == UpdatePhase.Verifying || it is UpdatePhase.Ready }
-                    // A download in flight belongs to the offer it started with; keep both.
-                    if (busy) s.copy(update = s.update.copy(checkedOk = community.update.checkedOk()))
-                    else s.copy(update = currentUpdateUi(s.update))
-                }
-            }
-        }
         val s = _state.value
         if (s.sharing && community.store.next() != null) Community.scheduleSend(app)
     }
@@ -238,6 +227,25 @@ class WandViewModel(app: Application) : AndroidViewModel(app) {
             noticeHidden = offer != null && community.update.hiddenCode() == offer.versionCode,
             checkedOk = community.update.checkedOk(),
         )
+    }
+
+    private var checkJob: Job? = null
+
+    /** Looks for a newer release: when due each time the app comes to the front, or right away if the user asks. */
+    fun checkForUpdate(byHand: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (byHand) _state.update { it.copy(update = it.update.copy(checking = true)) }
+        // A check already running answers for this one too.
+        if (checkJob?.isActive == true || (!byHand && !community.update.isDue(now))) return
+        checkJob = viewModelScope.launch {
+            withContext(Dispatchers.IO) { community.update.refresh(community.api, now) }
+            _state.update { s ->
+                val busy = s.update.phase.let { it is UpdatePhase.Downloading || it == UpdatePhase.Verifying || it is UpdatePhase.Ready }
+                // A download in flight belongs to the offer it started with; keep both.
+                val next = if (busy) s.update.copy(checkedOk = community.update.checkedOk()) else currentUpdateUi(s.update)
+                s.copy(update = next.copy(checking = false, checkedByHand = s.update.checking))
+            }
+        }
     }
 
     private var updateJob: Job? = null

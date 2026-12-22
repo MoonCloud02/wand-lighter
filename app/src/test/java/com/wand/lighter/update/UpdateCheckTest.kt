@@ -15,13 +15,15 @@ class UpdateCheckTest {
 
     private val day = 24 * 60 * 60 * 1000L
 
-    @Test fun dueAfter24h() {
+    private val hour = 60 * 60 * 1000L
+
+    @Test fun dueAfterOneHour() {
         val kv = MemoryKeyValue()
         val c = UpdateCheck(kv)
         assertTrue(c.isDue(1000))
         c.refresh(FakeCommunityApi(latest = LatestFetch.None), 1000)
-        assertFalse(c.isDue(1000 + day - 1))
-        assertTrue(c.isDue(1000 + day))
+        assertFalse(c.isDue(1000 + hour - 1))
+        assertTrue(c.isDue(1000 + hour))
     }
 
     @Test fun dueWhenClockSetBack() {

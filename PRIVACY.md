@@ -31,7 +31,7 @@ The name and the note are free text. Don't put personal information in them: wha
 - Every description lands in a mailbox that is reviewed before anything appears in the catalog. The app downloads the published catalog at most every 12 hours.
 - Turning sharing off drops anything not yet sent.
 
-Once a day the app asks the same server whether a new version exists; that request carries none of your data. Only if you tap Update is the file downloaded from GitHub, which sees your IP, as if you downloaded it by hand.
+When you open it (at most once an hour), or when you tap Version in Settings, the app asks the same server whether a new version exists; that request carries none of your data. Only if you tap Update is the file downloaded from GitHub, which sees your IP, as if you downloaded it by hand.
 
 ## Erasing what you sent
 

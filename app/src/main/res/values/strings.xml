@@ -131,7 +131,6 @@
     <string name="effect_selected">Selected</string>
     <string name="surprise_short">Surprise</string>
     <string name="repeat_title">Repeat</string>
-    <string name="kofi_support">Enjoying Wand Lighter? Support it on Ko-fi</string>
     <string name="choose_effect_title">Choose effect</string>
     <string name="search_effects_hint">Search by name or color</string>
     <string name="group_favorites">FAVORITES</string>
@@ -256,10 +255,6 @@
     <string name="export_notes_hint">JSON or CSV, with sensitive data hidden</string>
     <string name="risk_row_title">Terms and risk notice</string>
     <string name="risk_row_hint">What the app writes and what it never does</string>
-    <string name="support_title">Support the project</string>
-    <string name="support_hint">Buy me a coffee on Ko-fi · ko-fi.com/miguelluna02</string>
-    <string name="about_title">About Wand Lighter</string>
-    <string name="about_hint">Version %1$s · open source on GitHub</string>
     <string name="current_language_name">English</string>
     <string name="see_full_collection">See the full collection</string>
     <string name="describir_close">Close without saving</string>
@@ -384,11 +379,23 @@
     <string name="update_perm_steps">On the screen that opens, turn on “Allow from this source” and come back here. The download carries on by itself.</string>
     <string name="update_perm_open">Open Android settings</string>
     <string name="update_perm_later">Not now</string>
-    <string name="about_new">Version %1$s · a new one is out</string>
-    <string name="about_current">Version %1$s · up to date</string>
     <string name="nfc_off_title">NFC is off</string>
     <string name="nfc_off_body">Wand Lighter needs it to reach the wand. You can still browse your collection.</string>
     <string name="nfc_off_action">Turn on NFC</string>
     <string name="nfc_off_note">Android settings open. When you come back, the app carries on.</string>
     <string name="diagnose_nfc_off">NFC is off. Tap to turn it on.</string>
+    <string name="kofi_open">Support on Ko-fi</string>
+    <string name="kofi_short">Ko-fi</string>
+    <string name="support_title">Enjoying Wand Lighter?</string>
+    <string name="support_hint">It\'s free and has no ads. Your support helps it keep growing.</string>
+    <string name="support_button">Support me on Ko-fi</string>
+    <string name="source_title">Open source on GitHub</string>
+    <string name="source_hint">See how it works or report a bug</string>
+    <string name="version_title">Version %1$s</string>
+    <string name="version_checking">Checking…</string>
+    <string name="version_new">A new one is out: %1$s</string>
+    <string name="version_current">Up to date · tap to check for a new one</string>
+    <string name="version_just_checked">Up to date · checked just now</string>
+    <string name="version_failed">Couldn\'t check. Tap to try again.</string>
+    <string name="version_unknown">Tap to check for a new one</string>
 </resources>

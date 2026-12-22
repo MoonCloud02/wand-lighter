@@ -45,7 +45,23 @@ data class UpdateUi(
     val phase: UpdatePhase = UpdatePhase.Idle,
     val noticeHidden: Boolean = false,
     val checkedOk: Boolean = false,
+    /** A check the user asked for is running. */
+    val checking: Boolean = false,
+    /** The last check was one the user asked for, so its result is worth spelling out. */
+    val checkedByHand: Boolean = false,
 )
+
+/** What the version row in Settings says. */
+enum class VersionLine { CHECKING, NEW, JUST_CHECKED, CURRENT, FAILED, UNKNOWN }
+
+val UpdateUi.versionLine: VersionLine
+    get() = when {
+        checking -> VersionLine.CHECKING
+        offer != null -> VersionLine.NEW
+        checkedOk -> if (checkedByHand) VersionLine.JUST_CHECKED else VersionLine.CURRENT
+        checkedByHand -> VersionLine.FAILED
+        else -> VersionLine.UNKNOWN
+    }
 
 data class WandUiState(
     val book: SpellBook,

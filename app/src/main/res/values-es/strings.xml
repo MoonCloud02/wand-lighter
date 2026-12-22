@@ -192,7 +192,6 @@
     <string name="effect_selected">Elegido</string>
     <string name="surprise_short">Sorpresa</string>
     <string name="repeat_title">Repetir</string>
-    <string name="kofi_support">¿Te gusta Wand Lighter? Apóyalo en Ko-fi</string>
     <string name="choose_effect_title">Elegir efecto</string>
     <string name="search_effects_hint">Buscar por nombre o color</string>
     <string name="group_favorites">FAVORITOS</string>
@@ -317,10 +316,6 @@
     <string name="export_notes_hint">JSON o CSV, con datos sensibles ocultos</string>
     <string name="risk_row_title">Condiciones y aviso de riesgo</string>
     <string name="risk_row_hint">Qué escribe la app y qué nunca hace</string>
-    <string name="support_title">Apoyar el proyecto</string>
-    <string name="support_hint">Invítame un café en Ko-fi · ko-fi.com/miguelluna02</string>
-    <string name="about_title">Acerca de Wand Lighter</string>
-    <string name="about_hint">Versión %1$s · código abierto en GitHub</string>
     <string name="current_language_name">Español</string>
     <string name="see_full_collection">Ver la colección completa</string>
     <string name="describir_close">Cerrar sin guardar</string>
@@ -445,11 +440,23 @@
     <string name="update_perm_steps">En la pantalla que se abre, activa «Permitir de esta fuente» y vuelve aquí. La descarga sigue sola.</string>
     <string name="update_perm_open">Abrir ajustes de Android</string>
     <string name="update_perm_later">Ahora no</string>
-    <string name="about_new">Versión %1$s · hay una nueva</string>
-    <string name="about_current">Versión %1$s · al día</string>
     <string name="nfc_off_title">El NFC está apagado</string>
     <string name="nfc_off_body">Wand Lighter lo necesita para hablar con la varita. Puedes seguir mirando tu colección.</string>
     <string name="nfc_off_action">Activar NFC</string>
     <string name="nfc_off_note">Se abre el ajuste de Android. Al volver, la app sigue sola.</string>
     <string name="diagnose_nfc_off">El NFC está apagado. Tócalo para activarlo.</string>
+    <string name="kofi_open">Apoyar en Ko-fi</string>
+    <string name="kofi_short">Ko-fi</string>
+    <string name="support_title">¿Te gusta Wand Lighter?</string>
+    <string name="support_hint">Es gratis y sin anuncios. Tu apoyo ayuda a que siga creciendo.</string>
+    <string name="support_button">Apóyame en Ko-fi</string>
+    <string name="source_title">Código abierto en GitHub</string>
+    <string name="source_hint">Mira cómo funciona o avisa de un error</string>
+    <string name="version_title">Versión %1$s</string>
+    <string name="version_checking">Buscando…</string>
+    <string name="version_new">Hay una nueva: %1$s</string>
+    <string name="version_current">Al día · toca para buscar una nueva</string>
+    <string name="version_just_checked">Al día · comprobado ahora</string>
+    <string name="version_failed">No se pudo comprobar. Toca para reintentar.</string>
+    <string name="version_unknown">Toca para buscar una nueva</string>
 </resources>

@@ -178,6 +178,15 @@ class WandUiStateTest {
         assertFalse(state().copy(update = UpdateUi(offer = release(), noticeHidden = true)).showUpdateNotice)
     }
 
+    @Test fun versionLineFollowsTheCheck() {
+        assertEquals(VersionLine.UNKNOWN, UpdateUi().versionLine)
+        assertEquals(VersionLine.CURRENT, UpdateUi(checkedOk = true).versionLine)
+        assertEquals(VersionLine.JUST_CHECKED, UpdateUi(checkedOk = true, checkedByHand = true).versionLine)
+        assertEquals(VersionLine.FAILED, UpdateUi(checkedByHand = true).versionLine)
+        assertEquals(VersionLine.NEW, UpdateUi(offer = release(), checkedByHand = true).versionLine)
+        assertEquals(VersionLine.CHECKING, UpdateUi(offer = release(), checking = true).versionLine)
+    }
+
     @Test fun updateNoticeFalseWithoutOffer() {
         assertFalse(state().showUpdateNotice)
     }

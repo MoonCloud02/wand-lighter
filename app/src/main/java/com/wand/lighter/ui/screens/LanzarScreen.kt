@@ -30,6 +30,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wand.lighter.Hex
@@ -72,7 +77,19 @@ fun LanzarScreen(
         item {
             Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 WandMark(Modifier.padding(end = 10.dp))
-                Text(stringResource(R.string.app_name), style = WandType.display(22), color = WandColors.Ivory, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.app_name), style = WandType.display(22), color = WandColors.Ivory, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                val kofi = stringResource(R.string.kofi_open)
+                OutlinedButton(
+                    onClick = { runCatching { uriHandler.openUri(Links.KOFI) } },
+                    border = BorderStroke(1.dp, WandColors.Gilt),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = WandColors.Gilt.copy(alpha = .16f), contentColor = WandColors.Gilt),
+                    contentPadding = PaddingValues(start = 11.dp, end = 14.dp),
+                    modifier = Modifier.heightIn(min = 36.dp).semantics { contentDescription = kofi },
+                ) {
+                    Icon(Icons.Rounded.Coffee, contentDescription = null, modifier = Modifier.size(19.dp))
+                    Spacer(Modifier.width(7.dp))
+                    Text(stringResource(R.string.kofi_short), fontWeight = FontWeight.SemiBold, modifier = Modifier.clearAndSetSemantics { })
+                }
                 IconButton(onClick = onSettings) {
                     Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.settings), tint = WandColors.Ivory)
                 }
@@ -172,15 +189,6 @@ fun LanzarScreen(
                     Text(stringResource(R.string.lanzar_notebook_hint), color = WandColors.Muted, fontSize = 13.sp)
                 }
                 Text(stringResource(R.string.lanzar_notebook_open) + " →", color = WandColors.Gilt, fontWeight = FontWeight.Medium, fontSize = 14.sp)
-            }
-        }
-        item {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                TextButton(onClick = { runCatching { uriHandler.openUri(Links.KOFI) } }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Icon(Icons.Rounded.Coffee, contentDescription = null, tint = WandColors.Muted, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.kofi_support), color = WandColors.Muted, style = MaterialTheme.typography.bodySmall)
-                }
             }
         }
     }

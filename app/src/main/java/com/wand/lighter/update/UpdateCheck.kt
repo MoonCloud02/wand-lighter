@@ -4,7 +4,7 @@ import com.wand.lighter.community.CommunityApi
 import com.wand.lighter.community.KeyValueStore
 import com.wand.lighter.community.LatestFetch
 
-/** Daily check for a newer app release, stored in the same key-value store as the catalog. */
+/** Hourly check (at most) for a newer app release, stored in the same key-value store as the catalog. */
 class UpdateCheck(private val kv: KeyValueStore) {
     fun load(): AppRelease? = kv.getString(KEY_JSON)?.let { AppReleaseJson.parse(it) }
 
@@ -55,6 +55,6 @@ class UpdateCheck(private val kv: KeyValueStore) {
         const val KEY_FETCHED_AT = "update_fetched_at"
         const val KEY_LAST_OK = "update_last_ok"
         const val KEY_HIDDEN_CODE = "update_hidden_code"
-        const val REFRESH_MS = 24 * 60 * 60 * 1000L
+        const val REFRESH_MS = 60 * 60 * 1000L
     }
 }

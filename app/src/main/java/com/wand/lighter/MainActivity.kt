@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     override fun onStart() {
         super.onStart()
         ContextCompat.registerReceiver(this, nfcState, IntentFilter(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
+        viewModel.checkForUpdate()
     }
 
     override fun onStop() {
