@@ -38,4 +38,15 @@ class BundledCatalogTest {
         assertTrue(catalog.find(0x10, 0x10)!!.name != catalog.find(0x20, 0x10)!!.name)
         assertEquals("Parpadeo rosado desfasado", catalog.find(0x4B, 0x38)!!.name)
     }
+
+    @Test fun everyEntryHasEnglish() {
+        catalog.effects.forEach {
+            assertNotNull(it.name, it.nameEn)
+            assertEquals(it.name, it.description == null, it.descriptionEn == null)
+        }
+        // One English name per Spanish name, and the other way around.
+        val pairs = catalog.effects.map { it.name to it.nameEn }.toSet()
+        assertEquals(pairs.size, pairs.map { it.first }.toSet().size)
+        assertEquals(pairs.size, pairs.map { it.second }.toSet().size)
+    }
 }

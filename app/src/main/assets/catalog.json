@@ -9,7 +9,9 @@
    "color": "yellow",
    "pattern": "sequence",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow rise",
+   "descriptionEn": "Rising sequence; the tip stays lit for about 5 s. No vibration."
   },
   {
    "hi": 16,
@@ -19,7 +21,9 @@
    "color": "white",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "White sequence",
+   "descriptionEn": "White sequence; the tip stays lit for a while. One vibration."
   },
   {
    "hi": 26,
@@ -29,7 +33,9 @@
    "color": "yellow",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow sequence with a long vibration",
+   "descriptionEn": "Sequence. One long vibration."
   },
   {
    "hi": 32,
@@ -39,7 +45,9 @@
    "color": "white",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "White sequence with two vibrations",
+   "descriptionEn": "Sequence. Two vibrations."
   },
   {
    "hi": 33,
@@ -49,7 +57,9 @@
    "color": "blue",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Blue sequence",
+   "descriptionEn": "Sequence. Two vibrations."
   },
   {
    "hi": 34,
@@ -59,7 +69,9 @@
    "color": "yellow",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow sequence with two vibrations",
+   "descriptionEn": "Sequence. Two vibrations."
   },
   {
    "hi": 35,
@@ -69,7 +81,9 @@
    "color": "red",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Pinkish red sequence",
+   "descriptionEn": "Pinkish red sequence. Two vibrations."
   },
   {
    "hi": 36,
@@ -79,7 +93,9 @@
    "color": "orange",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Orange sequence",
+   "descriptionEn": "Sequence. Two vibrations."
   },
   {
    "hi": 37,
@@ -89,7 +105,9 @@
    "color": "white",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "White sequence with two vibrations",
+   "descriptionEn": "Sequence. Two vibrations."
   },
   {
    "hi": 38,
@@ -99,7 +117,9 @@
    "color": "multicolor",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Pink sequence",
+   "descriptionEn": "Pink sequence with a yellow or white tip. Two vibrations."
   },
   {
    "hi": 40,
@@ -109,7 +129,9 @@
    "color": "white",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "White sequence with two vibrations",
+   "descriptionEn": "Sequence. Two vibrations."
   },
   {
    "hi": 41,
@@ -119,7 +141,9 @@
    "color": "blue",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Blue sequence",
+   "descriptionEn": "Sequence. Two vibrations."
   },
   {
    "hi": 42,
@@ -129,7 +153,9 @@
    "color": "yellow",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow sequence with two vibrations",
+   "descriptionEn": "Sequence. Two vibrations: halfway through and at the end."
   },
   {
    "hi": 43,
@@ -139,7 +165,9 @@
    "color": "red",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Red sequence",
+   "descriptionEn": "Sequence. Two vibrations."
   },
   {
    "hi": 44,
@@ -149,7 +177,9 @@
    "color": "orange",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Orange sequence",
+   "descriptionEn": "Sequence. Two vibrations."
   },
   {
    "hi": 45,
@@ -159,7 +189,9 @@
    "color": "white",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "White sequence with two vibrations",
+   "descriptionEn": "Sequence. Two vibrations."
   },
   {
    "hi": 46,
@@ -169,7 +201,9 @@
    "color": "orange",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Pale orange sequence",
+   "descriptionEn": "Sequence; pale orange or pink on the two lower LEDs. Two vibrations."
   },
   {
    "hi": 48,
@@ -179,7 +213,9 @@
    "color": "white",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "White sequence with a long vibration",
+   "descriptionEn": "Sequence. One long vibration."
   },
   {
    "hi": 52,
@@ -189,7 +225,9 @@
    "color": "orange",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Orange rising to the tip",
+   "descriptionEn": "Sequence from the bottom to the tip; the lower LEDs turn off and the tip stays lit for about 5–6 s. Vibrates."
   },
   {
    "hi": 58,
@@ -199,7 +237,9 @@
    "color": "yellow",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow sequence with a short vibration",
+   "descriptionEn": "Sequence. One short vibration."
   },
   {
    "hi": 59,
@@ -209,7 +249,9 @@
    "color": "purple",
    "pattern": "sequence",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Purple sequence",
+   "descriptionEn": "Pink to purple sequence, with a gradient. Vibrates."
   },
   {
    "hi": 74,
@@ -219,7 +261,9 @@
    "color": "yellow",
    "pattern": "other",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow bounce",
+   "descriptionEn": "Bounce: starts at the second LED and the wave runs three times. No vibration."
   },
   {
    "hi": 90,
@@ -229,7 +273,9 @@
    "color": "yellow",
    "pattern": "other",
    "vibrates": null,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow back and forth",
+   "descriptionEn": "Mix of sequence and pulses: down, up, down, up. Vibration not confirmed."
   },
   {
    "hi": 93,
@@ -239,7 +285,9 @@
    "color": "white",
    "pattern": "sequence",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "White sequence with a gradient",
+   "descriptionEn": "Sequence with a gradient. No vibration."
   },
   {
    "hi": 106,
@@ -249,7 +297,9 @@
    "color": "yellow",
    "pattern": "pulse",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow pulses",
+   "descriptionEn": "Pulses. No vibration."
   },
   {
    "hi": 107,
@@ -259,7 +309,9 @@
    "color": "red",
    "pattern": "other",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Out-of-sync red pulses",
+   "descriptionEn": "Pulses on all four LEDs; the tip lasts 1–2 s longer, then the three lower LEDs pulse out of sync. No vibration."
   },
   {
    "hi": 122,
@@ -269,7 +321,9 @@
    "color": "yellow",
    "pattern": "pulse",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow pulses",
+   "descriptionEn": "Pulses. No vibration."
   },
   {
    "hi": 135,
@@ -279,7 +333,9 @@
    "color": "red",
    "pattern": "blink",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Red blink",
+   "descriptionEn": "Very fast blinking on the tip only. No vibration."
   },
   {
    "hi": 138,
@@ -289,7 +345,9 @@
    "color": "yellow",
    "pattern": "steady",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Steady yellow light",
+   "descriptionEn": "Steady on all four LEDs. No vibration."
   },
   {
    "hi": 139,
@@ -299,7 +357,9 @@
    "color": "red",
    "pattern": "steady",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Steady red light",
+   "descriptionEn": "Steady pinkish red; the tip stays lit longer. No vibration."
   },
   {
    "hi": 152,
@@ -309,7 +369,9 @@
    "color": "white",
    "pattern": "steady",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "White light with a lingering tip",
+   "descriptionEn": "Steady; the tip lasts longer. Vibrates."
   },
   {
    "hi": 153,
@@ -319,7 +381,9 @@
    "color": "blue",
    "pattern": "steady",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Steady blue light",
+   "descriptionEn": "Steady; the tip lasts about 5 s longer. Vibrates."
   },
   {
    "hi": 154,
@@ -329,7 +393,9 @@
    "color": "yellow",
    "pattern": "steady",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow light with a long vibration",
+   "descriptionEn": "Steady. One long vibration."
   },
   {
    "hi": 160,
@@ -339,7 +405,9 @@
    "color": "white",
    "pattern": "steady",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "White light with two vibrations",
+   "descriptionEn": "Steady. Two vibrations."
   },
   {
    "hi": 162,
@@ -349,7 +417,9 @@
    "color": "yellow",
    "pattern": "steady",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow light with a lingering tip",
+   "descriptionEn": "Steady; the tip stays lit about 5 s longer. Vibrates."
   },
   {
    "hi": 170,
@@ -359,7 +429,9 @@
    "color": "yellow",
    "pattern": "steady",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow light with two vibrations",
+   "descriptionEn": "Steady. Two vibrations."
   },
   {
    "hi": 186,
@@ -369,7 +441,9 @@
    "color": "yellow",
    "pattern": "steady",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow light with a long vibration",
+   "descriptionEn": "Steady. One long vibration."
   },
   {
    "hi": 189,
@@ -379,7 +453,9 @@
    "color": "multicolor",
    "pattern": "steady",
    "vibrates": true,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Bluish white light",
+   "descriptionEn": "Steady with a gradient: bluish white at the base, whiter at the tip. Vibrates."
   },
   {
    "hi": 201,
@@ -389,7 +465,9 @@
    "color": "blue",
    "pattern": "other",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Out-of-sync blue pulses",
+   "descriptionEn": "Out-of-sync pulses. No vibration."
   },
   {
    "hi": 202,
@@ -399,7 +477,9 @@
    "color": "yellow",
    "pattern": "pulse",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow pulses",
+   "descriptionEn": "Pulses. No vibration."
   },
   {
    "hi": 218,
@@ -409,7 +489,9 @@
    "color": "yellow",
    "pattern": "pulse",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow pulses",
+   "descriptionEn": "Pulses. No vibration."
   },
   {
    "hi": 222,
@@ -419,7 +501,9 @@
    "color": "multicolor",
    "pattern": "pulse",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Sunset pulses",
+   "descriptionEn": "Pulses; orange at the tip and pinker towards the bottom. No vibration."
   },
   {
    "hi": 234,
@@ -429,7 +513,9 @@
    "color": "yellow",
    "pattern": "pulse",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Yellow pulses",
+   "descriptionEn": "Pulses. No vibration."
   },
   {
    "hi": 244,
@@ -439,7 +525,9 @@
    "color": "orange",
    "pattern": "other",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Out-of-sync orange pulses",
+   "descriptionEn": "Out-of-sync pulses. No vibration."
   },
   {
    "hi": 249,
@@ -449,7 +537,9 @@
    "color": "blue",
    "pattern": "pulse",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Blue pulses",
+   "descriptionEn": "Pulses. No vibration."
   },
   {
    "hi": 250,
@@ -459,7 +549,9 @@
    "color": "yellow",
    "pattern": "other",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Out-of-sync yellow pulses",
+   "descriptionEn": "Pulses, usually out of sync. No vibration."
   },
   {
    "hi": 137,
@@ -469,7 +561,9 @@
    "color": "green",
    "pattern": "steady",
    "vibrates": null,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Green light",
+   "descriptionEn": "Green. Vibration not recorded."
   },
   {
    "hi": 136,
@@ -479,7 +573,9 @@
    "color": "red",
    "pattern": "steady",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Red light",
+   "descriptionEn": "Red. No vibration."
   },
   {
    "hi": 129,
@@ -489,7 +585,9 @@
    "color": "green",
    "pattern": "steady",
    "vibrates": false,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Dim green light",
+   "descriptionEn": "Dim green. No vibration."
   },
   {
    "hi": 75,
@@ -499,7 +597,9 @@
    "color": "purple",
    "pattern": "other",
    "vibrates": null,
-   "wandCount": 0
+   "wandCount": 0,
+   "nameEn": "Out-of-sync pink blink",
+   "descriptionEn": "Pink; each LED blinks at its own pace and the effect lasts quite a while. Vibration not recorded."
   }
  ]
 }
