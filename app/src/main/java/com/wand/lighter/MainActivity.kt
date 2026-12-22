@@ -1,6 +1,10 @@
 package com.wand.lighter
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import android.content.pm.ApplicationInfo
 import com.wand.lighter.ui.CastStatus
 import android.nfc.NfcAdapter
@@ -34,8 +38,33 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         }
     }
 
+    // NFC can be switched from the quick settings shade without pausing the activity.
+    private val nfcState = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val on = intent.getIntExtra(NfcAdapter.EXTRA_ADAPTER_STATE, NfcAdapter.STATE_OFF) == NfcAdapter.STATE_ON
+            viewModel.setNfcOn(on)
+            if (on && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) enableReader()
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        ContextCompat.registerReceiver(this, nfcState, IntentFilter(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
+    override fun onStop() {
+        unregisterReceiver(nfcState)
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
+        // No adapter at all is out of scope here: the manifest requires NFC.
+        viewModel.setNfcOn(nfcAdapter?.isEnabled ?: true)
+        enableReader()
+    }
+
+    private fun enableReader() {
         nfcAdapter?.enableReaderMode(
             this,
             this,

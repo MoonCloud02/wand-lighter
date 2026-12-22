@@ -55,6 +55,7 @@ data class WandUiState(
     val status: CastStatus = CastStatus.Ready,
     val advanced: Boolean = false,
     val diagnoseNext: Boolean = false,
+    val nfcOn: Boolean = true,
     val diagnosticBaseline: DiagnosticSnapshot? = null,
     val log: List<LogEntry> = emptyList(),
     val passwordAuto: Boolean = true,

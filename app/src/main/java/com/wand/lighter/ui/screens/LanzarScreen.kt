@@ -106,7 +106,8 @@ fun LanzarScreen(
                         Recovery.SETTINGS -> onSettings()
                     }
                 })
-            } else StatusLine(presentation, animate)
+            } else if (!state.nfcOn) NfcOffLine()
+            else StatusLine(presentation, animate)
         }
         item {
             EffectHero(

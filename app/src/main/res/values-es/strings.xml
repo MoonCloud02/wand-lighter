@@ -447,4 +447,9 @@
     <string name="update_perm_later">Ahora no</string>
     <string name="about_new">Versión %1$s · hay una nueva</string>
     <string name="about_current">Versión %1$s · al día</string>
+    <string name="nfc_off_title">El NFC está apagado</string>
+    <string name="nfc_off_body">Wand Lighter lo necesita para hablar con la varita. Puedes seguir mirando tu colección.</string>
+    <string name="nfc_off_action">Activar NFC</string>
+    <string name="nfc_off_note">Se abre el ajuste de Android. Al volver, la app sigue sola.</string>
+    <string name="diagnose_nfc_off">El NFC está apagado. Tócalo para activarlo.</string>
 </resources>
