@@ -45,7 +45,7 @@ Límites:
 
 ## Cuánto tiempo se guarda
 
-El servidor borra automáticamente las descripciones descartadas a los 90 días. Las pendientes y las usadas se guardan hasta que las borres.
+El servidor borra automáticamente las descripciones descartadas a los 90 días. Las pendientes y las usadas se guardan hasta que las borres. Las copias de seguridad de la base de datos se guardan hasta 30 días, así que algo que borraste puede seguir en ellas hasta que caduquen.
 
 ## Copias de seguridad
 

@@ -45,7 +45,7 @@ Limits:
 
 ## How long it is kept
 
-The server deletes discarded descriptions automatically after 90 days. Pending and used ones are kept until you erase them.
+The server deletes discarded descriptions automatically after 90 days. Pending and used ones are kept until you erase them. Database backups are kept for up to 30 days, so something you erased can stay in them until they expire.
 
 ## Backups
 
