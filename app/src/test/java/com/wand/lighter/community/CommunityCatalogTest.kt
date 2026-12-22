@@ -168,4 +168,33 @@ class CommunityCatalogTest {
         assertEquals("Atardecer", merged.find(0xDE, 0x10)!!.name)
         assertEquals(2, merged.effects.size)
     }
+
+    private val white = eff(16, 16, ""","description":"Sube.","nameEn":"White sequence","descriptionEn":"Rises."""")
+
+    @Test fun parsesEnglish() {
+        val e = CommunityCatalogJson.parse(body(1, white))!!.find(16, 16)!!
+        assertEquals("White sequence", e.nameEn)
+        assertEquals("Rises.", e.descriptionEn)
+    }
+
+    @Test fun badEnglishDropsOnlyTheField() {
+        for (bad in listOf("\"${"x".repeat(61)}\"", "null", "5", "\"  \"")) {
+            val e = CommunityCatalogJson.parse(body(1, eff(1, 2, ""","nameEn":$bad,"descriptionEn":null""")))!!.find(1, 2)!!
+            assertEquals("Lumos", e.name)
+            assertNull(bad, e.nameEn)
+            assertNull(e.descriptionEn)
+        }
+    }
+
+    @Test fun localizedPicksLanguage() {
+        val c = CommunityCatalogJson.parse(body(1, white))!!
+        c.localized(spanish = false).find(16, 16)!!.let { assertEquals("White sequence" to "Rises.", it.name to it.description) }
+        c.localized(spanish = true).find(16, 16)!!.let { assertEquals("Lumos" to "Sube.", it.name to it.description) }
+    }
+
+    @Test fun localizedFallsBack() {
+        val c = CommunityCatalogJson.parse(body(1, eff(1, 2, ""","description":"Sube.""""), eff(3, 4, ""","descriptionEn":"Rises."""")))!!
+        c.localized(spanish = false).find(1, 2)!!.let { assertEquals("Lumos" to "Sube.", it.name to it.description) }
+        assertEquals("Rises.", c.localized(spanish = true).find(3, 4)!!.description)
+    }
 }

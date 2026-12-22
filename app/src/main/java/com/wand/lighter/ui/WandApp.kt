@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wand.lighter.R
@@ -28,7 +29,11 @@ private enum class SettingsPage { NONE, AJUSTES, AJUSTES_PASSWORD, LAB, EXPORT_N
 
 @Composable
 fun WandApp(vm: WandViewModel) {
-    val state by vm.state.collectAsState()
+    val raw by vm.state.collectAsState()
+    // The stored catalog keeps both languages; screens only ever see the app's.
+    val spanish = LocalConfiguration.current.locales[0].language == "es"
+    val catalog = remember(raw.communityCatalog, spanish) { raw.communityCatalog?.localized(spanish) }
+    val state = remember(raw, catalog) { raw.copy(communityCatalog = catalog) }
     var destination by rememberSaveable { mutableStateOf(Destination.CAST) }
     var page by rememberSaveable { mutableStateOf(SettingsPage.NONE) }
     var showRisk by rememberSaveable { mutableStateOf(false) }

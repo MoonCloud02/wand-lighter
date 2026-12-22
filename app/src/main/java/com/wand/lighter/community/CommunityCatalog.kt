@@ -13,10 +13,20 @@ data class CommunityEffect(
     val pattern: String?,
     val vibrates: Boolean?,
     val wandCount: Int,
+    val nameEn: String? = null,
+    val descriptionEn: String? = null,
 )
 
 data class CommunityCatalog(val version: Int, val effects: List<CommunityEffect>) {
     fun find(hi: Int, lo: Int): CommunityEffect? = effects.firstOrNull { it.hi == hi && it.lo == lo }
+
+    /** `name` and `description` in the app's language; a missing one falls back to the other language. */
+    fun localized(spanish: Boolean): CommunityCatalog = copy(
+        effects = effects.map {
+            if (spanish) it.copy(description = it.description ?: it.descriptionEn)
+            else it.copy(name = it.nameEn ?: it.name, description = it.descriptionEn ?: it.description)
+        },
+    )
 
     /** This catalog's entries win on the same (hi, lo); [bundled] fills in the rest. */
     fun plus(bundled: CommunityCatalog?): CommunityCatalog =
@@ -58,6 +68,8 @@ object CommunityCatalogJson {
             pattern = pattern,
             vibrates = if (o.has("vibrates") && !o.isNull("vibrates")) o.optBoolean("vibrates") else null,
             wandCount = wandCount,
+            nameEn = o.stringOrNull("nameEn")?.takeIf { it.isNotBlank() && it.length <= MAX_NAME },
+            descriptionEn = o.stringOrNull("descriptionEn")?.takeIf { it.isNotEmpty() }?.take(MAX_DESCRIPTION),
         )
     }
 
